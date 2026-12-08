@@ -37,4 +37,4 @@ Detalhes em [docs/TESTING.md](docs/TESTING.md).
 - UI: protótipo aprovado em `design/telas.md` antes de implementar.
 
 ## Licença
-Licença MIT. Veja [LICENSE](LICENSE).
+Código proprietário. Todos os direitos reservados.
