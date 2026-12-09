@@ -1,0 +1,110 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
+import { OngMark } from "@/components/ong-mark";
+import type { Sessao, Vinculo } from "@/lib/api/schemas";
+import { cn } from "@/lib/cn";
+import { accentStyle } from "@/lib/contraste";
+import { menuFor, PERFIL_LABEL } from "@/lib/session/permissions";
+import { useAuthActions } from "@/lib/session/session";
+
+function Menu({ ong, label }: { ong: Vinculo; label: string }) {
+  const pathname = usePathname();
+
+  return (
+    <nav aria-label={label}>
+      {menuFor(ong.perfil).map((section) => {
+        const href = `/${ong.slug}/${section.path}`;
+        const active = pathname === href || pathname.startsWith(`${href}/`);
+        return (
+          <Link
+            key={section.path}
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "block min-h-11 rounded-box border-l-4 border-transparent p-3 py-2.5",
+              active && "border-accent bg-neutral-soft font-semibold",
+            )}
+          >
+            {section.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function LogoutButton({ className }: { className?: string }) {
+  const router = useRouter();
+  const { logout } = useAuthActions();
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <>
+      <button
+        type="button"
+        className={cn("min-h-11 underline", className)}
+        onClick={() =>
+          logout()
+            .then(() => router.replace("/entrar"))
+            .catch(() => setFailed(true))
+        }
+      >
+        Sair
+      </button>
+      {failed && (
+        <span role="alert" className="text-danger">
+          Não foi possível sair. Tente de novo.
+        </span>
+      )}
+    </>
+  );
+}
+
+export function AppShell({
+  session,
+  ong,
+  children,
+}: {
+  session: Sessao;
+  ong: Vinculo;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+
+  return (
+    <div style={accentStyle(ong.cor)} className="min-h-dvh">
+      <header className="flex flex-wrap items-center gap-3 border-t-4 border-b border-t-accent border-b-border bg-surface px-4 py-2">
+        <OngMark nome={ong.nome} cor={ong.cor} logoUrl={ong.logo_url} />
+        <div className="min-w-0">
+          <strong className="break-words">{ong.nome}</strong>
+          {session.ongs.length > 1 && (
+            <div className="text-sm">
+              <Link href="/" className="inline-block py-0.5 underline">
+                Trocar de ONG
+              </Link>
+            </div>
+          )}
+        </div>
+        <div className="flex w-full flex-wrap items-center gap-x-2 text-sm md:ml-auto md:w-auto">
+          <strong>{session.nome}</strong>
+          <span className="text-muted">· {PERFIL_LABEL[ong.perfil]}</span>
+          <LogoutButton />
+        </div>
+      </header>
+      {/* A `key` fecha o menu do celular depois de navegar. */}
+      <details key={pathname} className="border-b border-border bg-surface px-4 py-1 md:hidden">
+        <summary className="flex min-h-11 items-center font-semibold">Menu</summary>
+        <Menu ong={ong} label="Seções" />
+      </details>
+      <div className="mx-auto grid max-w-316 grid-cols-1 md:grid-cols-[14rem_minmax(0,1fr)]">
+        <div className="hidden border-r border-border px-3 py-4 md:block">
+          <Menu ong={ong} label="Seções" />
+        </div>
+        <main className="grid min-w-0 grid-cols-1 content-start gap-4 p-4 md:p-6">{children}</main>
+      </div>
+    </div>
+  );
+}

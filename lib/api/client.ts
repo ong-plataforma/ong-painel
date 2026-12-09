@@ -1,0 +1,115 @@
+import { z } from "zod";
+
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+
+const problemSchema = z.object({
+  title: z.string().optional(),
+  detail: z.string().optional(),
+  errors: z.record(z.string(), z.array(z.string())).optional(),
+});
+
+/** Erro da API (RFC 9457). `status` 0 é falha de rede ou resposta fora do contrato. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+    readonly detail?: string,
+    readonly errors: Record<string, string[]> = {},
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+
+  fieldError(field: string): string | undefined {
+    return this.errors[field]?.[0];
+  }
+}
+
+let unauthorizedHandler: ((expired: boolean) => void) | null = null;
+let hadSession = false;
+
+export function setUnauthorizedHandler(handler: ((expired: boolean) => void) | null): void {
+  unauthorizedHandler = handler;
+}
+
+export function forgetSession(): void {
+  hadSession = false;
+}
+
+function xsrfToken(): string | null {
+  const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+async function send(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, { ...init, credentials: "include" });
+  } catch {
+    throw new ApiError(0, "Sem conexão com o servidor.");
+  }
+}
+
+export async function refreshCsrf(): Promise<void> {
+  await send(`${API_URL}/sanctum/csrf-cookie`, { headers: { Accept: "application/json" } });
+}
+
+type Options = {
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  body?: Record<string, unknown> | FormData;
+};
+
+async function request(path: string, { method = "GET", body }: Options): Promise<Response> {
+  const write = method !== "GET";
+  if (write && !xsrfToken()) await refreshCsrf();
+
+  const attempt = () => {
+    const headers: Record<string, string> = { Accept: "application/json" };
+    const token = xsrfToken();
+    if (write && token) headers["X-XSRF-TOKEN"] = token;
+    if (body && !(body instanceof FormData)) headers["Content-Type"] = "application/json";
+
+    return send(`${API_URL}/api/v1${path}`, {
+      method,
+      headers,
+      body: body instanceof FormData ? body : body && JSON.stringify(body),
+    });
+  };
+
+  const response = await attempt();
+  // 419: o token CSRF venceu e nada foi gravado, então repetir uma vez é seguro.
+  if (response.status !== 419) return response;
+  await refreshCsrf();
+  return attempt();
+}
+
+async function fail(response: Response): Promise<never> {
+  const problem = problemSchema.safeParse(await response.json().catch(() => null));
+  const { title, detail, errors } = problem.success ? problem.data : {};
+
+  if (response.status === 401 || response.status === 419) unauthorizedHandler?.(hadSession);
+
+  throw new ApiError(response.status, title ?? "Algo falhou. Tente de novo.", detail, errors);
+}
+
+/** Chamada à API com o corpo da resposta validado pelo esquema. */
+export async function api<T>(
+  path: string,
+  schema: z.ZodType<T>,
+  options: Options = {},
+): Promise<T> {
+  const response = await request(path, options);
+  if (!response.ok) return fail(response);
+
+  const parsed = schema.safeParse(await response.json().catch(() => null));
+  // Sem registrar o conteúdo: a resposta pode ter dado pessoal.
+  if (!parsed.success) throw new ApiError(0, "O servidor respondeu de um jeito inesperado.");
+
+  hadSession = true;
+  return parsed.data;
+}
+
+/** Chamada sem corpo na resposta (204). */
+export async function apiVoid(path: string, options: Options): Promise<void> {
+  const response = await request(path, options);
+  if (!response.ok) await fail(response);
+}
