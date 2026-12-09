@@ -17,7 +17,10 @@ Perfil: front · Stack: Next.js (App Router, TypeScript, Tailwind) (ver `.projet
 ## Regras de fluxo
 - Mudança de comportamento atualiza PRD/ARCHITECTURE/TESTING no mesmo PR.
 - Teste no nível certo conforme `docs/TESTING.md`; bug corrigido ganha teste de regressão.
-- Arquitetura, testes, design e telas estão como "provisório, pendente de revisão (2026-12-08)". Pelo plano do MVP (`../ong-api/docs/plano-mvp.md`), isso não bloqueia a implementação; a revisão do Lucas é no fim. Não marcar nada como revisado ou aceito por ele.
+- Estratégia de testes e arquitetura precisam de "aprovado em AAAA-MM-DD" (Lucas) antes da implementação.
+- Perfil front: tela só é implementada com protótipo `aprovada` em `design/telas.md`. Sem aprovação, parar e pedir.
+- IDV antes de tela: a B00 (identidade visual) em `design/telas.md` precisa estar `aprovada` antes de prototipar a primeira tela.
+- Exceção temporária, só até a revisão do MVP (`ong-api/docs/plano-mvp.md`): item marcado como `provisório, pendente de revisão` não bloqueia a implementação. Depois da revisão, as três regras acima voltam a valer sem exceção.
 - Tela implementada segue o protótipo de `design/prototypes/`; divergência intencional atualiza protótipo e captura no mesmo PR.
 - Componente ou token novo entra no `DESIGN.md` antes ou junto da tela, com todos os estados (padrão, foco, desabilitado, carregando, erro, vazio).
 - A API é consumida por contrato: cliente tipado/validado nas bordas; nada de dado de API sem validar.

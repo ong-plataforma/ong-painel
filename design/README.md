@@ -27,3 +27,9 @@ O script falha se houver violação de WCAG A ou AA no axe, rolagem horizontal o
 ## Regra
 
 Todo status é `provisório, pendente de revisão (data)` até o Lucas revisar. Pelo plano do MVP (`ong-api/docs/plano-mvp.md`), isso não bloqueia a implementação deste produto. Mudança visual relevante atualiza o protótipo, a captura e o `DESIGN.md` no mesmo PR.
+
+## Aprovação (vale após o MVP)
+
+IDV primeiro: a linha B00 de `telas.md` precisa estar `aprovada` antes de prototipar a primeira tela. Tela sem status `aprovada` não é implementada, nem mudança visual relevante em tela existente. Fluxo: `rascunho` -> `em revisão` -> `aprovada` -> `implementada`; só o Lucas aprova.
+
+A exceção do plano do MVP (`ong-api/docs/plano-mvp.md`) dispensa essa espera apenas até a revisão final.
