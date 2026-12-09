@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+/* Tokens documentados no DESIGN.md (fonte: design/brand/tokens.css). */
+:root {
+  --background: #fafaf9;
+  --surface: #ffffff;
+  --foreground: #1c1917;
+  --muted: #57534e;
+  --border: #e7e5e4;
+  --border-strong: #78716c;
+  --primary: #1c1917;
+  --primary-hover: #44403c;
+  --primary-foreground: #ffffff;
+  --accent: #0f766e; /* cor da ONG; só como preenchimento */
+  --accent-foreground: #ffffff;
+  --success: #15803d;
+  --success-soft: #f0fdf4;
+  --warning: #92400e;
+  --warning-soft: #fffbeb;
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+  --neutral-soft: #f5f5f4;
+  --focus-ring: #1c1917;
+}
+
+/* `inline`: a cor da ONG é trocada por subárvore, sobrescrevendo --accent. */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-overlay: rgb(28 25 23 / 0.4);
+  --radius-box: 12px;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+}
+
+/* Esqueleto só aparece se a espera passar de 300 ms. */
+@utility delayed {
+  animation: reveal 0s 300ms both;
+}
+
+@keyframes reveal {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+
+  .animate-pulse {
+    animation: none;
+  }
+}

@@ -1,0 +1,89 @@
+import { http, HttpResponse } from "msw";
+import { describe, expect, it, vi } from "vitest";
+import { z } from "zod";
+import { api, ApiError, apiVoid, setUnauthorizedHandler } from "@/lib/api/client";
+import { envelope } from "@/lib/api/schemas";
+import { csrf, problem, server, url } from "./server";
+
+const nome = envelope(z.object({ nome: z.string() }));
+
+describe("cliente da API", () => {
+  it("busca o cookie CSRF e envia o token decodificado nas escritas", async () => {
+    let header: string | null = null;
+    server.use(
+      csrf,
+      http.post(url("/x"), ({ request }) => {
+        header = request.headers.get("X-XSRF-TOKEN");
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+
+    await apiVoid("/x", { method: "POST" });
+
+    expect(header).toBe("token=de-teste");
+  });
+
+  it("repete uma única vez no 419", async () => {
+    let calls = 0;
+    server.use(
+      csrf,
+      http.post(url("/x"), () => {
+        calls += 1;
+        return problem(419);
+      }),
+    );
+
+    await expect(apiVoid("/x", { method: "POST" })).rejects.toMatchObject({ status: 419 });
+    expect(calls).toBe(2);
+  });
+
+  it("não repete escrita que falhou no servidor", async () => {
+    let calls = 0;
+    server.use(
+      csrf,
+      http.post(url("/x"), () => {
+        calls += 1;
+        return problem(500);
+      }),
+    );
+
+    await expect(apiVoid("/x", { method: "POST" })).rejects.toBeInstanceOf(ApiError);
+    expect(calls).toBe(1);
+  });
+
+  it("entrega os erros por campo do 422", async () => {
+    server.use(http.get(url("/x"), () => problem(422, { errors: { nome: ["Informe o nome."] } })));
+
+    const error = await api("/x", nome).catch((e: ApiError) => e);
+
+    expect((error as ApiError).fieldError("nome")).toBe("Informe o nome.");
+  });
+
+  it("avisa que a sessão expirou só depois de já ter havido uma", async () => {
+    const handler = vi.fn();
+    setUnauthorizedHandler(handler);
+    server.use(http.get(url("/x"), () => problem(401)));
+
+    await api("/x", nome).catch(() => {});
+    server.use(http.get(url("/y"), () => HttpResponse.json({ data: { nome: "ok" } })));
+    await api("/y", nome);
+    await api("/x", nome).catch(() => {});
+
+    expect(handler.mock.calls).toEqual([[false], [true]]);
+  });
+
+  it("recusa resposta fora do contrato sem vazar o conteúdo", async () => {
+    server.use(http.get(url("/x"), () => HttpResponse.json({ data: { nome: 41999990000 } })));
+
+    const error = await api("/x", nome).catch((e: ApiError) => e);
+
+    expect((error as ApiError).status).toBe(0);
+    expect(String((error as ApiError).message)).not.toContain("41999990000");
+  });
+
+  it("trata falha de rede", async () => {
+    server.use(http.get(url("/x"), () => HttpResponse.error()));
+
+    await expect(api("/x", nome)).rejects.toMatchObject({ status: 0 });
+  });
+});

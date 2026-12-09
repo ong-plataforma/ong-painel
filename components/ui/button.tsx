@@ -1,0 +1,47 @@
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/cn";
+
+export const buttonVariants = cva(
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-box border px-4 text-sm font-semibold transition-colors duration-100 disabled:cursor-not-allowed disabled:border-border disabled:bg-border disabled:text-muted",
+  {
+    variants: {
+      variant: {
+        primary:
+          "border-primary bg-primary text-primary-foreground enabled:hover:bg-primary-hover [a&]:hover:bg-primary-hover",
+        secondary: "border-border-strong bg-surface text-foreground hover:bg-neutral-soft",
+        destructive: "border-danger bg-surface text-danger hover:bg-danger-soft",
+      },
+      block: { true: "w-full" },
+    },
+    defaultVariants: { variant: "primary" },
+  },
+);
+
+type ButtonProps = React.ComponentProps<"button"> &
+  VariantProps<typeof buttonVariants> & {
+    /** Rótulo enquanto a ação roda; o botão fica desabilitado. */
+    loading?: string | false;
+  };
+
+export function Button({
+  className,
+  variant,
+  block,
+  loading,
+  disabled,
+  children,
+  type = "button",
+  ...props
+}: ButtonProps) {
+  return (
+    <button
+      type={type}
+      className={cn(buttonVariants({ variant, block }), className)}
+      disabled={disabled || Boolean(loading)}
+      aria-busy={loading ? true : undefined}
+      {...props}
+    >
+      {loading || children}
+    </button>
+  );
+}

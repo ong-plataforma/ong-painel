@@ -1,0 +1,11 @@
+.next
+coverage
+playwright-report
+test-results
+next-env.d.ts
+# Protótipos são a referência visual; não reformatar.
+design/prototypes
+# Arquivo de regras da CLI, com bloco mantido pelo Next.
+AGENTS.md
+CLAUDE.md
+GEMINI.md
