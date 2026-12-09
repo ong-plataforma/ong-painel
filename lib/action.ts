@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ApiError } from "@/lib/api/client";
+import { focusContentIfLost } from "@/lib/focus";
 
 const UNKNOWN = "Algo falhou. Tente de novo.";
 
@@ -19,6 +20,7 @@ export function useAction() {
     setError(null);
     try {
       await action();
+      focusContentIfLost();
       return true;
     } catch (caught) {
       setError(caught instanceof ApiError ? caught : new ApiError(0, UNKNOWN));

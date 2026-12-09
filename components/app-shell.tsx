@@ -7,6 +7,7 @@ import { OngMark } from "@/components/ong-mark";
 import type { Sessao, Vinculo } from "@/lib/api/schemas";
 import { cn } from "@/lib/cn";
 import { accentStyle } from "@/lib/contraste";
+import { CONTENT_ID } from "@/lib/focus";
 import { menuFor, PERFIL_LABEL } from "@/lib/session/permissions";
 import { useAuthActions } from "@/lib/session/session";
 
@@ -76,6 +77,12 @@ export function AppShell({
 
   return (
     <div style={accentStyle(ong.cor)} className="min-h-dvh">
+      <a
+        href={`#${CONTENT_ID}`}
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-box focus:border focus:border-border-strong focus:bg-surface focus:px-4 focus:py-3"
+      >
+        Ir para o conteúdo
+      </a>
       <header className="flex flex-wrap items-center gap-3 border-t-4 border-b border-t-accent border-b-border bg-surface px-4 py-2">
         <OngMark nome={ong.nome} cor={ong.cor} logoUrl={ong.logo_url} />
         <div className="min-w-0">
@@ -103,7 +110,13 @@ export function AppShell({
         <div className="hidden border-r border-border px-3 py-4 md:block">
           <Menu ong={ong} label="Seções" />
         </div>
-        <main className="grid min-w-0 grid-cols-1 content-start gap-4 p-4 md:p-6">{children}</main>
+        <main
+          id={CONTENT_ID}
+          tabIndex={-1}
+          className="grid min-w-0 grid-cols-1 content-start gap-4 p-4 md:p-6"
+        >
+          {children}
+        </main>
       </div>
     </div>
   );

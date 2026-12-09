@@ -2,7 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
 
 export const buttonVariants = cva(
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-box border px-4 text-sm font-semibold transition-colors duration-100 disabled:cursor-not-allowed disabled:border-border disabled:bg-border disabled:text-muted",
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-box border px-4 text-sm font-semibold transition-colors duration-100 disabled:cursor-not-allowed disabled:border-border disabled:bg-border disabled:text-muted aria-disabled:cursor-progress aria-disabled:border-border aria-disabled:bg-border aria-disabled:text-muted",
   {
     variants: {
       variant: {
@@ -19,7 +19,10 @@ export const buttonVariants = cva(
 
 type ButtonProps = React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
-    /** Rótulo enquanto a ação roda; o botão fica desabilitado. */
+    /**
+     * Rótulo enquanto a ação roda; o botão ignora cliques. Usa `aria-disabled`
+     * porque `disabled` tiraria o foco de quem usa o teclado.
+     */
     loading?: string | false;
   };
 
@@ -31,15 +34,19 @@ export function Button({
   disabled,
   children,
   type = "button",
+  onClick,
   ...props
 }: ButtonProps) {
   return (
     <button
       type={type}
       className={cn(buttonVariants({ variant, block }), className)}
-      disabled={disabled || Boolean(loading)}
+      disabled={disabled}
+      aria-disabled={loading ? true : undefined}
       aria-busy={loading ? true : undefined}
       {...props}
+      // `preventDefault` também barra o envio do formulário, inclusive por Enter.
+      onClick={loading ? (event) => event.preventDefault() : onClick}
     >
       {loading || children}
     </button>

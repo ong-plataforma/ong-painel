@@ -91,7 +91,8 @@ export function PhotoGrid({
                 type="file"
                 accept={TYPES.join(",")}
                 className="sr-only"
-                disabled={upload.busy}
+                aria-disabled={upload.busy || undefined}
+                onClick={(event) => upload.busy && event.preventDefault()}
                 onChange={pick}
               />
             </label>
