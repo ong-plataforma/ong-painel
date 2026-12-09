@@ -41,7 +41,7 @@ Perfil: front · Stack: Next.js (App Router, TypeScript, Tailwind) (ver `.projet
 - Sem `any`; tipar props e retornos; validar dado externo com Zod nas bordas.
 - Estrutura: `app/`, `components/` (design system em `components/ui/`), `lib/`, `tests/` e `e2e/`.
 - UI nova passa por `/impeccable` antes do deploy. Nada é publicado ainda; hospedagem em comparação (`ong-api` #8).
-- Next.js 16 mantém um bloco `<!-- BEGIN:nextjs-agent-rules -->` auto-gerado no AGENTS.md: preservar os marcadores.
+- O bloco de instruções que o Next.js geraria neste arquivo está desligado no `next.config.ts`. Não citar aqui os marcadores dele: o `next dev` corta o arquivo a partir da citação.
 - shadcn/ui em `components/ui/`; cache com SWR; cliente da API só em `lib/api/`, com esquema Zod conferido contra os tipos gerados.
 - A ONG ativa vem da URL (`/{slug}/...`). Textos da interface em pt-BR; campos e valores da API ficam como no contrato.
 
