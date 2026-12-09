@@ -25,6 +25,7 @@ O que foi escolhido sem estar decidido. Custo: baixo (horas), médio (dias).
 | 14 | "Apagar todos" é um `DELETE` por pedido, com aviso de falha parcial | rota de exclusão em lote na API | baixo na tela, exige contrato |
 | 15 | Logo da ONG em JPG, PNG ou WebP (o contrato não diz); e-mail de privacidade obrigatório no formulário | outros formatos; campo opcional | baixo |
 | 16 | Protótipos com os estados empilhados na mesma página, HTML sem JavaScript | protótipo navegável com alternância de estados | baixo |
+| 17 | Regras de `AGENTS.md`, README, template de PR e `design/README.md` reescritas: provisório não bloqueia a implementação (exceção do plano do MVP), dados buscados no navegador e não no servidor, e deploy a decidir em vez de Vercel | manter o texto original e só anotar a exceção do plano | baixo: restaurar o texto depois da revisão |
 
 ## Lacunas no contrato (para o `ong-api`)
 - Não há rota para recuperar nem trocar senha.

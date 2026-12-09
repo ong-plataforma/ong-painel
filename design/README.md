@@ -17,6 +17,7 @@ Artefatos de design de Plataforma de adoção: Painel. O sistema de design (toke
 Abrir o arquivo `.html` no navegador (a fonte Geist vem do Google Fonts). Para recapturar, com as dependências fora do repo:
 
 ```bash
+mkdir -p /tmp/cap && echo '{"private":true}' > /tmp/cap/package.json
 yarn --cwd /tmp/cap add playwright @axe-core/playwright
 NODE_PATH=/tmp/cap/node_modules node design/capturar.cjs
 ```

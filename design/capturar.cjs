@@ -1,5 +1,6 @@
 // Recaptura os protótipos e roda o axe (WCAG A e AA) em cada um.
 // Uso, com as dependências fora do repo:
+//   mkdir -p /tmp/cap && echo '{"private":true}' > /tmp/cap/package.json
 //   yarn --cwd /tmp/cap add playwright @axe-core/playwright
 //   NODE_PATH=/tmp/cap/node_modules node design/capturar.cjs
 const { chromium } = require("playwright");
