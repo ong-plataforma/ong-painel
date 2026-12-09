@@ -33,7 +33,7 @@ Perfil: front · Stack: Next.js (App Router, TypeScript, Tailwind) (ver `.projet
 - Testes: `yarn test` · E2E: `yarn test:e2e`
 - Lint/typecheck: `yarn lint && yarn typecheck`
 - Tipos da API: `yarn api:types` (lê `../ong-api/openapi.yaml`; o arquivo gerado é versionado)
-- Os comandos passam a existir com o app (issue #7).
+- E2E real (API local semeada, fora do CI): `E2E_REAL_API=1 yarn test:e2e`.
 
 ## Convenções
 - Next.js App Router + TypeScript + Tailwind; yarn; testes com Vitest e Playwright; ESLint + Prettier.
@@ -51,4 +51,3 @@ Perfil: front · Stack: Next.js (App Router, TypeScript, Tailwind) (ver `.projet
 - Dado pessoal (nome, telefone, e-mail, anotação) e token de convite nunca vão em URL, log ou armazenamento local.
 - Contrato e regras de domínio ficam no repo irmão (`openapi.yaml`, `docs/perfis-e-fluxos.md`, `docs/lgpd.md`).
 - Dados de exemplo são fictícios; nenhuma marca de ONG real.
-- O hook de pré-commit roda `yarn prettier`, que só existe com o app; até lá, `LEFTHOOK_EXCLUDE=formato git commit` mantém o gitleaks.

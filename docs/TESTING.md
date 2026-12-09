@@ -5,24 +5,26 @@ Quais testes valem para cada parte. Partes em [ARCHITECTURE.md](ARCHITECTURE.md)
 Status: provisório, pendente de revisão (2026-12-08).
 
 ## 1. Formato da suíte
+
 - Formato: troféu.
 - Por quê: o risco está na integração entre tela e API e nas regras por perfil, não em funções isoladas. Estático na base, integração (componente com API simulada) como foco, poucas jornadas E2E.
 
 ## 2. Testes por parte
 
-| Parte | Risco principal | Tipos | Ferramenta | Roda em | Fora de escopo e motivo |
-|---|---|---|---|---|---|
-| Rotas e telas | jornada quebrada, divergência do protótipo | integração, E2E, acessibilidade | Vitest + Testing Library; Playwright; @axe-core/playwright | PR | E2E só nas jornadas da seção 5 |
-| Design system | estado ou variante quebrada | componente, acessibilidade | Vitest + Testing Library; axe | local, PR | comparação de pixels: capturas conferidas à mão no MVP |
-| Cliente da API | contrato divergente, erro mal tratado | unitário, integração, contrato | Vitest + MSW; tipos do `openapi.yaml`; Zod | PR | API real não roda no CI do painel (repo separado) |
-| Estado no cliente | lista velha após ação, paginação errada | integração | Vitest + MSW | PR | |
-| Sessão e permissões de tela | menu ou rota errada para o perfil, vazamento entre ONGs | integração, E2E | Vitest; Playwright | PR | autorização em si é testada no `ong-api` |
-| Regras de apresentação | contraste ilegível, centavos errados, fuso | unitário | Vitest | local, PR | |
-| Infra | build quebrado, variável faltando, cabeçalho ausente | smoke | Playwright (abre `/entrar`) | PR, deploy | produção ainda não existe |
+| Parte                       | Risco principal                                         | Tipos                           | Ferramenta                                                 | Roda em    | Fora de escopo e motivo                                |
+| --------------------------- | ------------------------------------------------------- | ------------------------------- | ---------------------------------------------------------- | ---------- | ------------------------------------------------------ |
+| Rotas e telas               | jornada quebrada, divergência do protótipo              | integração, E2E, acessibilidade | Vitest + Testing Library; Playwright; @axe-core/playwright | PR         | E2E só nas jornadas da seção 5                         |
+| Design system               | estado ou variante quebrada                             | componente, acessibilidade      | Vitest + Testing Library; axe                              | local, PR  | comparação de pixels: capturas conferidas à mão no MVP |
+| Cliente da API              | contrato divergente, erro mal tratado                   | unitário, integração, contrato  | Vitest + MSW; tipos do `openapi.yaml`; Zod                 | PR         | API real não roda no CI do painel (repo separado)      |
+| Estado no cliente           | lista velha após ação, paginação errada                 | integração                      | Vitest + MSW                                               | PR         |                                                        |
+| Sessão e permissões de tela | menu ou rota errada para o perfil, vazamento entre ONGs | integração, E2E                 | Vitest; Playwright                                         | PR         | autorização em si é testada no `ong-api`               |
+| Regras de apresentação      | contraste ilegível, centavos errados, fuso              | unitário                        | Vitest                                                     | local, PR  |                                                        |
+| Infra                       | build quebrado, variável faltando, cabeçalho ausente    | smoke                           | Playwright (abre `/entrar`)                                | PR, deploy | produção ainda não existe                              |
 
 "Roda em": local (pré-commit ou sob demanda), PR (CI bloqueante), deploy (smoke pós-deploy).
 
 ## 3. Testes do projeto inteiro
+
 - Estático: `tsc`, ESLint, Prettier e gitleaks, no `lefthook.yml` e no CI.
 - Smoke: `/entrar` abre com o formulário e sem erro no console; primeiro teste do E2E e, quando houver produção, após o deploy.
 - Regressão: a suíte roda em todo PR. Bug corrigido entra com teste que falhava antes, no mesmo PR.
@@ -32,6 +34,7 @@ Status: provisório, pendente de revisão (2026-12-08).
 - Não funcionais: desempenho (Lighthouse local; meta de LCP até 2,5 s, só alerta); segurança (`yarn audit`, gitleaks, teste de que telefone e token não aparecem em URL nem no console); acessibilidade (axe sem violação WCAG A/AA e passada manual de teclado e leitor de tela); compatibilidade (Chrome, Safari e Firefox atuais; larguras 390 e 1280).
 
 ## 4. Regras
+
 - Cada teste no nível mais baixo que pega o defeito.
 - Regra de apresentação e cliente da API nascem com teste (TDD).
 - Nenhum teste de PR chama a API real: MSW no Vitest, `page.route` no Playwright, com respostas tipadas pelo contrato.
@@ -42,32 +45,32 @@ Status: provisório, pendente de revisão (2026-12-08).
 
 ## 5. Rastreabilidade
 
-Os caminhos são os previstos; os arquivos nascem com a implementação.
+Caminhos ainda inexistentes são os previstos e nascem com a implementação.
 
-| História | Critério de aceite (resumo) | Teste previsto | Nível |
-|---|---|---|---|
-| US-01 | vê só as próprias ONGs; outra ONG pela URL mostra "não encontrado" | `e2e/entrar.spec.ts` | E2E |
-| US-02 | convite aceito dá o perfil; última coordenação não sai | `e2e/convite.spec.ts`, `tests/pessoas.test.tsx` | E2E, integração |
-| US-03 | marca salva; texto legível sobre a cor | `tests/contraste.test.ts`, `tests/marca.test.tsx` | unitário, integração |
-| US-04 | rascunho enviado para análise; limites de foto | `e2e/publicacao.spec.ts`, `tests/animal-form.test.tsx` | E2E, integração |
-| US-05 | publicar ou devolver com motivo visível | `e2e/publicacao.spec.ts` | E2E |
-| US-08 | aprovar marca adotado; financeiro não vê a fila | `e2e/fila.spec.ts` | E2E |
-| US-09 | buscar, exportar e apagar sem telefone na URL | `e2e/titular.spec.ts` | E2E |
-| US-10 | só CNPJ ou aleatória; confirmação e histórico | `tests/pix.test.tsx` | integração |
-| US-11 | meta e arrecadado em reais, enviados em centavos | `tests/dinheiro.test.ts`, `tests/campanhas.test.tsx` | unitário, integração |
+| História | Critério de aceite (resumo)                                        | Teste previsto                                         | Nível                |
+| -------- | ------------------------------------------------------------------ | ------------------------------------------------------ | -------------------- |
+| US-01    | vê só as próprias ONGs; outra ONG pela URL mostra "não encontrado" | `e2e/entrar.spec.ts`                                   | E2E                  |
+| US-02    | convite aceito dá o perfil; última coordenação não sai             | `e2e/convite.spec.ts`, `tests/pessoas.test.tsx`        | E2E, integração      |
+| US-03    | marca salva; texto legível sobre a cor                             | `tests/contraste.test.ts`, `tests/marca.test.tsx`      | unitário, integração |
+| US-04    | rascunho enviado para análise; limites de foto                     | `e2e/publicacao.spec.ts`, `tests/animal-form.test.tsx` | E2E, integração      |
+| US-05    | publicar ou devolver com motivo visível                            | `e2e/publicacao.spec.ts`                               | E2E                  |
+| US-08    | aprovar marca adotado; financeiro não vê a fila                    | `e2e/fila.spec.ts`                                     | E2E                  |
+| US-09    | buscar, exportar e apagar sem telefone na URL                      | `e2e/titular.spec.ts`                                  | E2E                  |
+| US-10    | só CNPJ ou aleatória; confirmação e histórico                      | `tests/pix.test.tsx`                                   | integração           |
+| US-11    | meta e arrecadado em reais, enviados em centavos                   | `tests/dinheiro.test.ts`, `tests/campanhas.test.tsx`   | unitário, integração |
 
 ## 6. Comandos
 
-Passam a existir com o app (issue #7).
-
 ```bash
 yarn test                      # unitário, componente e integração
-yarn test:e2e                  # Playwright
+yarn test:e2e                  # Playwright com a API simulada (build + porta 3000)
+E2E_REAL_API=1 yarn test:e2e   # e2e/real/, contra o ong-api local e semeado; fora do CI
 yarn lint && yarn typecheck    # estático
 yarn api:types                 # regenera os tipos a partir de ../ong-api/openapi.yaml
 ```
 
 ## 7. Pronto (Definition of Done) para PR
+
 - [ ] Testes novos ou alterados cobrem a mudança no nível certo
 - [ ] Suíte completa verde no CI
 - [ ] Bug corrigido tem teste de regressão

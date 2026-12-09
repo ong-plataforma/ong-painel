@@ -4,13 +4,13 @@ Artefatos de design de Plataforma de adoção: Painel. O sistema de design (toke
 
 ## Estrutura
 
-| Caminho | Conteúdo |
-|---|---|
-| [telas.md](telas.md) | Inventário de telas e status |
-| `prototypes/` | Um HTML estático por tela, com os estados empilhados na mesma página; `painel.css` é o estilo compartilhado |
-| `screenshots/` | Capturas de cada protótipo em 1280 px e 390 px |
-| `brand/` | Logo, paleta ([tokens.css](brand/tokens.css)) e tipografia |
-| `capturar.cjs` | Recaptura as telas e roda o axe nos protótipos |
+| Caminho              | Conteúdo                                                                                                    |
+| -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [telas.md](telas.md) | Inventário de telas e status                                                                                |
+| `prototypes/`        | Um HTML estático por tela, com os estados empilhados na mesma página; `painel.css` é o estilo compartilhado |
+| `screenshots/`       | Capturas de cada protótipo em 1280 px e 390 px                                                              |
+| `brand/`             | Logo, paleta ([tokens.css](brand/tokens.css)) e tipografia                                                  |
+| `capturar.cjs`       | Recaptura as telas e roda o axe nos protótipos                                                              |
 
 ## Como ver e recapturar
 
