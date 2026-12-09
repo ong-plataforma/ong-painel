@@ -29,7 +29,7 @@ Status: provisório, pendente de revisão (2026-12-08).
 - Smoke: `/entrar` abre com o formulário e sem erro no console; primeiro teste do E2E e, quando houver produção, após o deploy.
 - Regressão: a suíte roda em todo PR. Bug corrigido entra com teste que falhava antes, no mesmo PR.
 - Aceitação: cada história do [PRD](PRD.md) tem teste ligado (seção 5).
-- Ponta a ponta real: antes de cada marco, com o `ong-api` local e semeado, o roteiro convite, cadastro, publicação, fila, adoção, Pix e campanha, nas duas ONGs fictícias, com capturas. Hoje `e2e/real/jornada.spec.ts` cobre cadastro com foto, análise, publicação, fila, troca de ONG, isolamento e direitos do titular; a API aceita 5 interesses a cada 10 minutos por IP, então rodadas seguidas param nesse passo.
+- Ponta a ponta real: antes de cada marco, com o `ong-api` local e semeado, o roteiro convite, cadastro, publicação, fila, adoção, Pix e campanha, nas duas ONGs fictícias, com capturas. Hoje `e2e/real/jornada.spec.ts` cobre cadastro com foto, análise, publicação, fila, troca de ONG, isolamento e direitos do titular, e `e2e/real/equipe.spec.ts` cobre convite aceito pelo link, perfil e remoção, marca, Pix (devolvendo a chave original) e campanha; a API aceita 5 interesses a cada 10 minutos por IP, então rodadas seguidas param nesse passo.
 - Exploratório: antes de cada marco, 45 minutos no celular, tentando trocar de ONG, perder a sessão e enviar arquivos grandes.
 - Não funcionais: desempenho (Lighthouse local; meta de LCP até 2,5 s, só alerta); segurança (`yarn audit`, gitleaks, teste de que telefone e token não aparecem em URL nem no console); acessibilidade (axe sem violação WCAG A/AA e passada manual de teclado e leitor de tela); compatibilidade (Chrome, Safari e Firefox atuais; larguras 390 e 1280).
 
@@ -45,19 +45,17 @@ Status: provisório, pendente de revisão (2026-12-08).
 
 ## 5. Rastreabilidade
 
-Caminhos ainda inexistentes são os previstos e nascem com a implementação.
-
-| História | Critério de aceite (resumo)                                        | Teste previsto                                         | Nível                |
-| -------- | ------------------------------------------------------------------ | ------------------------------------------------------ | -------------------- |
-| US-01    | vê só as próprias ONGs; outra ONG pela URL mostra "não encontrado" | `e2e/entrar.spec.ts`                                   | E2E                  |
-| US-02    | convite aceito dá o perfil; última coordenação não sai             | `e2e/convite.spec.ts`, `tests/pessoas.test.tsx`        | E2E, integração      |
-| US-03    | marca salva; texto legível sobre a cor                             | `tests/contraste.test.ts`, `tests/marca.test.tsx`      | unitário, integração |
-| US-04    | rascunho enviado para análise; limites de foto                     | `e2e/publicacao.spec.ts`, `tests/animal-form.test.tsx` | E2E, integração      |
-| US-05    | publicar ou devolver com motivo visível                            | `e2e/publicacao.spec.ts`                               | E2E                  |
-| US-08    | aprovar marca adotado; financeiro não vê a fila                    | `e2e/fila.spec.ts`                                     | E2E                  |
-| US-09    | buscar, exportar e apagar sem telefone na URL                      | `e2e/titular.spec.ts`                                  | E2E                  |
-| US-10    | só CNPJ ou aleatória; confirmação e histórico                      | `tests/pix.test.tsx`                                   | integração           |
-| US-11    | meta e arrecadado em reais, enviados em centavos                   | `tests/dinheiro.test.ts`, `tests/campanhas.test.tsx`   | unitário, integração |
+| História | Critério de aceite (resumo)                                        | Teste                                                                  | Nível                     |
+| -------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------- |
+| US-01    | vê só as próprias ONGs; outra ONG pela URL mostra "não encontrado" | `e2e/entrar.spec.ts`                                                   | E2E                       |
+| US-02    | convite aceito dá o perfil; última coordenação não sai             | `e2e/equipe.spec.ts`, `tests/equipe.test.tsx`                          | E2E, integração           |
+| US-03    | marca salva; texto legível sobre a cor                             | `e2e/ong.spec.ts`, `tests/contraste.test.ts`                           | E2E, unitário             |
+| US-04    | rascunho enviado para análise; limites de foto                     | `e2e/publicacao.spec.ts`, `tests/animal-form.test.tsx`                 | E2E, integração           |
+| US-05    | publicar ou devolver com motivo visível                            | `e2e/publicacao.spec.ts`                                               | E2E                       |
+| US-08    | aprovar marca adotado; financeiro não vê a fila                    | `e2e/fila.spec.ts`                                                     | E2E                       |
+| US-09    | buscar, exportar e apagar sem telefone na URL                      | `e2e/titular.spec.ts`                                                  | E2E                       |
+| US-10    | só CNPJ ou aleatória; confirmação e histórico                      | `e2e/ong.spec.ts`, `tests/financeiro.test.tsx`                         | E2E, integração           |
+| US-11    | meta e arrecadado em reais, enviados em centavos                   | `e2e/ong.spec.ts`, `tests/financeiro.test.tsx`, `tests/format.test.ts` | E2E, integração, unitário |
 
 ## 6. Comandos
 

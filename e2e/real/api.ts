@@ -54,7 +54,7 @@ export async function inPage(
 }
 
 /** Token do último convite no log de e-mail local (nunca impresso nem salvo). */
-function lastInviteToken(): string {
+export function lastInviteToken(): string {
   const dir = `${API_REPO}/storage/logs`;
   const tokens = readdirSync(dir)
     .filter((name) => name.endsWith(".log"))

@@ -3,6 +3,25 @@ import { Button } from "@/components/ui/button";
 import { Loading } from "@/components/ui/skeleton";
 import type { useList } from "@/lib/api/list";
 
+/** O que mostrar enquanto um recurso não chegou: carregando ou erro. */
+export function Pending({
+  error,
+  loadingLabel,
+  errorTitle,
+  onRetry,
+}: {
+  error: unknown;
+  loadingLabel: string;
+  errorTitle: string;
+  onRetry: () => unknown;
+}) {
+  return error ? (
+    <ErrorState title={errorTitle} onRetry={onRetry} />
+  ) : (
+    <Loading label={loadingLabel} />
+  );
+}
+
 /** Lista paginada com os estados carregando, erro, vazio e "Carregar mais". */
 export function DataList<T extends { id: string }>({
   list,

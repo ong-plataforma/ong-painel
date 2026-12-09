@@ -23,3 +23,27 @@ export function formatPhone(value: string): string {
   const match = digits(value).match(/^(\d{2})(\d{4,5})(\d{4})$/);
   return match ? `(${match[1]}) ${match[2]}-${match[3]}` : value;
 }
+
+const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
+/** A API usa centavos. */
+export function formatMoney(cents: number): string {
+  return money.format(cents / 100);
+}
+
+/** "1.250,00" vira 125000. Devolve null para o que não for um valor em reais. */
+export function parseMoney(value: string): number | null {
+  const clean = value.replace(/R\$|\s/g, "");
+  if (!/^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(clean)) return null;
+  return Math.round(Number(clean.replace(/\./g, "").replace(",", ".")) * 100);
+}
+
+/** Valor para preencher um campo: sem "R$". */
+export function moneyInput(cents: number): string {
+  return (cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 });
+}
+
+/** CNPJ com pontuação; chave aleatória como veio. */
+export function formatPixKey(key: string): string {
+  return key.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
+}
