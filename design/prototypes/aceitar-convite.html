@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T02 Aceitar convite — protótipo</title>
+<link rel="icon" href="../brand/icone.svg">
+<link rel="stylesheet" href="painel.css">
+</head>
+<body>
+<div class="proto">
+<header class="proto-meta">
+<h1>T02 · Aceitar convite</h1>
+<p class="sm muted">Rota <code>/convite#token</code> · público · provisório, pendente de revisão (2026-12-08) · dados fictícios</p><p class="sm muted">O token fica no fragmento da URL, é lido no navegador, enviado no corpo do POST e removido da barra de endereço.</p>
+</header>
+<section class="estado"><div class="rotulo">Estado: padrão, conta nova</div><div class="tela"><div class="avulso"><div class="centro"><img src="../brand/logo.svg" alt="Plataforma de Adoção"><h2>Convite para ONG Exemplo Aurora</h2><p>Você vai entrar como <strong>Cuidado e saúde</strong> com o e-mail <strong>rafa@exemplo.org</strong>.</p><form class="cartao"><div class="campo"><label for="n">Seu nome</label><input id="n" type="text" value="Rafa Exemplo" maxlength=120 autocomplete=name></div><div class="campo"><label for="s">Crie uma senha</label><input id="s" type="password" value="" aria-describedby="s-d" autocomplete=new-password><span class="ajuda" id="s-d">Pelo menos 10 caracteres.</span></div><button type="button" class="btn bloco" >Criar conta e entrar</button></form></div></div></div></section><section class="estado"><div class="rotulo">Estado: conta já existe</div><div class="tela"><div class="avulso"><div class="centro"><img src="../brand/logo.svg" alt="Plataforma de Adoção"><h2>Convite para ONG Exemplo Aurora</h2><p>Você vai entrar como <strong>Cuidado e saúde</strong> com o e-mail <strong>rafa@exemplo.org</strong>.</p><div class="cartao"><p>Você já tem conta. Aceite o convite e entre com a sua senha.</p><button type="button" class="btn bloco" >Aceitar convite</button></div></div></div></div></section><section class="estado"><div class="rotulo">Estado: erro de validação (422)</div><div class="tela"><div class="avulso"><div class="centro"><img src="../brand/logo.svg" alt="Plataforma de Adoção"><h2>Convite para ONG Exemplo Aurora</h2><p>Você vai entrar como <strong>Cuidado e saúde</strong> com o e-mail <strong>rafa@exemplo.org</strong>.</p><form class="cartao"><div class="campo"><label for="n2">Seu nome</label><input id="n2" type="text" value="Rafa Exemplo" ></div><div class="campo"><label for="s2">Crie uma senha</label><input id="s2" type="password" value="curta" aria-invalid="true" aria-describedby="s2-d" ><span class="erro-campo" id="s2-d">A senha precisa de pelo menos 10 caracteres.</span></div><button type="button" class="btn bloco" >Criar conta e entrar</button></form></div></div></div></section><section class="estado"><div class="rotulo">Estado: carregando</div><div class="tela"><div class="avulso"><div class="centro"><img src="../brand/logo.svg" alt="Plataforma de Adoção"><div aria-busy="true" class="lista"><span class="sr">Conferindo o convite</span><div class="esqueleto curto"></div><div class="esqueleto"></div><div class="esqueleto"></div></div></div></div></div></section><section class="estado"><div class="rotulo">Estado: convite inválido ou vencido (404)</div><div class="tela"><div class="avulso"><div class="centro"><img src="../brand/logo.svg" alt="Plataforma de Adoção"><div class="aviso erro" role="alert"><strong>Este convite não vale mais.</strong><p>Ele pode ter vencido, sido cancelado ou já ter sido usado. Peça um novo à coordenação da ONG.</p><a class="btn sec" href="entrar.html">Ir para a entrada</a></div></div></div></div></section>
+</div>
+</body>
+</html>

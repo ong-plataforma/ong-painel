@@ -1,36 +1,47 @@
 # PRD — Plataforma de adoção: Painel
 
-Painel web da equipe de cada ONG na plataforma de adoção. Piloto: Adote um Vira Lata.
+Painel web da equipe de cada ONG na plataforma de adoção.
+
+Status: provisório, pendente de revisão (2026-12-08).
 
 ## Problem Statement
-<PREENCHER: o problema do usuário, com sintomas concretos.>
+ONGs de animais controlam cadastro, adoção e doações em planilhas e conversas soltas: o mesmo animal aparece com dados diferentes, pedidos de adoção se perdem no WhatsApp, ninguém sabe quem mudou a chave Pix e não há como atender quem pede para apagar os próprios dados.
 
 ## Solution
-<PREENCHER: a solução em alto nível.>
+Um painel único, usado no celular e no computador, em que cada pessoa vê só a ONG escolhida e só o que o perfil dela permite: cadastrar e publicar animais, atender a fila, cuidar da equipe e da marca, do Pix e das campanhas.
 
 ## User Stories
-Cada história tem critério de aceite, que vira teste (ver [TESTING.md](TESTING.md), seção Rastreabilidade).
-Se a história envolve tela, ela aparece em [../design/telas.md](../design/telas.md).
+Numeração igual à do `ong-api`. US-06 e US-07 são do `ong-catalogo`. Perfis e permissões em `ong-api/docs/perfis-e-fluxos.md`; o contrato é o `ong-api/openapi.yaml`.
 
-| ID | História | Critério de aceite (dado / quando / então) |
-|---|---|---|
-| US-01 | Como <papel>, quero <ação>, para <benefício> | Dado <contexto>, quando <ação>, então <resultado> |
+| ID | História | Critério de aceite no painel (dado / quando / então) | Telas |
+|---|---|---|---|
+| US-01 | Como pessoa da equipe, quero entrar e escolher a ONG, para trabalhar só nos dados dela | Dado um vínculo, quando entro, então vejo minhas ONGs e o perfil em cada uma; com uma só, entro direto; outra ONG pela URL mostra "não encontrado" | T01, T03 |
+| US-02 | Como coordenação, quero convidar e remover pessoas, para controlar o acesso | Dado um convite, quando abro o link, então vejo ONG, e-mail e perfil e aceito (criando senha se não tiver conta); a coordenação convida, cancela, muda perfil e remove; a última coordenação não sai e o motivo é explicado | T02, T09 |
+| US-03 | Como coordenação, quero definir a marca e o WhatsApp, para o catálogo ser da ONG | Dado nome, cor, logo, WhatsApp e e-mail de privacidade, quando salvo, então vejo a prévia com texto legível sobre a cor; o e-mail de privacidade é obrigatório | T10 |
+| US-04 | Como cuidado e saúde, quero cadastrar um animal com fotos, para ele ser avaliado | Dado um rascunho com até 6 fotos de 5 MB (JPG, PNG, WebP), quando envio para análise, então ele aparece em análise; ao editar um publicado, sou avisado de que ele sai do catálogo | T04, T05 |
+| US-05 | Como coordenação, quero publicar ou devolver um animal, para controlar o que vai ao ar | Dado um animal em análise, quando publico, então ele passa a publicado; quando devolvo com motivo, quem edita vê o motivo | T06 |
+| US-08 | Como equipe, quero atender a fila, para concluir adoções | Dado um pedido, quando mudo a situação ou anoto, então fica salvo; quando aprovo, após confirmar, o animal passa a adotado; o financeiro não vê a fila | T07 |
+| US-09 | Como coordenação, quero buscar, exportar e apagar um interessado, para atender o titular | Dado um telefone, quando busco, então vejo os pedidos e posso exportar um arquivo ou apagar, com confirmação; o telefone não aparece na URL | T08 |
+| US-10 | Como financeiro, quero cadastrar a chave Pix, para receber doações | Dado uma chave CNPJ ou aleatória, quando confirmo a troca, então vejo a chave atual e o histórico; outros tipos são recusados com explicação | T11 |
+| US-11 | Como financeiro, quero manter campanhas, para mostrar o progresso | Dado uma campanha, quando informo meta e arrecadado em reais, então vejo o percentual; posso encerrar e reativar | T12 |
+
+Os efeitos fora do painel (catálogo, e-mail para a coordenação, QR Code) são verificados no `ong-api` e no `ong-catalogo`.
 
 ## Implementation Decisions
-- Plataforma e stack: <PREENCHER>
-- Partes do sistema: ver [ARCHITECTURE.md](ARCHITECTURE.md).
-- <PREENCHER: decisões técnicas e de produto que já foram tomadas>
+- Next.js App Router, TypeScript, Tailwind e shadcn/ui; autenticação por cookie Sanctum contra o `ong-api`.
+- Partes do sistema: [ARCHITECTURE.md](ARCHITECTURE.md). Escolhas e alternativas: [decisoes.md](decisoes.md).
 
 ## Design Decisions
-- Design system: [../DESIGN.md](../DESIGN.md). Telas e aprovação: [../design/telas.md](../design/telas.md).
-- <PREENCHER: decisões de experiência: plataforma, tema claro/escuro, idiomas>
+- Design system em [../DESIGN.md](../DESIGN.md); telas em [../design/telas.md](../design/telas.md).
+- Web responsiva, tema claro, só pt-BR.
 
 ## Testing Decisions
-- Estratégia e matriz por parte: [TESTING.md](TESTING.md).
-- <PREENCHER: o que torna um bom teste aqui, módulos que merecem teste mais pesado>
+- Estratégia em [TESTING.md](TESTING.md). Teste bom aqui exercita a tela com a API simulada pelo contrato, incluindo os erros; permissões por perfil, direitos do titular e Pix têm cobertura mais pesada.
 
 ## Out of Scope
-- <PREENCHER>
+- Cadastro autônomo de ONG, cobrança, domínio próprio, ajudantes temporários, ficha de saúde, termo em PDF, prestação de contas, posts com IA, painel de indicadores, modo escuro e app nativo.
+- Recuperar e trocar senha: o contrato ainda não tem rota.
 
 ## Further Notes
-- <PREENCHER>
+- Marcos: semana 5 (painel com isolamento entre ONGs), semana 9 (Pix e demonstração).
+- Demonstração e testes usam só ONGs e pessoas fictícias.

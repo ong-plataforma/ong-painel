@@ -1,4 +1,4 @@
-# Plataforma de adoção white label — Painel: brief
+# Brief — Plataforma de adoção: Painel
 
 ## Objetivo
 Painel web em que a equipe de cada ONG cadastra animais, atende interessados e cuida de doações, consumindo a API do repo irmão `ong-api`.

@@ -11,32 +11,44 @@ Perfil: front · Stack: Next.js (App Router, TypeScript, Tailwind) (ver `.projet
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): partes do sistema e decisões (ADR em docs/adr/)
 - [docs/TESTING.md](docs/TESTING.md): quais testes valem para cada parte e como rodar
 - [DESIGN.md](DESIGN.md): design system
-- [design/telas.md](design/telas.md): inventário de telas e aprovação
+- [design/telas.md](design/telas.md): inventário de telas e status
+- [docs/decisoes.md](docs/decisoes.md): escolhas feitas, alternativas e custo de mudar
 
 ## Regras de fluxo
 - Mudança de comportamento atualiza PRD/ARCHITECTURE/TESTING no mesmo PR.
 - Teste no nível certo conforme `docs/TESTING.md`; bug corrigido ganha teste de regressão.
 - Estratégia de testes e arquitetura precisam de "aprovado em AAAA-MM-DD" (Lucas) antes da implementação.
 - Perfil front: tela só é implementada com protótipo `aprovada` em `design/telas.md`. Sem aprovação, parar e pedir.
+- IDV antes de tela: a B00 (identidade visual) em `design/telas.md` precisa estar `aprovada` antes de prototipar a primeira tela.
+- Exceção temporária, só até a revisão do MVP (`ong-api/docs/plano-mvp.md`): item marcado como `provisório, pendente de revisão` não bloqueia a implementação. Depois da revisão, as três regras acima voltam a valer sem exceção.
+- Tela implementada segue o protótipo de `design/prototypes/`; divergência intencional atualiza protótipo e captura no mesmo PR.
 - Componente ou token novo entra no `DESIGN.md` antes ou junto da tela, com todos os estados (padrão, foco, desabilitado, carregando, erro, vazio).
 - A API é consumida por contrato: cliente tipado/validado nas bordas; nada de dado de API sem validar.
-- IDV antes de tela: a B00 (identidade visual) em `design/telas.md` precisa estar `aprovada` antes de prototipar a primeira tela.
+- Identidade (B00) em `design/brand/`; protótipo novo usa os tokens de `design/brand/tokens.css`.
 
 ## Comandos
 - Instalar: `yarn install`
-- Dev: `yarn dev` (painel na porta 3000, site na 3001)
+- Dev: `yarn dev` (painel na porta 3000; API em `localhost:8000`, catálogo em 3001)
 - Build: `yarn build`
 - Testes: `yarn test` · E2E: `yarn test:e2e`
 - Lint/typecheck: `yarn lint && yarn typecheck`
+- Tipos da API: `yarn api:types` (lê `../ong-api/openapi.yaml`; o arquivo gerado é versionado)
+- Os comandos passam a existir com o app (issue #7).
 
 ## Convenções
 - Next.js App Router + TypeScript + Tailwind; yarn; testes com Vitest e Playwright; ESLint + Prettier.
-- Server Components por padrão; `"use client"` só com estado, efeito ou API de browser. Data fetching no server (Server Actions / route handlers).
+- Server Components para layout e conteúdo estático; telas autenticadas são de cliente e buscam os dados no navegador, direto na API (ADR-0001).
 - Sem `any`; tipar props e retornos; validar dado externo com Zod nas bordas.
 - Estrutura: `app/`, `components/` (design system em `components/ui/`), `lib/`, `tests/` e `e2e/`.
-- UI nova passa por `/impeccable` antes do deploy. Deploy: Vercel (preview por PR; produção no push da branch principal).
+- UI nova passa por `/impeccable` antes do deploy. Nada é publicado ainda; hospedagem em comparação (`ong-api` #8).
 - Next.js 16 mantém um bloco `<!-- BEGIN:nextjs-agent-rules -->` auto-gerado no AGENTS.md: preservar os marcadores.
-- <PREENCHER: convenções específicas deste projeto>
+- shadcn/ui em `components/ui/`; cache com SWR; cliente da API só em `lib/api/`, com esquema Zod conferido contra os tipos gerados.
+- A ONG ativa vem da URL (`/{slug}/...`). Textos da interface em pt-BR; campos e valores da API ficam como no contrato.
 
 ## Notas do projeto
-- <PREENCHER: variáveis de ambiente (ver .env.example), integrações, gotchas>
+- Variável: `NEXT_PUBLIC_API_URL` (padrão local `http://localhost:8000`).
+- Autenticação por cookie Sanctum: `GET /sanctum/csrf-cookie`, `credentials: "include"` e `X-XSRF-TOKEN`.
+- Dado pessoal (nome, telefone, e-mail, anotação) e token de convite nunca vão em URL, log ou armazenamento local.
+- Contrato e regras de domínio ficam no repo irmão (`openapi.yaml`, `docs/perfis-e-fluxos.md`, `docs/lgpd.md`).
+- Dados de exemplo são fictícios; nenhuma marca de ONG real.
+- O hook de pré-commit roda `yarn prettier`, que só existe com o app; até lá, `LEFTHOOK_EXCLUDE=formato git commit` mantém o gitleaks.
