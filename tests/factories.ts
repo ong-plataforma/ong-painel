@@ -1,4 +1,4 @@
-import type { Animal, Pedido, Sessao, Vinculo } from "@/lib/api/schemas";
+import type { Animal, Campanha, Membro, Ong, Pedido, Sessao, Vinculo } from "@/lib/api/schemas";
 
 // Só dados fictícios.
 export const vinculo = (extra: Partial<Vinculo> = {}): Vinculo => ({
@@ -47,5 +47,35 @@ export const pedido = (extra: Partial<Pedido> = {}): Pedido => ({
   anotacao: null,
   criado_em: "2026-12-07T17:20:00Z",
   encerrado_em: null,
+  ...extra,
+});
+
+export const membro = (extra: Partial<Membro> = {}): Membro => ({
+  id: "m1",
+  nome: "Marina Exemplo",
+  email: "marina@exemplo.org",
+  perfil: "coordenacao",
+  ...extra,
+});
+
+export const ongCompleta = (extra: Partial<Ong> = {}): Ong => ({
+  slug: "ong-aurora",
+  nome: "ONG Exemplo Aurora",
+  cor: "#0f766e",
+  logo_url: null,
+  whatsapp: "5500900000000",
+  email_privacidade: "privacidade@exemplo.org",
+  chave_pix: "00000000-0000-4000-8000-000000000002",
+  tipo_chave_pix: "aleatoria",
+  ...extra,
+});
+
+export const campanha = (extra: Partial<Campanha> = {}): Campanha => ({
+  id: "c1",
+  titulo: "Ração do inverno",
+  descricao: "Ração para três meses de abrigo.",
+  meta_centavos: 300000,
+  arrecadado_centavos: 125000,
+  ativa: true,
   ...extra,
 });

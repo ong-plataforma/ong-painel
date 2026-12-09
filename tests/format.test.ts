@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatPhone } from "@/lib/format";
+import { percent } from "@/components/campaign-progress";
+import { formatPhone, formatPixKey, moneyInput, parseMoney } from "@/lib/format";
 import { animalSummary } from "@/lib/labels";
 import { animal } from "./factories";
 
@@ -12,5 +13,40 @@ describe("formatação", () => {
 
   it("resume o animal sem a idade quando não há", () => {
     expect(animalSummary(animal({ idade_aproximada: null }))).toBe("Cão · macho · porte médio");
+  });
+});
+
+describe("dinheiro e Pix", () => {
+  it.each([
+    ["1.250,00", 125000],
+    ["R$ 1.250", 125000],
+    ["1250,5", 125050],
+    ["0,07", 7],
+    ["0", 0],
+  ])("lê %s como %d centavos", (text, cents) => {
+    expect(parseMoney(text)).toBe(cents);
+  });
+
+  // "1250.50" seria lido como cento e vinte e cinco mil: melhor recusar.
+  it.each(["", "abc", "1250.50", "1,234", "-1"])("recusa %j", (text) => {
+    expect(parseMoney(text)).toBeNull();
+  });
+
+  it("preenche o campo no formato que ele aceita", () => {
+    expect(parseMoney(moneyInput(123456789))).toBe(123456789);
+  });
+
+  it("não mostra 100% antes de a meta ser alcançada", () => {
+    expect(percent(125000, 300000)).toBe(42);
+    expect(percent(99999, 100000)).toBe(99);
+    expect(percent(100000, 100000)).toBe(100);
+    expect(percent(150000, 100000)).toBe(150);
+  });
+
+  it("pontua o CNPJ e deixa a chave aleatória como está", () => {
+    expect(formatPixKey("11222333000181")).toBe("11.222.333/0001-81");
+    expect(formatPixKey("00000000-0000-4000-8000-000000000002")).toBe(
+      "00000000-0000-4000-8000-000000000002",
+    );
   });
 });
