@@ -1,0 +1,75 @@
+"use client";
+
+import { AlertDialog } from "radix-ui";
+import { useState } from "react";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { errorText, useAction } from "@/lib/action";
+
+/**
+ * Confirmação antes de apagar, remover ou publicar uma consequência. Prende o
+ * foco e o devolve ao botão que abriu. Só fecha se `onConfirm` der certo.
+ */
+export function ConfirmDialog({
+  trigger,
+  title,
+  description,
+  confirmLabel,
+  loadingLabel,
+  destructive,
+  onConfirm,
+  validate,
+  children,
+}: {
+  trigger: React.ReactNode;
+  title: string;
+  description: string;
+  confirmLabel: string;
+  loadingLabel: string;
+  destructive?: boolean;
+  onConfirm: () => Promise<unknown>;
+  /** Retorna falso para não confirmar (campo do diálogo incompleto). */
+  validate?: () => boolean;
+  children?: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const action = useAction();
+
+  async function confirm() {
+    if (validate && !validate()) return;
+    if (await action.run(onConfirm)) setOpen(false);
+  }
+
+  return (
+    <AlertDialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        action.reset();
+      }}
+    >
+      <AlertDialog.Trigger asChild>{trigger}</AlertDialog.Trigger>
+      <AlertDialog.Portal>
+        <AlertDialog.Overlay className="fixed inset-0 z-30 bg-overlay" />
+        <AlertDialog.Content className="fixed top-1/2 left-1/2 z-30 grid max-h-[90dvh] w-[min(440px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 gap-3 overflow-y-auto rounded-box border border-border bg-surface p-4 shadow-xl">
+          <AlertDialog.Title className="text-xl font-semibold">{title}</AlertDialog.Title>
+          <AlertDialog.Description>{description}</AlertDialog.Description>
+          {action.error && <Alert tone="danger" title={errorText(action.error)} />}
+          {children}
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant={destructive ? "destructive" : "primary"}
+              loading={action.busy && loadingLabel}
+              onClick={confirm}
+            >
+              {confirmLabel}
+            </Button>
+            <AlertDialog.Cancel asChild>
+              <Button variant="secondary">Cancelar</Button>
+            </AlertDialog.Cancel>
+          </div>
+        </AlertDialog.Content>
+      </AlertDialog.Portal>
+    </AlertDialog.Root>
+  );
+}

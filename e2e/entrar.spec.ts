@@ -14,6 +14,10 @@ const duas = sessao({
   ],
 });
 
+const semAnimais = {
+  "GET /ongs/ong-aurora/animals": { body: { data: [], next_cursor: null } },
+};
+
 async function login(page: import("@playwright/test").Page) {
   await page.getByLabel("E-mail").fill("marina@exemplo.org");
   await page.getByLabel("Senha").fill("senha-ficticia");
@@ -41,6 +45,7 @@ test("smoke: /entrar abre sem erro no console e com os cabeçalhos", async ({ pa
 
 test("US-01: entra, escolhe a ONG e não vê ONG sem vínculo", async ({ page }) => {
   await mockApi(page, {
+    ...semAnimais,
     "POST /auth/login": { body: { data: duas } },
     "GET /auth/me": { body: { data: duas } },
   });
@@ -72,6 +77,7 @@ test("US-01: entra, escolhe a ONG e não vê ONG sem vínculo", async ({ page })
 test("com uma ONG entra direto; no celular o menu recolhe", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mockApi(page, {
+    ...semAnimais,
     "POST /auth/login": { body: { data: sessao() } },
     "GET /auth/me": { body: { data: sessao() } },
     "POST /auth/logout": { status: 204 },

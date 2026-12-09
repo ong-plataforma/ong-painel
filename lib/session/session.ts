@@ -12,8 +12,9 @@ export function useSession() {
 
 /** Entrar e sair apagam todo o cache: nada de uma conta aparece na outra. */
 export function useAuthActions() {
-  const { mutate } = useSWRConfig();
-  const clear = () => mutate(() => true, undefined, { revalidate: false });
+  const { cache, mutate } = useSWRConfig();
+  // `mutate` com filtro ignora as chaves das listas paginadas; apagar direto alcança todas.
+  const clear = () => [...cache.keys()].forEach((key) => cache.delete(key));
 
   return {
     async login(email: string, password: string): Promise<Sessao> {
@@ -22,14 +23,14 @@ export function useAuthActions() {
         method: "POST",
         body: { email, password },
       });
-      await clear();
+      clear();
       await mutate(KEY, session, { revalidate: false });
       return session;
     },
     async logout(): Promise<void> {
       forgetSession();
       await apiVoid("/auth/logout", { method: "POST" });
-      await clear();
+      clear();
     },
   };
 }
