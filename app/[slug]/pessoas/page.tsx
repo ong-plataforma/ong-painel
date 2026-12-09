@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
 import { z } from "zod";
@@ -54,7 +54,7 @@ export default function TeamPage() {
         <ul className="grid gap-2">
           {team.data.map((member) => (
             <MemberRow
-              key={`${member.id}:${member.perfil}`}
+              key={member.id}
               base={base}
               member={member}
               you={member.email === session.data?.email}
@@ -169,6 +169,7 @@ function MemberRow({
   const action = useAction();
   const [perfil, setPerfil] = useState<Perfil>(member.perfil);
   const path = `${base}/members/${member.id}`;
+  const select = useRef<HTMLSelectElement>(null);
 
   return (
     <li className={rowClass}>
@@ -181,6 +182,7 @@ function MemberRow({
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Select
+          ref={select}
           aria-label={`Perfil de ${member.nome}`}
           value={perfil}
           onChange={(e) => {
@@ -200,6 +202,8 @@ function MemberRow({
                 await apiVoid(path, { method: "PATCH", body: { perfil } });
                 toast.success("Perfil alterado.");
                 await onChanged();
+                // O botão "Salvar" some: o foco volta para o campo da mesma pessoa.
+                select.current?.focus();
               })
             }
           >

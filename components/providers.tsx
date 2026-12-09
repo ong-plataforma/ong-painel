@@ -22,7 +22,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <SWRConfig value={{ shouldRetryOnError: false, dedupingInterval: 0 }}>
       {children}
       <Toaster
-        position="bottom-center"
+        position="top-center"
         style={
           {
             "--normal-bg": "var(--surface)",

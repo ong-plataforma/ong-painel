@@ -51,27 +51,80 @@ export async function shot(page: Page, name: string): Promise<void> {
   await page.screenshot({ path: `test-results/capturas/${name}.png`, fullPage: true });
 }
 
-/** axe, capturas em 1280 e 390 px e nenhuma rolagem horizontal. */
+/** O que o usuário pode forçar sem a página ganhar rolagem horizontal. */
+const STRESS = {
+  // WCAG 1.4.4: o leiaute usa rem, então dobrar a fonte da raiz amplia tudo.
+  1280: "html { font-size: 200%; }",
+  // WCAG 1.4.12.
+  320: "* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }",
+} as Record<number, string>;
+
+const overflow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+/** Todo controle visível é alcançado por Tab e mostra o foco (WCAG 2.1.1 e 2.4.7). */
+async function expectKeyboardReach(page: Page, name: string): Promise<void> {
+  const total = await page.evaluate(() => {
+    const scope = document.querySelector<HTMLElement>("[role=alertdialog]") ?? document.body;
+    // O percurso começa do início, onde quer que o foco tenha ficado.
+    scope.tabIndex = -1;
+    scope.focus();
+    const items = [
+      ...scope.querySelectorAll<HTMLElement>("a[href], button, input, select, textarea, summary"),
+    ].filter((el) => !el.matches(":disabled") && el.checkVisibility({ visibilityProperty: true }));
+    items.forEach((el, index) => (el.dataset.tab = String(index)));
+    return items.length;
+  });
+
+  const seen = new Set<string>();
+  for (let step = 0; step < total * 2 + 10 && seen.size < total; step += 1) {
+    await page.keyboard.press("Tab");
+    const hit = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement;
+      // Depois do último controle o foco sai da página, mas `activeElement` não muda.
+      if (!el.matches(":focus")) return null;
+      // Campo de arquivo escondido: quem mostra o foco é o rótulo em volta.
+      const shown = el.matches("input[type=file].sr-only") ? el.closest("label")! : el;
+      return {
+        id: el.dataset.tab,
+        outline: getComputedStyle(shown).outlineStyle,
+        label: el.textContent,
+      };
+    });
+    if (hit?.id === undefined) continue;
+    expect(hit.outline, `foco invisível em ${name}: ${hit.label}`).not.toBe("none");
+    seen.add(hit.id);
+  }
+  expect(seen.size, `controles alcançados por Tab em ${name}`).toBe(total);
+}
+
+/**
+ * axe, capturas em 1280, 390 e 320 px, nenhuma rolagem horizontal (nem com texto
+ * ampliado ou espaçado) e percurso por Tab.
+ */
 export async function check(page: Page, name: string): Promise<void> {
   const original = page.viewportSize()!;
-  for (const [suffix, width] of [
-    ["1280", 1280],
-    ["390", 390],
-  ] as const) {
+  // 320 px cobre o reflow do WCAG 1.4.10.
+  for (const width of [1280, 390, 320]) {
     await page.setViewportSize({ width, height: 800 });
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow, `rolagem horizontal em ${name} a ${width} px`).toBeLessThanOrEqual(0);
+    expect(await overflow(page), `rolagem em ${name} a ${width} px`).toBeLessThanOrEqual(0);
     await expectAccessible(page);
-    await shot(page, `${name}-${suffix}`);
+    await shot(page, `${name}-${width}`);
+    if (STRESS[width]) {
+      const style = await page.addStyleTag({ content: STRESS[width] });
+      expect(await overflow(page), `texto ampliado em ${name} a ${width} px`).toBeLessThanOrEqual(
+        0,
+      );
+      await style.evaluate((node) => (node as HTMLStyleElement).remove());
+    }
   }
   await page.setViewportSize(original);
+  await expectKeyboardReach(page, name);
 }
 
 export async function expectAccessible(page: Page): Promise<void> {
   const { violations } = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
 }

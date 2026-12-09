@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { sessao, vinculo } from "../tests/factories";
-import { expectAccessible, mockApi, shot } from "./mock";
+import { check, expectAccessible, mockApi, shot } from "./mock";
 
 const duas = sessao({
   ongs: [
@@ -39,8 +39,7 @@ test("smoke: /entrar abre sem erro no console e com os cabeçalhos", async ({ pa
   });
   expect(response?.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect(errors).toEqual([]);
-  await expectAccessible(page);
-  await shot(page, "entrar-1280");
+  await check(page, "entrar");
 });
 
 test("US-01: entra, escolhe a ONG e não vê ONG sem vínculo", async ({ page }) => {
@@ -53,8 +52,7 @@ test("US-01: entra, escolhe a ONG e não vê ONG sem vínculo", async ({ page })
   await login(page);
 
   await expect(page.getByRole("heading", { name: "Qual ONG você vai acessar?" })).toBeVisible();
-  await expectAccessible(page);
-  await shot(page, "escolher-ong-1280");
+  await check(page, "escolher-ong");
 
   await page.getByRole("link", { name: "Acessar ONG Exemplo Aurora" }).click();
   await expect(page).toHaveURL("/ong-aurora/animais");
@@ -64,14 +62,14 @@ test("US-01: entra, escolhe a ONG e não vê ONG sem vínculo", async ({ page })
 
   await page.goto("/ong-de-outra-pessoa/animais");
   await expect(page.getByRole("heading", { name: "Não encontrado" })).toBeVisible();
-  await shot(page, "outra-ong-1280");
+  await check(page, "outra-ong");
 
   // O financeiro não abre a fila nem pela URL.
   await page.goto("/ong-horizonte/interessados");
   await expect(
     page.getByRole("heading", { name: "Seu perfil não permite esta área" }),
   ).toBeVisible();
-  await shot(page, "sem-permissao-1280");
+  await check(page, "sem-permissao");
 });
 
 test("com uma ONG entra direto; no celular o menu recolhe", async ({ page }) => {

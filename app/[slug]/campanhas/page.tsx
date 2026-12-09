@@ -16,6 +16,7 @@ import { errorText, useAction } from "@/lib/action";
 import { api } from "@/lib/api/client";
 import { useApi } from "@/lib/api/list";
 import { campanhaSchema, envelope, type Campanha } from "@/lib/api/schemas";
+import { focusContentIfLost } from "@/lib/focus";
 import { moneyInput, parseMoney } from "@/lib/format";
 import { useOng } from "@/lib/session/ong";
 
@@ -43,7 +44,10 @@ export default function CampaignsPage() {
         <CampaignForm
           title="Nova campanha"
           submitLabel="Criar campanha"
-          onCancel={() => setCreating(false)}
+          onCancel={() => {
+            setCreating(false);
+            focusContentIfLost();
+          }}
           onSubmit={async (body) => {
             await api(base, one, { method: "POST", body });
             setCreating(false);
@@ -73,7 +77,7 @@ export default function CampaignsPage() {
       ) : (
         <ul className="grid gap-2">
           {data.map((campaign) => (
-            <li key={`${campaign.id}:${campaign.arrecadado_centavos}`}>
+            <li key={campaign.id}>
               <CampaignCard path={`${base}/${campaign.id}`} campaign={campaign} reload={mutate} />
             </li>
           ))}
@@ -93,6 +97,7 @@ function CampaignCard({
   reload: () => Promise<unknown>;
 }) {
   const action = useAction();
+  const toggle = useAction();
   const [editing, setEditing] = useState(false);
   const [raised, setRaised] = useState(moneyInput(campaign.arrecadado_centavos));
   const [invalid, setInvalid] = useState(false);
@@ -109,7 +114,10 @@ function CampaignCard({
         title={`Editar ${campaign.titulo}`}
         submitLabel="Salvar campanha"
         campaign={campaign}
-        onCancel={() => setEditing(false)}
+        onCancel={() => {
+          setEditing(false);
+          focusContentIfLost();
+        }}
         onSubmit={async (body) => {
           await patch(body, "Campanha salva.");
           setEditing(false);
@@ -128,7 +136,9 @@ function CampaignCard({
       </div>
       {campaign.descricao && <p className="text-sm break-words text-muted">{campaign.descricao}</p>}
       <CampaignProgress raised={campaign.arrecadado_centavos} goal={campaign.meta_centavos} />
-      {action.error && <Alert tone="danger" title={errorText(action.error)} />}
+      {(action.error ?? toggle.error) && (
+        <Alert tone="danger" title={errorText((action.error ?? toggle.error)!)} />
+      )}
       <form
         method="post"
         noValidate
@@ -138,7 +148,10 @@ function CampaignCard({
           const cents = parseMoney(raised);
           setInvalid(cents === null);
           if (cents !== null) {
-            void action.run(() => patch({ arrecadado_centavos: cents }, "Valor atualizado."));
+            void action.run(async () => {
+              await patch({ arrecadado_centavos: cents }, "Valor atualizado.");
+              setRaised(moneyInput(cents));
+            });
           }
         }}
       >
@@ -160,7 +173,7 @@ function CampaignCard({
           )}
         </Field>
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" variant="secondary" disabled={action.busy}>
+          <Button type="submit" variant="secondary" loading={action.busy && "Atualizando…"}>
             Atualizar valor<span className="sr-only"> de {campaign.titulo}</span>
           </Button>
           <Button variant="secondary" onClick={() => setEditing(true)}>
@@ -168,9 +181,9 @@ function CampaignCard({
           </Button>
           <Button
             variant="secondary"
-            disabled={action.busy}
+            loading={toggle.busy && "Salvando…"}
             onClick={() =>
-              action.run(() =>
+              toggle.run(() =>
                 patch(
                   { ativa: !campaign.ativa },
                   campaign.ativa ? "Campanha encerrada." : "Campanha reativada.",

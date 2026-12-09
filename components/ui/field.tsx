@@ -41,8 +41,9 @@ export function Field({
           {help}
         </p>
       )}
+      {/* `alert`: o erro é anunciado mesmo quando o foco não muda de lugar. */}
       {error && (
-        <p id={`${id}-error`} className="text-sm text-danger">
+        <p id={`${id}-error`} role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}
