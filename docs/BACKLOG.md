@@ -1,76 +1,49 @@
 # Backlog — Plataforma de adoção: Painel
 
-Fonte das issues iniciais. `~/.claude/templates/criar-issues.sh` lê este arquivo e cria uma issue por bloco `## `. Depois de criadas, a issue no GitHub é a fonte; este arquivo vira histórico.
+As issues já existem no GitHub, que é a fonte; este arquivo é o histórico. **Não rodar `criar-issues.sh` sobre ele**, para não duplicar.
 
-Formato do bloco: `## título`, linhas de metadado (`id:` nome curto, `labels: a, b`, `pai: id` vira sub-issue do pai, `depende: id1, id2` vira "bloqueada por"), corpo em Markdown. Id que não existe (bloco removido no perfil) é ignorado. Uma issue por história do [PRD](PRD.md) (título `US-01: ...`, critério de aceite copiado) mais as de fundação abaixo. Issue grande demais para um PR vira duas.
+Status: provisório, pendente de revisão (2026-12-08).
 
-Status: rascunho. Aprovado em AAAA-MM-DD <!-- trocar a data quando o Lucas aprovar a lista -->
-
-## epic: Fundação
-id: fundacao
-labels: epic
-
-Base do projeto antes de qualquer feature: esteira, estratégia de testes, arquitetura, design system, protótipos e contratos. Sub-issues abaixo.
-
-## epic: MVP
-id: mvp
-labels: epic
-depende: fundacao
-
-Histórias do PRD. Cada sub-issue é uma história com critério de aceite.
-
-## chore(ci): esteira de CI e lefthook rodando
-id: ci
-labels: fundacao
-pai: fundacao
-
-Rodar cada passo do CI localmente, `lefthook install`, ligar o CI no GitHub e marcar como obrigatório no ruleset. Ver `~/.claude/templates/esteira/README.md`.
-
-Aceite: PR de teste passa no CI; commit com segredo é barrado pelo hook.
-
-## docs(testing): estratégia de testes aprovada
-id: testing
-labels: fundacao
-pai: fundacao
-
-Revisar `docs/TESTING.md` (matriz do perfil), ajustar por risco e registrar `aprovada em AAAA-MM-DD`.
-
-Aceite: `docs/TESTING.md` sem marcador de pendência e com aprovação datada.
-
-## docs(architecture): arquitetura e partes aprovadas
-id: architecture
-labels: fundacao
-pai: fundacao
-
-Fechar `docs/ARCHITECTURE.md` (partes, fluxos, riscos) e registrar `aprovada em AAAA-MM-DD`.
-
-Aceite: `docs/ARCHITECTURE.md` sem marcador de pendência e com aprovação datada.
-
-## docs(design): design system aprovado
+## docs(design): arquitetura, testes, identidade e protótipos
 id: design
 labels: fundacao, design
-pai: fundacao
-depende: architecture
 
-Preencher `DESIGN.md` (tokens, tipografia, componentes, acessibilidade, microcopy) e registrar aprovação.
+Issue #6. Arquitetura, testes, PRD, design system, marca e um protótipo por tela.
 
-Aceite: `DESIGN.md` sem marcador de pendência e com aprovação datada.
+Aceite: PR com CI verde e documentos sem pendência de preenchimento.
 
-## docs(design): prototipar e aprovar as telas
-id: telas
-labels: fundacao, design
-pai: fundacao
+## feat(base): app, login e escolha de ONG
+id: base
+labels: feature
 depende: design
 
-Um protótipo por tela do inventário em `design/telas.md`, usando os tokens do `DESIGN.md`. Tela só vira issue de implementação depois de aprovada.
+Issue #7. US-01. Criar o app Next.js com Tailwind e shadcn/ui, tokens, cliente da API (tipos do `openapi.yaml`, Zod, erros), sessão, casca do painel, `/entrar` e `/`. Ligar `yarn test`, `yarn lint` e `yarn typecheck` no CI e retirar a guarda de "tem código".
 
-Aceite: toda tela do MVP com protótipo e data de aprovação em `design/telas.md`.
+Aceite: US-01 do PRD; T01 e T03.
 
-
-## US-01: <PREENCHER título da história>
-id: us-01
+## feat(animals): animais, publicação e fila de interessados
+id: animals
 labels: feature
-pai: mvp
-depende: ci, testing, architecture, telas, api
+depende: base
 
-<PREENCHER: copiar a história e o critério de aceite do PRD. Uma issue por história; ajustar `depende:` (outras histórias ou só o que ela precisa).>
+Issue #8. US-04, US-05, US-08 e US-09.
+
+Aceite: critérios do PRD; T04 a T08.
+
+## feat(settings): pessoas, marca, Pix e campanhas
+id: settings
+labels: feature
+depende: base
+
+Issue #9. US-02 (inclui aceitar convite), US-03, US-10 e US-11.
+
+Aceite: critérios do PRD; T02 e T09 a T12.
+
+## docs(a11y): revisão de acessibilidade (LBI e WCAG 2.2 AA)
+id: a11y
+labels: fundacao
+depende: design
+
+Issue #1. Checklist de teclado, formulários, listas e contraste, com axe no CI. A base está em `DESIGN.md` §6.
+
+Aceite: checklist percorrido nas telas implementadas, sem violação A ou AA.

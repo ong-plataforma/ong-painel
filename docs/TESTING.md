@@ -1,63 +1,76 @@
 # Estratégia de testes — Plataforma de adoção: Painel
 
-Decisão de quais testes valem para cada parte do projeto. Catálogo de tipos e matriz default: `~/.claude/TESTES.md`. Partes definidas em [ARCHITECTURE.md](ARCHITECTURE.md). Estratégia aprovada pelo Lucas antes da implementação.
+Quais testes valem para cada parte. Partes em [ARCHITECTURE.md](ARCHITECTURE.md). Catálogo de tipos: `~/.claude/TESTES.md`.
 
-Status: <PREENCHER: rascunho | aprovada em AAAA-MM-DD>
+Status: provisório, pendente de revisão (2026-12-08).
 
 ## 1. Formato da suíte
-- Formato: Troféu
-- Por quê: O risco mora na interação e na integração entre componentes, não em funções isoladas: análise estática na base, integração (componente com dados simulados) como foco, poucas jornadas E2E.
+- Formato: troféu.
+- Por quê: o risco está na integração entre tela e API e nas regras por perfil, não em funções isoladas. Estático na base, integração (componente com API simulada) como foco, poucas jornadas E2E.
 
 ## 2. Testes por parte
 
-Preencher uma linha por parte listada em ARCHITECTURE.md. Tipos: estático, unitário, componente, integração, API, contrato, E2E, aceitação, visual, desempenho, segurança, acessibilidade, migração.
-
-| Parte | Risco principal | Tipos aplicados | Ferramenta | Roda em | Fora de escopo e motivo |
+| Parte | Risco principal | Tipos | Ferramenta | Roda em | Fora de escopo e motivo |
 |---|---|---|---|---|---|
-| Componentes (design system) | Estado ou variante quebrada, regressão visual | estático, componente, visual, acessibilidade | Vitest + Testing Library; Playwright screenshots (toHaveScreenshot); @axe-core/playwright + passada manual de teclado | local, PR | |
-| Telas e fluxos | Jornada quebrada, divergência do protótipo aprovado | integração, E2E, visual, acessibilidade | Playwright; Playwright screenshots (toHaveScreenshot) | PR (smoke), nightly | E2E só nas jornadas críticas |
-| Estado e dados no cliente | Estado inconsistente, cache velho | unitário, integração | Vitest; Vitest + MSW (API simulada) e banco de teste quando houver | local, PR | |
-| Integração com a API | Contrato divergente, erro mal tratado | integração com API simulada, contrato | Vitest + MSW (API simulada) e banco de teste quando houver; Zod nas bordas + OpenAPI/Spectral quando houver API pública | PR | API real nunca roda no PR |
-| Navegação e rotas | Rota quebrada, guarda de acesso falha | integração, E2E | Playwright | PR | |
-| Acessibilidade | Teclado, leitor de tela, contraste | acessibilidade | @axe-core/playwright + passada manual de teclado | PR, passada manual antes de release | |
-| Desempenho de carregamento | Bundle e métricas web ruins | desempenho | Lighthouse CI e k6 | nightly | Sem SLA, só alerta |
+| Rotas e telas | jornada quebrada, divergência do protótipo | integração, E2E, acessibilidade | Vitest + Testing Library; Playwright; @axe-core/playwright | PR | E2E só nas jornadas da seção 5 |
+| Design system | estado ou variante quebrada | componente, acessibilidade | Vitest + Testing Library; axe | local, PR | comparação de pixels: capturas conferidas à mão no MVP |
+| Cliente da API | contrato divergente, erro mal tratado | unitário, integração, contrato | Vitest + MSW; tipos do `openapi.yaml`; Zod | PR | API real não roda no CI do painel (repo separado) |
+| Estado no cliente | lista velha após ação, paginação errada | integração | Vitest + MSW | PR | |
+| Sessão e permissões de tela | menu ou rota errada para o perfil, vazamento entre ONGs | integração, E2E | Vitest; Playwright | PR | autorização em si é testada no `ong-api` |
+| Regras de apresentação | contraste ilegível, centavos errados, fuso | unitário | Vitest | local, PR | |
+| Infra | build quebrado, variável faltando, cabeçalho ausente | smoke | Playwright (abre `/entrar`) | PR, deploy | produção ainda não existe |
 
-"Roda em": local (pré-commit ou sob demanda), PR (CI bloqueante), deploy (smoke pós-deploy), nightly (agendado).
+"Roda em": local (pré-commit ou sob demanda), PR (CI bloqueante), deploy (smoke pós-deploy).
 
 ## 3. Testes do projeto inteiro
-- Estático: tsc + ESLint + Prettier + gitleaks, no `lefthook.yml` e no CI.
-- Smoke: <PREENCHER: o que checa e quando roda (primeiro job do CI e depois do deploy)>.
-- Regressão: a suíte completa roda em todo PR. Bug corrigido entra com teste que falha antes da correção, no mesmo PR.
-- Aceitação: cada história do `PRD.md` tem ao menos um teste (ou checagem manual descrita) ligado ao critério de aceite. Mapa em [Rastreabilidade](#5-rastreabilidade).
-- Exploratório: <PREENCHER: antes de cada release, charter de 30-60 min>.
-- Não funcionais: desempenho (Lighthouse CI e k6; meta <PREENCHER>), segurança (yarn audit + gitleaks), acessibilidade (@axe-core/playwright + passada manual de teclado), compatibilidade (matriz <PREENCHER>).
+- Estático: `tsc`, ESLint, Prettier e gitleaks, no `lefthook.yml` e no CI.
+- Smoke: `/entrar` abre com o formulário e sem erro no console; primeiro teste do E2E e, quando houver produção, após o deploy.
+- Regressão: a suíte roda em todo PR. Bug corrigido entra com teste que falhava antes, no mesmo PR.
+- Aceitação: cada história do [PRD](PRD.md) tem teste ligado (seção 5).
+- Ponta a ponta real: antes de cada marco, com o `ong-api` local e semeado, o roteiro convite, cadastro, publicação, fila, adoção, Pix e campanha, nas duas ONGs fictícias, com capturas.
+- Exploratório: antes de cada marco, 45 minutos no celular, tentando trocar de ONG, perder a sessão e enviar arquivos grandes.
+- Não funcionais: desempenho (Lighthouse local; meta de LCP até 2,5 s, só alerta); segurança (`yarn audit`, gitleaks, teste de que telefone e token não aparecem em URL nem no console); acessibilidade (axe sem violação WCAG A/AA e passada manual de teclado e leitor de tela); compatibilidade (Chrome, Safari e Firefox atuais; larguras 390 e 1280).
 
 ## 4. Regras
-- Cada teste no nível mais baixo que pega o defeito; sem repetir caso de borda entre níveis.
-- Teste de regra de negócio nasce antes ou junto do código (TDD, `/tdd`).
-- Dependência externa nunca é real nos testes automatizados de PR: usar fake, stub ou servidor de teste. Produção nunca.
-- Dados de teste: <PREENCHER: fixtures | factories | seed>, sem dado pessoal real.
-- Flaky: corrigir ou quarentenar com issue em até <PREENCHER: 1 semana>; nunca reexecutar até passar.
-- Cobertura: gate de <PREENCHER: %> sobre <PREENCHER: domínio/regra de negócio>. Cobertura é alarme, não meta.
-- Teste visual/E2E de tela referencia o protótipo aprovado em `design/telas.md`.
+- Cada teste no nível mais baixo que pega o defeito.
+- Regra de apresentação e cliente da API nascem com teste (TDD).
+- Nenhum teste de PR chama a API real: MSW no Vitest, `page.route` no Playwright, com respostas tipadas pelo contrato.
+- Dados de teste: fábricas tipadas em `tests/factories.ts`, só dados fictícios.
+- Todo cenário Playwright salva capturas (início, transição, fim).
+- Teste instável é corrigido ou isolado com issue em até 1 semana; nunca reexecutar até passar.
+- Cobertura: alarme de 80% de linhas em `lib/`. Cobertura é alarme, não meta.
 
 ## 5. Rastreabilidade
 
-| História (PRD) | Critério de aceite | Teste(s) | Nível |
+Os caminhos são os previstos; os arquivos nascem com a implementação.
+
+| História | Critério de aceite (resumo) | Teste previsto | Nível |
 |---|---|---|---|
-| US-01 | <PREENCHER> | <caminho do teste> | <unitário/E2E/manual> |
+| US-01 | vê só as próprias ONGs; outra ONG pela URL mostra "não encontrado" | `e2e/entrar.spec.ts` | E2E |
+| US-02 | convite aceito dá o perfil; última coordenação não sai | `e2e/convite.spec.ts`, `tests/pessoas.test.tsx` | E2E, integração |
+| US-03 | marca salva; texto legível sobre a cor | `tests/contraste.test.ts`, `tests/marca.test.tsx` | unitário, integração |
+| US-04 | rascunho enviado para análise; limites de foto | `e2e/publicacao.spec.ts`, `tests/animal-form.test.tsx` | E2E, integração |
+| US-05 | publicar ou devolver com motivo visível | `e2e/publicacao.spec.ts` | E2E |
+| US-08 | aprovar marca adotado; financeiro não vê a fila | `e2e/fila.spec.ts` | E2E |
+| US-09 | buscar, exportar e apagar sem telefone na URL | `e2e/titular.spec.ts` | E2E |
+| US-10 | só CNPJ ou aleatória; confirmação e histórico | `tests/pix.test.tsx` | integração |
+| US-11 | meta e arrecadado em reais, enviados em centavos | `tests/dinheiro.test.ts`, `tests/campanhas.test.tsx` | unitário, integração |
 
 ## 6. Comandos
 
+Passam a existir com o app (issue #7).
+
 ```bash
-yarn test    # unitário + componente + integração
-yarn test:e2e     # E2E
+yarn test                      # unitário, componente e integração
+yarn test:e2e                  # Playwright
 yarn lint && yarn typecheck    # estático
+yarn api:types                 # regenera os tipos a partir de ../ong-api/openapi.yaml
 ```
 
 ## 7. Pronto (Definition of Done) para PR
 - [ ] Testes novos ou alterados cobrem a mudança no nível certo
 - [ ] Suíte completa verde no CI
 - [ ] Bug corrigido tem teste de regressão
-- [ ] Tela nova ou alterada tem protótipo aprovado e teste (E2E/visual/a11y) conforme a tabela da seção 2
+- [ ] Tela nova ou alterada segue o protótipo e tem teste (E2E e axe) conforme a seção 2
+- [ ] Capturas conferidas em 1280 e 390 px
 - [ ] Este arquivo atualizado se a estratégia mudou
