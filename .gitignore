@@ -18,6 +18,7 @@ coverage/
 # Testes
 playwright-report/
 test-results/
+capturas-reais/
 
 # Sistema e editor
 .DS_Store

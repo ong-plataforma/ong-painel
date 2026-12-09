@@ -29,7 +29,7 @@ Status: provisório, pendente de revisão (2026-12-08).
 - Smoke: `/entrar` abre com o formulário e sem erro no console; primeiro teste do E2E e, quando houver produção, após o deploy.
 - Regressão: a suíte roda em todo PR. Bug corrigido entra com teste que falhava antes, no mesmo PR.
 - Aceitação: cada história do [PRD](PRD.md) tem teste ligado (seção 5).
-- Ponta a ponta real: antes de cada marco, com o `ong-api` local e semeado, o roteiro convite, cadastro, publicação, fila, adoção, Pix e campanha, nas duas ONGs fictícias, com capturas.
+- Ponta a ponta real: antes de cada marco, com o `ong-api` local e semeado, o roteiro convite, cadastro, publicação, fila, adoção, Pix e campanha, nas duas ONGs fictícias, com capturas. Hoje `e2e/real/jornada.spec.ts` cobre cadastro com foto, análise, publicação, fila, troca de ONG, isolamento e direitos do titular; a API aceita 5 interesses a cada 10 minutos por IP, então rodadas seguidas param nesse passo.
 - Exploratório: antes de cada marco, 45 minutos no celular, tentando trocar de ONG, perder a sessão e enviar arquivos grandes.
 - Não funcionais: desempenho (Lighthouse local; meta de LCP até 2,5 s, só alerta); segurança (`yarn audit`, gitleaks, teste de que telefone e token não aparecem em URL nem no console); acessibilidade (axe sem violação WCAG A/AA e passada manual de teclado e leitor de tela); compatibilidade (Chrome, Safari e Firefox atuais; larguras 390 e 1280).
 
