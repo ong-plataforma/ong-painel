@@ -1,0 +1,76 @@
+import { screen } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
+import { describe, expect, it } from "vitest";
+import AnimalsPage from "@/app/[slug]/animais/page";
+import DataSubjectPage from "@/app/[slug]/interessados/titular/page";
+import { animal, pedido } from "./factories";
+import { renderInOng } from "./ong";
+import { csrf, problem, server, url } from "./server";
+
+describe("lista de animais", () => {
+  it("carrega a próxima página pelo cursor e filtra", async () => {
+    server.use(
+      http.get(url("/ongs/ong-aurora/animals"), ({ request }) => {
+        const query = new URL(request.url).searchParams;
+        if (query.get("status") === "adotado") {
+          return HttpResponse.json({ data: [], next_cursor: null });
+        }
+        return query.get("cursor")
+          ? HttpResponse.json({ data: [animal({ id: "a2", nome: "Nuvem" })], next_cursor: null })
+          : HttpResponse.json({ data: [animal()], next_cursor: "abc" });
+      }),
+    );
+    const { user } = renderInOng(<AnimalsPage />);
+
+    await user.click(await screen.findByRole("button", { name: "Carregar mais" }));
+    expect(await screen.findByRole("link", { name: /Abrir ?Nuvem/ })).toBeVisible();
+    expect(screen.getByRole("link", { name: /Abrir ?Biscoito/ })).toBeVisible();
+
+    await user.selectOptions(screen.getByLabelText("Status"), "adotado");
+    expect(await screen.findByText("Nenhum animal com esses filtros.")).toBeVisible();
+  });
+
+  it("oferece tentar de novo quando a lista falha", async () => {
+    server.use(http.get(url("/ongs/ong-aurora/animals"), () => problem(500)));
+    renderInOng(<AnimalsPage />);
+
+    expect(await screen.findByRole("button", { name: "Tentar de novo" })).toBeVisible();
+  });
+});
+
+describe("direitos do titular", () => {
+  it("informa a exclusão parcial e mantém o que não foi apagado", async () => {
+    const items = [pedido(), pedido({ id: "p2", animal_nome: "Farofa" })];
+    server.use(
+      csrf,
+      http.post(url("/ongs/ong-aurora/adoption-requests/search"), () =>
+        HttpResponse.json({ data: items }),
+      ),
+      http.delete(
+        url("/ongs/ong-aurora/adoption-requests/p1"),
+        () => new HttpResponse(null, { status: 204 }),
+      ),
+      http.delete(url("/ongs/ong-aurora/adoption-requests/p2"), () => problem(500)),
+    );
+    const { user } = renderInOng(<DataSubjectPage />);
+
+    await user.type(screen.getByLabelText("Telefone com DDD"), "(00) 90000-0001");
+    await user.click(screen.getByRole("button", { name: "Buscar" }));
+    await user.click(await screen.findByRole("button", { name: "Apagar todos" }));
+    await user.click(screen.getByRole("button", { name: "Apagar 2 pedidos" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("1 de 2 pedidos apagados.");
+    expect(screen.getByText("1 pedido encontrado")).toBeVisible();
+  });
+
+  it("valida o telefone antes de buscar", async () => {
+    const { user } = renderInOng(<DataSubjectPage />);
+
+    await user.type(screen.getByLabelText("Telefone com DDD"), "123");
+    await user.click(screen.getByRole("button", { name: "Buscar" }));
+
+    expect(screen.getByLabelText("Telefone com DDD")).toHaveAccessibleDescription(
+      "Informe DDD e número.",
+    );
+  });
+});
