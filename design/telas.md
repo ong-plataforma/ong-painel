@@ -1,18 +1,30 @@
 # Inventário de telas — Plataforma de adoção: Painel
 
-Fluxo e regras em [README.md](README.md). Tela só vai para desenvolvimento com status `aprovada`, e nenhuma tela é prototipada antes da B00 (identidade visual) estar `aprovada`.
+Fluxo e regras em [README.md](README.md). Todas as linhas estão como provisório, pendente de revisão (2026-12-08).
 
-| ID | Tela / fluxo | História (PRD) | Estados prototipados | Protótipo | Status | Aprovada em | Notas |
-|---|---|---|---|---|---|---|---|
-| B00 | Identidade visual: logo ou ícone, paleta e tipografia (`DESIGN.md` §1 e `brand/`) | todas | n/a | brand/ | rascunho | | Aprovar antes da primeira tela |
-| T01 | <PREENCHER: ex.: Login> | US-01 | padrão, erro, carregando | <link ou prototypes/t01-login.html> | rascunho | | |
-| T02 | | | | | rascunho | | |
-
-Estados: padrão, vazio, carregando, erro (marcar os que se aplicam e foram prototipados).
-Status: rascunho, em revisão, aprovada, implementada.
+| ID | Tela | Rota | Perfis | História | Estados prototipados | Protótipo | Capturas | Status |
+|---|---|---|---|---|---|---|---|---|
+| B00 | Identidade visual | | todos | todas | n/a | [brand/](brand/) | n/a | provisório, pendente de revisão (2026-12-08) |
+| T01 | Entrar | `/entrar` | público | US-01 | padrão, carregando, erro, limite, sessão expirada | [entrar.html](prototypes/entrar.html) | [desktop](screenshots/entrar-desktop.png), [390](screenshots/entrar-390.png) | provisório, pendente de revisão (2026-12-08) |
+| T02 | Aceitar convite | `/convite#token` | público | US-02 | conta nova, conta existente, validação, carregando, convite inválido | [aceitar-convite.html](prototypes/aceitar-convite.html) | [desktop](screenshots/aceitar-convite-desktop.png), [390](screenshots/aceitar-convite-390.png) | provisório, pendente de revisão (2026-12-08) |
+| T03 | Escolher ONG | `/` | qualquer vínculo | US-01 | padrão, vazio, carregando, erro | [escolher-ong.html](prototypes/escolher-ong.html) | [desktop](screenshots/escolher-ong-desktop.png), [390](screenshots/escolher-ong-390.png) | provisório, pendente de revisão (2026-12-08) |
+| T04 | Lista de animais | `/{slug}/animais` | coordenação, cuidado | US-04 | padrão, vazio, filtro sem resultado, carregando, erro | [animais.html](prototypes/animais.html) | [desktop](screenshots/animais-desktop.png), [390](screenshots/animais-390.png) | provisório, pendente de revisão (2026-12-08) |
+| T05 | Formulário de animal com fotos | `/{slug}/animais/novo e /{id}` | coordenação, cuidado | US-04 | rascunho, novo, devolvido, publicado, validação, limite de fotos, exclusão, carregando, 404 | [animal-form.html](prototypes/animal-form.html) | [desktop](screenshots/animal-form-desktop.png), [390](screenshots/animal-form-390.png) | provisório, pendente de revisão (2026-12-08) |
+| T06 | Análise e publicação | `/{slug}/analise` | coordenação | US-05 | padrão, devolver, publicado, vazio, carregando, conflito, erro | [analise.html](prototypes/analise.html) | [desktop](screenshots/analise-desktop.png), [390](screenshots/analise-390.png) | provisório, pendente de revisão (2026-12-08) |
+| T07 | Fila de interessados | `/{slug}/interessados` | coordenação, cuidado | US-08 | padrão, aprovar, vazio, carregando, erro, sem permissão | [interessados.html](prototypes/interessados.html) | [desktop](screenshots/interessados-desktop.png), [390](screenshots/interessados-390.png) | provisório, pendente de revisão (2026-12-08) |
+| T08 | Buscar, exportar e apagar interessado | `/{slug}/interessados/titular` | coordenação | US-09 | inicial, resultado, exclusão, apagado, vazio, carregando, validação, falha parcial | [titular.html](prototypes/titular.html) | [desktop](screenshots/titular-desktop.png), [390](screenshots/titular-390.png) | provisório, pendente de revisão (2026-12-08) |
+| T09 | Pessoas e convites | `/{slug}/pessoas` | coordenação | US-02 | padrão, vazio, remover, última coordenação, validação, carregando, erro | [pessoas.html](prototypes/pessoas.html) | [desktop](screenshots/pessoas-desktop.png), [390](screenshots/pessoas-390.png) | provisório, pendente de revisão (2026-12-08) |
+| T10 | Marca da ONG | `/{slug}/marca` | coordenação | US-03 | padrão, cor clara, salvando, salvo, validação, carregando, erro | [marca.html](prototypes/marca.html) | [desktop](screenshots/marca-desktop.png), [390](screenshots/marca-390.png) | provisório, pendente de revisão (2026-12-08) |
+| T11 | Chave Pix e histórico | `/{slug}/pix` | coordenação, financeiro | US-10 | padrão, vazio, confirmar, chave inválida, carregando, erro | [pix.html](prototypes/pix.html) | [desktop](screenshots/pix-desktop.png), [390](screenshots/pix-390.png) | provisório, pendente de revisão (2026-12-08) |
+| T12 | Campanhas | `/{slug}/campanhas` | coordenação, financeiro | US-11 | padrão, nova, validação, vazio, carregando, erro | [campanhas.html](prototypes/campanhas.html) | [desktop](screenshots/campanhas-desktop.png), [390](screenshots/campanhas-390.png) | provisório, pendente de revisão (2026-12-08) |
 
 ## Fluxos
 
-| Fluxo | Telas | Protótipo navegável | Status |
-|---|---|---|---|
-| <PREENCHER: ex.: Cadastro e primeiro acesso> | T01, T02 | | rascunho |
+| Fluxo | Telas |
+|---|---|
+| Primeiro acesso | T02, T01, T03 |
+| Publicação de animal | T04, T05, T06 |
+| Interesse e adoção | T07 |
+| Direitos do titular (LGPD) | T07, T08 |
+| Equipe e marca | T09, T10 |
+| Doações | T11, T12 |

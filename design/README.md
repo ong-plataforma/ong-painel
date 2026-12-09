@@ -1,33 +1,28 @@
-# design/ — protótipos e aprovação
+# design/ — protótipos e revisão
 
-Aqui vivem os artefatos de design de Plataforma de adoção: Painel. O sistema de design em si (tokens, componentes, regras) está em [../DESIGN.md](../DESIGN.md).
+Artefatos de design de Plataforma de adoção: Painel. O sistema de design (tokens, componentes, regras) está em [../DESIGN.md](../DESIGN.md).
 
 ## Estrutura
 
 | Caminho | Conteúdo |
 |---|---|
-| `telas.md` | Inventário de telas com status de aprovação. Fonte de verdade do que pode ser implementado |
-| `prototypes/` | Protótipos (HTML, exportações do Figma/canvas, links). Um por tela ou fluxo |
-| `screenshots/` | Capturas da implementação, para comparar com o protótipo aprovado |
-| `brand/` | Logo, ícones e arquivos mestre (criar quando existirem) |
-| `components.md` | Anatomia e regras de uso de cada componente (opcional, ou usar Storybook) |
+| [telas.md](telas.md) | Inventário de telas e status |
+| `prototypes/` | Um HTML estático por tela, com os estados empilhados na mesma página; `painel.css` é o estilo compartilhado |
+| `screenshots/` | Capturas de cada protótipo em 1280 px e 390 px |
+| `brand/` | Logo, paleta ([tokens.css](brand/tokens.css)) e tipografia |
+| `capturar.cjs` | Recaptura as telas e roda o axe nos protótipos |
+
+## Como ver e recapturar
+
+Abrir o arquivo `.html` no navegador (a fonte Geist vem do Google Fonts). Para recapturar, com as dependências fora do repo:
+
+```bash
+yarn --cwd /tmp/cap add playwright @axe-core/playwright
+NODE_PATH=/tmp/cap/node_modules node design/capturar.cjs
+```
+
+O script falha se houver violação de WCAG A ou AA no axe, rolagem horizontal ou fonte não carregada. Usa o Chrome instalado.
 
 ## Regra
 
-IDV primeiro: a linha B00 de `telas.md` (logo ou ícone, paleta, tipografia, regras de uso em `DESIGN.md` §1 e arquivos em `brand/`) precisa estar `aprovada` antes de prototipar a primeira tela. Back e CLI não têm B00.
-
-Tela sem status `aprovada` em `telas.md` não é implementada. Isso vale para tela nova e para mudança visual relevante em tela existente.
-
-## Passo a passo
-
-1. Escolher a tela em `telas.md` (ou adicionar uma linha) e ligar à história do PRD.
-2. Prototipar com tokens e componentes do `DESIGN.md`. Cobrir padrão, vazio, carregando e erro, em todos os breakpoints/plataformas do projeto.
-3. Salvar ou linkar o protótipo em `prototypes/` e mudar o status para `em revisão`.
-4. Lucas revisa. Ajustes voltam ao passo 2. Aprovado: status `aprovada`, com data e link.
-5. Implementar em branch própria. O PR cita a linha de `telas.md` e anexa captura da implementação.
-6. Comparar implementação e protótipo. Divergência intencional atualiza o protótipo (e o `DESIGN.md`) antes do merge.
-7. Depois do merge, status `implementada`.
-
-## Status
-
-`rascunho` -> `em revisão` -> `aprovada` -> `implementada`. Mudança de requisito em tela já aprovada volta para `em revisão`.
+Todo status é `provisório, pendente de revisão (data)` até o Lucas revisar. Pelo plano do MVP (`ong-api/docs/plano-mvp.md`), isso não bloqueia a implementação deste produto. Mudança visual relevante atualiza o protótipo, a captura e o `DESIGN.md` no mesmo PR.

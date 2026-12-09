@@ -1,152 +1,163 @@
 # Plataforma de adoção: Painel — DESIGN.md
 
-Design system do projeto. É a fonte única de identidade visual e de padrões de interface: o `/frontend-design` e o `/impeccable` leem este arquivo antes de gerar UI. Regras globais em `~/.claude/CLAUDE.md` valem; aqui só o que é deste repo.
+Design system do painel. É a fonte única de identidade visual e de padrões de interface: o `/frontend-design` e o `/impeccable` leem este arquivo antes de gerar UI. Regras globais em `~/.claude/CLAUDE.md` valem; aqui só o que é deste repo.
 
-Regra de fluxo: nenhuma tela é implementada antes de ter protótipo aprovado pelo Lucas (ver [Fluxo de protótipo e aprovação](#fluxo-de-protótipo-e-aprovação) e [design/telas.md](design/telas.md)). Mudança em token ou componente atualiza este arquivo no mesmo PR.
+Status do design system: provisório, pendente de revisão (2026-12-08).
 
-Status do design system: <PREENCHER: rascunho | aprovado em AAAA-MM-DD>
-Sem UI própria (CLI, API, biblioteca): manter só as seções que existirem (saída de terminal, mensagens, docs, e-mails) e marcar as demais como "N/A".
+Mudança em token ou componente atualiza este arquivo no mesmo PR. Telas e protótipos em [design/telas.md](design/telas.md).
 
 ## 1. Brand
-- Produto: <PREENCHER: o que é, em 1 linha>
-- Público: <PREENCHER: quem usa e em que contexto (desktop, celular, uso diário ou ocasional)>
-- Personalidade: <PREENCHER: 3-5 adjetivos>
-- Conceito visual: <PREENCHER: a ideia central que ancora ícone, cor e forma>
-- Referências que gosto: <PREENCHER: produtos/sites cujo visual serve de norte, com o que pegar de cada um>
-- Anti-referências: <PREENCHER: o que evitar>
-- Logo / ícone: <PREENCHER: arquivos em design/brand/ e regras de uso: área livre, tamanho mínimo, fundos permitidos>
+- Produto: **Plataforma de Adoção**, painel em que a equipe de cada ONG cadastra animais, atende interessados e cuida das doações.
+- Público: equipe e voluntários de ONG, com pouco tempo e familiaridade variada com sistemas. Uso frequente no celular (no abrigo) e no computador (coordenação e financeiro).
+- Personalidade: calma, direta, acolhedora, confiável.
+- Conceito visual: base neutra e quieta para a cor e o nome da ONG serem o destaque.
+- Referências: Linear (densidade sem ruído), GOV.UK Design System (formulários e mensagens de erro claras), shadcn/ui (componentes sóbrios).
+- Anti-referências: painel cheio de gráficos decorativos, visual infantil com patinhas por toda parte, degradês.
+- Logo e ícone: [design/brand/](design/brand/), com regras de uso no [README da marca](design/brand/README.md).
 
 ## 2. Princípios de design
-- <PREENCHER: 3-5 princípios que desempatam decisões, ex.: "denso e rápido antes de bonito", "nunca esconder erro">
+1. Texto antes de ícone: toda ação tem rótulo escrito.
+2. Uma ONG por vez, sempre visível: o nome e a cor da ONG ficam no topo de toda tela dela.
+3. Consequência antes da ação: o que sai do catálogo, avisa por e-mail ou apaga dado é dito antes de confirmar.
+4. Nunca esconder erro: diz o que houve e o que fazer.
+5. Funciona no celular com uma mão.
 
 ## 3. Tokens
 
-Tokens vivem em código em `<PREENCHER: caminho, ex.: src/styles/tokens.css | tailwind.config.ts | Assets.xcassets>`. Este arquivo documenta; o código é a implementação. Componente nunca usa valor literal, só token.
+Valores em [design/brand/tokens.css](design/brand/tokens.css), usados pelos protótipos. Na implementação viram o tema do Tailwind em `app/globals.css`, mapeados para as variáveis do shadcn/ui. Componente nunca usa valor literal, só token.
 
 ### 3.1 Cor
-Camada primitiva (paleta) e camada semântica (uso). Componentes só consomem a semântica.
 
-| Token semântico | Claro | Escuro | Uso |
-|---|---|---|---|
-| `background` | <#hex> | <#hex> | Fundo da página |
-| `surface` | <#hex> | <#hex> | Cartões, painéis, popovers |
-| `surface-raised` | <#hex> | <#hex> | Modais, menus, elementos elevados |
-| `foreground` | <#hex> | <#hex> | Texto principal |
-| `muted` | <#hex> | <#hex> | Texto secundário, metadados |
-| `border` | <#hex> | <#hex> | Divisórias e bordas |
-| `primary` | <#hex> | <#hex> | Ação principal, links, foco |
-| `primary-hover` | <#hex> | <#hex> | Hover e active do primário |
-| `primary-foreground` | <#hex> | <#hex> | Texto sobre o primário |
-| `success` | <#hex> | <#hex> | Confirmação |
-| `warning` | <#hex> | <#hex> | Atenção |
-| `danger` | <#hex> | <#hex> | Erro, ação destrutiva |
-| `info` | <#hex> | <#hex> | Informação neutra |
-| `focus-ring` | <#hex> | <#hex> | Anel de foco de teclado |
-| `disabled` | <#hex> | <#hex> | Controle desabilitado |
+| Token | Valor | Uso |
+|---|---|---|
+| `background` | `#FAFAF9` | Fundo da página |
+| `surface` | `#FFFFFF` | Cartões, painéis, diálogos |
+| `foreground` | `#1C1917` | Texto principal |
+| `muted` | `#57534E` | Texto secundário e metadados |
+| `border` | `#E7E5E4` | Divisórias e bordas decorativas |
+| `border-strong` | `#78716C` | Borda de campo e de botão secundário (3:1 ou mais) |
+| `primary` | `#1C1917` | Ação principal |
+| `primary-hover` | `#44403C` | Hover e pressionado |
+| `primary-foreground` | `#FFFFFF` | Texto sobre o primário |
+| `accent` | cor da ONG, padrão `#0F766E` | Destaque da ONG, só como preenchimento |
+| `accent-foreground` | `#000000` ou `#FFFFFF` | Texto sobre a cor da ONG, o de maior contraste |
+| `success` / `success-soft` | `#15803D` / `#F0FDF4` | Confirmação |
+| `warning` / `warning-soft` | `#92400E` / `#FFFBEB` | Atenção: em análise, devolvido, sai do catálogo |
+| `danger` / `danger-soft` | `#B91C1C` / `#FEF2F2` | Erro e ação destrutiva |
+| `neutral-soft` | `#F5F5F4` | Item ativo, selo neutro |
+| `focus-ring` | `#1C1917` | Anel de foco, 2 px com afastamento de 2 px |
+| desabilitado | fundo `border`, texto `muted` | Controle desabilitado |
 
-- Dark mode: <PREENCHER: sim | não. Se sim, tokens semânticos trocam por tema; mesma hierarquia nos dois modos>
-- Contraste: texto >= 4,5:1 (3:1 para texto grande e ícones de UI) contra o fundo, nos dois modos. Cor nunca é o único sinal de estado (acompanhar de ícone ou texto).
-- Dados/gráficos: <PREENCHER: paleta categórica, sequencial e divergente, ou N/A>
+- Dark mode: não no MVP.
+- Contraste: texto >= 4,5:1; texto grande, ícones e limites de controle >= 3:1. Cor nunca é o único sinal de estado.
+- Gráficos: N/A. A única barra é a de progresso de campanha, sempre com valor e percentual escritos.
+
+#### Cor da ONG
+- Entra como preenchimento: faixa do topo, selo com a inicial (quando não há logo), marcador do item de menu ativo e barra de campanha.
+- Nunca é cor de texto, link, borda de campo ou foco.
+- Antes de ir para `style`, o valor é validado com `^#[0-9a-fA-F]{6}$`; inválido cai no padrão.
+- `accent-foreground`: calcular a luminância relativa `L` (WCAG) da cor; se `(L + 0,05) / 0,05 >= 1,05 / (L + 0,05)`, usar `#000000`, senão `#FFFFFF`. O resultado sempre passa de 4,5:1.
 
 ### 3.2 Tipografia
-- Display/heading: <PREENCHER> · Corpo: <PREENCHER> · Mono: <PREENCHER>
-- Carregamento: <PREENCHER: fonte do sistema | self-host | Google Fonts, com fallback>
+- Geist Sans em tudo, via `next/font` (servida do próprio domínio). Fallback `ui-sans-serif, system-ui, sans-serif`.
+- Mono (`ui-monospace`) só para chave Pix.
 
 | Estilo | Tamanho / linha | Peso | Uso |
 |---|---|---|---|
-| `display` | <PREENCHER> | <PREENCHER> | Hero, números grandes |
-| `h1` | <PREENCHER> | <PREENCHER> | Título de página |
-| `h2` | <PREENCHER> | <PREENCHER> | Seção |
-| `h3` | <PREENCHER> | <PREENCHER> | Subseção, título de cartão |
-| `body` | <PREENCHER> | <PREENCHER> | Texto corrido |
-| `body-sm` | <PREENCHER> | <PREENCHER> | Apoio, tabelas |
-| `caption` | <PREENCHER> | <PREENCHER> | Legendas, metadados |
-| `code` | <PREENCHER> | <PREENCHER> | Trechos e valores técnicos |
+| `display` | 32 / 40 | 600 | Reservado; o MVP não usa |
+| `h1` | 24 / 32 | 600 | Título de página |
+| `h2` | 20 / 28 | 600 | Seção e título de diálogo |
+| `h3` | 16 / 24 | 600 | Título de cartão |
+| `body` | 16 / 24 | 400 | Texto e campos |
+| `body-sm` | 14 / 20 | 400 (600 em rótulo e botão) | Apoio, rótulos |
+| `caption` | 12 / 16 | 500 | Selos |
+| `code` | 16 / 24 | 400 | Chave Pix |
 
-- Medida de linha: 45-75 caracteres no texto corrido. Tracking e pesos: <PREENCHER>.
+Medida de linha até 70 caracteres. Campos com 16 px, para o iOS não ampliar a tela.
 
 ### 3.3 Espaçamento e layout
-- Grid base: <PREENCHER: 4 px | 8 px>. Escala: <PREENCHER: ex.: 4, 8, 12, 16, 24, 32, 48, 64>. Sem número mágico fora da escala.
-- Container máximo: <PREENCHER> · Colunas: <PREENCHER> · Gutter: <PREENCHER>
-- Breakpoints: <PREENCHER: ex.: sm 640, md 768, lg 1024, xl 1280>. Abordagem: <mobile-first | desktop-first>.
-- Densidade: <compacta | confortável>. Alvo de toque mínimo: 44 x 44 pt (mobile).
+- Escala de 4 px: 4, 8, 12, 16, 24, 32, 48, 64.
+- Conteúdo com largura máxima de 1040 px; menu lateral de 224 px.
+- Breakpoint principal `md` 768 px, mobile-first. Abaixo dele o menu lateral vira o menu recolhível "Menu" e as grades viram uma coluna.
+- Densidade confortável. Alvo de toque mínimo de 44 x 44 px.
 
 ### 3.4 Forma e elevação
-- Raio: <PREENCHER: ex.: sm 4, md 8, lg 12, full> · Borda: <PREENCHER: largura>
-- Sombra/elevação: <PREENCHER: níveis 0-3, ou nenhuma>
-- Z-index: <PREENCHER: escala nomeada — dropdown, sticky, modal, toast>
+- Raio: 12 px em cartões, campos e botões; total em selos e filtros. Borda de 1 px (2 px em campo com erro).
+- Sombra só em diálogo, menu suspenso e toast.
+- Z-index: menu suspenso 10, topo fixo 20, diálogo 30, toast 40.
 
 ### 3.5 Movimento
-- Durações: <PREENCHER: ex.: rápida 120 ms, base 200 ms, lenta 320 ms> · Easing: <PREENCHER>
-- Movimento só comunica mudança de estado ou relação espacial. Respeitar `prefers-reduced-motion` (ou "Reduzir movimento" no SO).
+- 120 ms em hover e foco, 200 ms em abrir diálogo e menu; `ease-out`.
+- Esqueleto pulsa em 1,2 s. Com `prefers-reduced-motion`, sem animação.
 
 ### 3.6 Iconografia e imagem
-- Biblioteca de ícones: <PREENCHER: ex.: lucide, SF Symbols> · Tamanhos: <PREENCHER> · Traço: <PREENCHER>
-- Imagens/ilustração: <PREENCHER: estilo, proporções, tratamento, texto alternativo obrigatório>
+- Ícones: lucide (padrão do shadcn/ui), 20 px, traço 2, sempre ao lado de texto ou com nome acessível. Os protótipos não usam ícones.
+- Fotos de animal em 1:1 com `object-fit: cover`; a primeira é a capa. Texto alternativo: "Foto N de <nome>".
+- Exemplos e testes usam ilustrações próprias, nunca imagem de terceiros.
 
 ## 4. Componentes
 
-Todo componente documenta: anatomia, variantes, tamanhos, estados e comportamento. Estados obrigatórios: padrão, hover, foco visível, ativo/pressionado, desabilitado, carregando, erro, vazio (quando faz sentido).
+Estados obrigatórios: padrão, hover, foco visível, pressionado, desabilitado, carregando, erro e vazio, quando fizer sentido. Base: shadcn/ui em `components/ui/`.
 
-| Componente | Variantes | Tamanhos | Estados cobertos | Código | Teste |
-|---|---|---|---|---|---|
-| Botão | primary, secondary, ghost, destructive | sm, md, lg | todos | <PREENCHER: caminho> | componente + visual |
-| Campo de texto | padrão, com ícone, com ajuda | md | padrão, foco, erro, desabilitado | | componente + a11y |
-| Seleção (select, checkbox, radio, switch) | | | | | |
-| Link | | | | | |
-| Cartão / painel | | | | | |
-| Tabela / lista | | | vazio, carregando, erro | | |
-| Navegação (barra, abas, breadcrumb) | | | ativo, colapsado | | |
-| Modal / diálogo / popover | | | | | |
-| Toast / alerta / banner | | | | | |
-| Avatar / selo / tag | | | | | |
-| <PREENCHER: componentes específicos do produto> | | | | | |
+| Componente | Variantes | Estados próprios | Código previsto | Teste |
+|---|---|---|---|---|
+| Botão | primário, secundário, destrutivo (contorno) | carregando troca o rótulo ("Salvando…") e desabilita | `components/ui/button.tsx` | componente + a11y |
+| Campo de texto, área de texto | com ajuda, com erro | erro ligado por `aria-describedby` | `components/ui/input.tsx`, `textarea.tsx` | componente + a11y |
+| Seleção (select, checkbox, seletor de cor, arquivo) | nativa onde bastar | desabilitado, erro | `components/ui/` | componente + a11y |
+| Cartão e linha de lista | cartão, linha | | `components/ui/card.tsx` | visual |
+| Lista paginada | com "Carregar mais" | vazio, filtro sem resultado, carregando, erro | `components/data-list.tsx` | integração |
+| Navegação | lateral e "Menu" no celular | item ativo (negrito, fundo e marcador) | `components/app-shell.tsx` | E2E |
+| Filtros | seleção ou pílulas | ativo | `components/filters.tsx` | integração |
+| Diálogo de confirmação | neutro, destrutivo, com campo | carregando, erro | `components/ui/alert-dialog.tsx` | componente + a11y |
+| Aviso (inline) e toast | informação, sucesso, atenção, erro | | `components/ui/alert.tsx`, `sonner.tsx` | componente |
+| Selo | neutro, sucesso, atenção, erro | | `components/ui/badge.tsx` | visual |
+| Esqueleto | linha, bloco | | `components/ui/skeleton.tsx` | visual |
+| Selo da ONG | logo ou inicial | sem logo | `components/ong-mark.tsx` | unitário (contraste) |
+| Envio de fotos | grade de até 6 | enviando, erro por arquivo, limite atingido | `components/photo-grid.tsx` | integração |
+| Barra de campanha | | 0% a 100% (a barra não passa de 100%) | `components/campaign-progress.tsx` | unitário |
 
-Por componente, registrar em `design/components.md` (ou Storybook) a anatomia e a regra de uso; o que não tiver variante documentada não existe.
+Selos de domínio: publicação (Rascunho neutro, Em análise atenção, Publicado sucesso); situação do pedido (Novo atenção, Em conversa neutro, Aprovado sucesso, Recusado erro); status do animal (neutro).
 
 ## 5. Padrões de interface
-- Formulários: rótulo sempre visível, validação ao sair do campo, mensagem de erro ao lado do campo e acionável, foco vai para o primeiro erro.
-- Feedback: <PREENCHER: quando usar toast, banner, inline, modal>. Ação destrutiva pede confirmação ou desfazer.
-- Carregamento: <PREENCHER: skeleton | spinner | barra, e a partir de quantos ms>
-- Estado vazio: explica o que é a área e oferece a próxima ação.
-- Estado de erro: diz o que houve, o que fazer e permite tentar de novo.
-- Navegação: <PREENCHER: estrutura, profundidade máxima, onde fica a ação principal>
-- Tabelas e listas: <PREENCHER: ordenação, paginação, busca, seleção em massa>
-- Responsividade: <PREENCHER: o que reflui, o que esconde, o que vira outro componente>
+- Formulários: rótulo sempre visível; validação ao sair do campo e ao enviar; erro ao lado do campo; foco no primeiro erro. Erros 422 da API aparecem no campo correspondente de `errors`.
+- Feedback: toast para sucesso de ação rápida; aviso inline para erro e para consequência permanente; diálogo para apagar, remover, trocar Pix, aprovar adoção e devolver.
+- Carregamento: esqueleto em lista e tela; rótulo do botão em ação. Nada aparece antes de 300 ms.
+- Vazio: explica a área e oferece a próxima ação, quando o perfil pode fazê-la.
+- Erro: o que houve, o que fazer e "Tentar de novo". Sessão expirada (401, 419 repetido) leva a `/entrar` e volta depois.
+- Navegação: um nível de menu. Cada perfil vê só o que pode usar; acesso direto pela URL mostra a mensagem de 403.
+- Listas: mais recentes primeiro, 24 por vez com "Carregar mais" (cursor). Busca e ordenação só quando a API oferecer.
+- Responsividade: linhas quebram em blocos; nada de rolagem horizontal.
 
 ## 6. Acessibilidade
-- Meta: WCAG 2.2 AA.
-- Navegação completa por teclado, ordem de foco lógica, foco sempre visível.
-- Semântica correta (landmarks, headings em ordem, rótulos, `aria-*` só onde o HTML nativo não resolve). Em app nativo: rótulos de acessibilidade e Dynamic Type.
-- Alvos de toque e clique com tamanho mínimo; texto redimensionável até 200% sem perda.
-- Verificação: axe-core no CI nos componentes e telas, mais passada manual de teclado e leitor de tela antes de release (ver `docs/TESTING.md`).
+- Meta: WCAG 2.2 AA (a LBI exige acessibilidade em sites).
+- Navegação completa por teclado, ordem de foco lógica, foco sempre visível; diálogo prende e devolve o foco.
+- Landmarks e títulos em ordem; HTML nativo antes de `aria-*`.
+- Botão repetido em lista tem nome acessível com o item ("Remover Rafa Exemplo").
+- Texto redimensionável até 200% sem perda; reflow em 320 px.
+- Verificação: axe no CI em componentes e telas, mais passada manual de teclado e leitor de tela antes de release (ver [docs/TESTING.md](docs/TESTING.md)). Revisão completa na issue #1.
 
 ## 7. Conteúdo e microcopy
-- Idioma da UI: <PREENCHER: pt-BR> · Tratamento: <PREENCHER: você, informal | formal> · Tom: <PREENCHER>
-- Mensagens: curtas, no ativo, sem culpar o usuário; erro diz causa e próximo passo.
-- Formatos: datas <PREENCHER>, moeda <PREENCHER>, números <PREENCHER>. Capitalização de botões e títulos: <PREENCHER>.
-- Internacionalização: <PREENCHER: só pt-BR | idiomas previstos e onde vivem as strings>
+- Idioma: pt-BR, tratamento por "você", informal e respeitoso.
+- Mensagens curtas, na voz ativa, sem culpar a pessoa e sem código de erro na tela.
+- Formatos: data `dd/mm/aaaa`, hora `HH:mm` no fuso do navegador (a API envia UTC); dinheiro `R$ 1.250,00` (a API usa centavos); telefone `(DD) NNNNN-NNNN`.
+- Botões e títulos com maiúscula só no início.
+- Vocabulário fixo: Coordenação, Cuidado e saúde, Financeiro; Rascunho, Em análise, Publicado; Disponível, Em tratamento, Adotado; Novo, Em conversa, Aprovado, Recusado (situação do pedido de adoção).
+- Internacionalização: só pt-BR no MVP.
 
 ## 8. Regras (anti "AI slop")
-- Sem degradê arco-íris, emoji decorativo ou glassmorphism sem propósito.
-- Sem cartão dentro de cartão, sem sombra em tudo, sem ícone genérico para preencher espaço.
-- Um único primário por tela; hierarquia clara entre primário, secundário e terciário.
-- Espaçamento consistente com a escala; sem números mágicos.
-- <PREENCHER: outras regras específicas do projeto>
+- Sem degradê, emoji decorativo ou glassmorphism.
+- Sem cartão decorativo dentro de cartão, sem sombra em tudo, sem ícone para preencher espaço.
+- Uma ação primária por bloco de tarefa; as demais secundárias.
+- Espaçamento só da escala.
+- Sem painel de indicadores no MVP: a primeira tela é a lista de trabalho.
 
-## Fluxo de protótipo e aprovação
+## Fluxo de protótipo e revisão
 
-Nenhuma tela é desenvolvida sem protótipo aprovado. O inventário e o status de cada tela ficam em [design/telas.md](design/telas.md); o passo a passo em [design/README.md](design/README.md).
-
-1. Definir a tela a partir de uma história do `docs/PRD.md`.
-2. Prototipar usando só tokens e componentes deste arquivo. Ferramenta: <PREENCHER: Figma | HTML em design/prototypes/ | canvas>.
-3. Cobrir os estados (padrão, vazio, carregando, erro) e os breakpoints/plataformas do projeto.
-4. Lucas revisa e aprova; a data e o link entram em `design/telas.md`.
-5. Só então implementar. A implementação é comparada com o protótipo (captura em `design/screenshots/`) e o teste visual/E2E da tela referencia o aprovado.
-6. Componente ou token novo exigido pela tela entra neste arquivo antes (ou junto) e passa pela mesma aprovação.
-
-## Referências visuais
-- <PREENCHER: links/prints de telas que representam o alvo>
+1. Definir a tela a partir de uma história do [docs/PRD.md](docs/PRD.md).
+2. Prototipar em HTML estático em `design/prototypes/`, só com tokens e componentes deste arquivo, cobrindo os estados e as larguras de 1280 e 390 px.
+3. Registrar em [design/telas.md](design/telas.md) e capturar com `design/capturar.cjs`.
+4. Lucas revisa. Pelo plano do MVP, a revisão acontece no fim e não bloqueia a implementação; ajustes viram issues.
+5. A implementação é comparada com o protótipo.
 
 ## Histórico
-- AAAA-MM-DD: criação do design system.
+- 2026-12-08: primeira proposta de identidade, tokens, componentes e protótipos.

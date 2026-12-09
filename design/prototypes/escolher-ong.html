@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T03 Escolher ONG — protótipo</title>
+<link rel="icon" href="../brand/icone.svg">
+<link rel="stylesheet" href="painel.css">
+</head>
+<body>
+<div class="proto">
+<header class="proto-meta">
+<h1>T03 · Escolher ONG</h1>
+<p class="sm muted">Rota <code>/</code> · qualquer vínculo · provisório, pendente de revisão (2026-12-08) · dados fictícios</p>
+</header>
+<section class="estado"><div class="rotulo">Estado: padrão</div><div class="tela"><div class="avulso"><div class="centro"><img src="../brand/logo.svg" alt="Plataforma de Adoção"><h2>Qual ONG você vai acessar?</h2><ul class="lista"><li class="linha"><span class="selo" aria-hidden="true" style="--accent:#0F766E;--accent-foreground:#FFFFFF">A</span><div class="info"><strong>ONG Exemplo Aurora</strong><div class="sm muted">Coordenação</div></div><a class="btn sec" href="animais.html">Acessar<span class="sr"> ONG Exemplo Aurora</span></a></li><li class="linha"><span class="selo" aria-hidden="true" style="--accent:#FACC15;--accent-foreground:#000000">H</span><div class="info"><strong>ONG Exemplo Horizonte</strong><div class="sm muted">Cuidado e saúde</div></div><a class="btn sec" href="animais.html">Acessar<span class="sr"> ONG Exemplo Horizonte</span></a></li></ul><p class="sm muted">Com uma única ONG, o painel entra direto nela.</p></div></div></div></section><section class="estado"><div class="rotulo">Estado: vazio, conta sem vínculo</div><div class="tela"><div class="avulso"><div class="centro"><img src="../brand/logo.svg" alt="Plataforma de Adoção"><div class="cartao vazio"><h2>Sua conta não está em nenhuma ONG</h2><p class="muted">Peça um convite à coordenação.</p><button type="button" class="btn sec" >Sair</button></div></div></div></div></section><section class="estado"><div class="rotulo">Estado: carregando</div><div class="tela"><div class="avulso"><div class="centro"><img src="../brand/logo.svg" alt="Plataforma de Adoção"><div aria-busy="true" class="lista"><span class="sr">Carregando suas ONGs</span><div class="esqueleto"></div><div class="esqueleto"></div></div></div></div></div></section><section class="estado"><div class="rotulo">Estado: erro</div><div class="tela"><div class="avulso"><div class="centro"><img src="../brand/logo.svg" alt="Plataforma de Adoção"><div class="aviso erro" role="alert"><strong>Não foi possível carregar suas ONGs.</strong><p>Confira a conexão e tente de novo.</p><button type="button" class="btn sec" >Tentar de novo</button></div></div></div></div></section>
+</div>
+</body>
+</html>
