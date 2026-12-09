@@ -107,29 +107,29 @@ Medida de linha até 70 caracteres. Campos com 16 px, para o iOS não ampliar a 
 
 Estados obrigatórios: padrão, hover, foco visível, pressionado, desabilitado, carregando, erro e vazio, quando fizer sentido. Base: shadcn/ui em `components/ui/`.
 
-| Componente                                          | Variantes                                   | Estados próprios                                     | Código previsto                                 | Teste                |
-| --------------------------------------------------- | ------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------- | -------------------- |
-| Botão                                               | primário, secundário, destrutivo (contorno) | carregando troca o rótulo ("Salvando…") e desabilita | `components/ui/button.tsx`                      | componente + a11y    |
-| Campo de texto, área de texto                       | com ajuda, com erro                         | erro ligado por `aria-describedby`                   | `components/ui/field.tsx`, `input.tsx`          | componente + a11y    |
-| Seleção (select, checkbox, seletor de cor, arquivo) | nativa onde bastar                          | desabilitado, erro                                   | `components/ui/`                                | componente + a11y    |
-| Cartão e linha de lista                             | cartão, linha                               |                                                      | `components/ui/card.tsx`                        | visual               |
-| Lista paginada                                      | com "Carregar mais"                         | vazio, filtro sem resultado, carregando, erro        | `components/data-list.tsx`                      | integração           |
-| Navegação                                           | lateral e "Menu" no celular                 | item ativo (negrito, fundo e marcador)               | `components/app-shell.tsx`                      | E2E                  |
-| Filtros                                             | seleção ou pílulas                          | ativo                                                | nas telas (`Field` + `Select`; pílulas na fila) | integração           |
-| Diálogo de confirmação                              | neutro, destrutivo, com campo               | carregando, erro                                     | `components/ui/alert-dialog.tsx`                | componente + a11y    |
-| Aviso (inline) e toast                              | informação, sucesso, atenção, erro          |                                                      | `components/ui/alert.tsx`; toast com `sonner`   | componente           |
-| Selo                                                | neutro, sucesso, atenção, erro              |                                                      | `components/ui/badge.tsx`                       | visual               |
-| Esqueleto                                           | linha, bloco                                |                                                      | `components/ui/skeleton.tsx`                    | visual               |
-| Selo da ONG                                         | logo ou inicial                             | sem logo                                             | `components/ong-mark.tsx`                       | unitário (contraste) |
-| Envio de fotos                                      | grade de até 6                              | enviando, erro por arquivo, limite atingido          | `components/photo-grid.tsx`                     | integração           |
-| Barra de campanha                                   |                                             | 0% a 100% (a barra não passa de 100%)                | `components/campaign-progress.tsx`              | unitário             |
+| Componente                                          | Variantes                                   | Estados próprios                                                                          | Código previsto                                 | Teste                |
+| --------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------- | -------------------- |
+| Botão                                               | primário, secundário, destrutivo (contorno) | carregando troca o rótulo ("Salvando…"), ignora cliques e mantém o foco (`aria-disabled`) | `components/ui/button.tsx`                      | componente + a11y    |
+| Campo de texto, área de texto                       | com ajuda, com erro                         | erro ligado por `aria-describedby`                                                        | `components/ui/field.tsx`, `input.tsx`          | componente + a11y    |
+| Seleção (select, checkbox, seletor de cor, arquivo) | nativa onde bastar                          | desabilitado, erro                                                                        | `components/ui/`                                | componente + a11y    |
+| Cartão e linha de lista                             | cartão, linha                               |                                                                                           | `components/ui/card.tsx`                        | visual               |
+| Lista paginada                                      | com "Carregar mais"                         | vazio, filtro sem resultado, carregando, erro                                             | `components/data-list.tsx`                      | integração           |
+| Navegação                                           | lateral e "Menu" no celular                 | item ativo (negrito, fundo, marcador); pular menu                                         | `components/app-shell.tsx`                      | E2E                  |
+| Filtros                                             | seleção ou pílulas                          | ativo                                                                                     | nas telas (`Field` + `Select`; pílulas na fila) | integração           |
+| Diálogo de confirmação                              | neutro, destrutivo, com campo               | carregando, erro                                                                          | `components/ui/alert-dialog.tsx`                | componente + a11y    |
+| Aviso (inline) e toast                              | informação, sucesso, atenção, erro          |                                                                                           | `components/ui/alert.tsx`; toast com `sonner`   | componente           |
+| Selo                                                | neutro, sucesso, atenção, erro              |                                                                                           | `components/ui/badge.tsx`                       | visual               |
+| Esqueleto                                           | linha, bloco                                |                                                                                           | `components/ui/skeleton.tsx`                    | visual               |
+| Selo da ONG                                         | logo ou inicial                             | sem logo                                                                                  | `components/ong-mark.tsx`                       | unitário (contraste) |
+| Envio de fotos                                      | grade de até 6                              | enviando, erro por arquivo, limite atingido                                               | `components/photo-grid.tsx`                     | integração           |
+| Barra de campanha                                   |                                             | 0% a 100% (a barra não passa de 100%)                                                     | `components/campaign-progress.tsx`              | unitário             |
 
 Selos de domínio: publicação (Rascunho neutro, Em análise atenção, Publicado sucesso); situação do pedido (Novo atenção, Em conversa neutro, Aprovado sucesso, Recusado erro); status do animal (neutro).
 
 ## 5. Padrões de interface
 
 - Formulários: rótulo sempre visível; validação ao enviar; erro ao lado do campo; foco no primeiro erro. Erros 422 da API aparecem no campo correspondente de `errors`.
-- Feedback: toast para sucesso de ação rápida; aviso inline para erro e para consequência permanente; diálogo para apagar, remover, trocar Pix, aprovar adoção e devolver.
+- Feedback: toast no topo para sucesso de ação rápida; aviso inline para erro e para consequência permanente; diálogo para apagar, remover, trocar Pix, aprovar adoção e devolver.
 - Carregamento: esqueleto em lista e tela; rótulo do botão em ação. Nada aparece antes de 300 ms.
 - Vazio: explica a área e oferece a próxima ação, quando o perfil pode fazê-la.
 - Erro: o que houve, o que fazer e "Tentar de novo". Sessão expirada (401, 419 repetido) leva a `/entrar` e volta depois.
@@ -144,7 +144,7 @@ Selos de domínio: publicação (Rascunho neutro, Em análise atenção, Publica
 - Landmarks e títulos em ordem; HTML nativo antes de `aria-*`.
 - Botão repetido em lista tem nome acessível com o item ("Remover Rafa Exemplo").
 - Texto redimensionável até 200% sem perda; reflow em 320 px.
-- Verificação: axe no CI em componentes e telas, mais passada manual de teclado e leitor de tela antes de release (ver [docs/TESTING.md](docs/TESTING.md)). Revisão completa na issue #1.
+- Verificação: axe no CI em componentes e telas, mais passada manual de teclado e leitor de tela antes de release (ver [docs/TESTING.md](docs/TESTING.md)). Checklist e revisão em [docs/acessibilidade.md](docs/acessibilidade.md).
 
 ## 7. Conteúdo e microcopy
 

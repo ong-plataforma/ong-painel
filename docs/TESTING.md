@@ -31,7 +31,7 @@ Status: provisório, pendente de revisão (2026-12-08).
 - Aceitação: cada história do [PRD](PRD.md) tem teste ligado (seção 5).
 - Ponta a ponta real: antes de cada marco, com o `ong-api` local e semeado, o roteiro convite, cadastro, publicação, fila, adoção, Pix e campanha, nas duas ONGs fictícias, com capturas. Hoje `e2e/real/jornada.spec.ts` cobre cadastro com foto, análise, publicação, fila, troca de ONG, isolamento e direitos do titular, e `e2e/real/equipe.spec.ts` cobre convite aceito pelo link, perfil e remoção, marca, Pix (devolvendo a chave original) e campanha; a API aceita 5 interesses a cada 10 minutos por IP, então rodadas seguidas param nesse passo.
 - Exploratório: antes de cada marco, 45 minutos no celular, tentando trocar de ONG, perder a sessão e enviar arquivos grandes.
-- Não funcionais: desempenho (Lighthouse local; meta de LCP até 2,5 s, só alerta); segurança (`yarn audit`, gitleaks, teste de que telefone e token não aparecem em URL nem no console); acessibilidade (axe sem violação WCAG A/AA e passada manual de teclado e leitor de tela); compatibilidade (Chrome, Safari e Firefox atuais; larguras 390 e 1280).
+- Não funcionais: desempenho (Lighthouse local; meta de LCP até 2,5 s, só alerta); segurança (`yarn audit`, gitleaks, teste de que telefone e token não aparecem em URL nem no console); acessibilidade (axe sem violação WCAG A/AA e passada manual de teclado e leitor de tela); compatibilidade (Chrome, Safari e Firefox atuais; larguras 390 e 1280). O checklist e o que ficou pendente estão em [acessibilidade.md](acessibilidade.md); a passada com leitor de tela ainda não foi feita.
 
 ## 4. Regras
 
@@ -73,5 +73,6 @@ yarn api:types                 # regenera os tipos a partir de ../ong-api/openap
 - [ ] Suíte completa verde no CI
 - [ ] Bug corrigido tem teste de regressão
 - [ ] Tela nova ou alterada segue o protótipo e tem teste (E2E e axe) conforme a seção 2
-- [ ] Capturas conferidas em 1280 e 390 px
+- [ ] Capturas conferidas em 1280, 390 e 320 px
+- [ ] Checklist de [acessibilidade.md](acessibilidade.md) percorrido
 - [ ] Este arquivo atualizado se a estratégia mudou
