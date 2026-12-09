@@ -1113,7 +1113,18 @@ export interface paths {
       };
       requestBody: components["requestBodies"]["Telefone"];
       responses: {
-        200: components["responses"]["Pedidos"];
+        /** @description Tudo o que está registrado sobre o titular */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              controladora: string;
+              data: components["schemas"]["PedidoExportado"][];
+            };
+          };
+        };
         default: components["responses"]["Problem"];
       };
     };
@@ -1652,6 +1663,26 @@ export interface components {
       criado_em: string;
       /** Format: date-time */
       encerrado_em: string | null;
+    };
+    PedidoExportado: {
+      id: string;
+      animal_id: string;
+      animal_nome: string;
+      nome: string;
+      telefone: string;
+      situacao: components["schemas"]["Situacao"];
+      anotacao: string | null;
+      /** Format: date-time */
+      criado_em: string;
+      /** Format: date-time */
+      encerrado_em: string | null;
+      aviso_versao: string;
+      /** Format: date-time */
+      aviso_em: string;
+      /** Format: date-time */
+      maioridade_em: string;
+      /** Format: date-time */
+      atualizado_em: string;
     };
     CampanhaInput: {
       titulo: string;
