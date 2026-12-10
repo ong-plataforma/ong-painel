@@ -53,14 +53,12 @@ O que foi escolhido sem estar decidido. Custo: baixo (horas), médio (dias).
 | 41  | Botão carregando usa `aria-disabled` e ignora o clique, em vez de `disabled`, que tira o foco                                                                                                                                        | `disabled`                                                     | baixo                                      |
 | 42  | Quando o elemento focado some depois de uma ação, o foco vai para o conteúdo                                                                                                                                                         | escolher o vizinho em cada lista                               | baixo                                      |
 | 43  | Erro de campo é `alert`, anunciado mesmo sem mudança de foco                                                                                                                                                                         | só `aria-describedby`                                          | baixo                                      |
-| 44  | Sessão que expira sem aviso fica registrada como pendência, sem solução no MVP                                                                                                                                                       | avisar antes (precisa do prazo vindo da API)                   | médio                                      |
+| 44  | Aviso de sessão pelo relógio do navegador, contado da última chamada aceita pela API (substitui a pendência sem aviso)                                                                                                               | sincronizar o prazo entre abas                                 | baixo                                      |
 
 ## Lacunas no contrato (para o `ong-api`)
 
-- Não há rota para recuperar nem trocar senha.
 - Sem reenvio de convite, exclusão de campanha, exclusão em lote de interessado, busca de animal por nome ou escolha da foto de capa.
 - Só rascunho pode ser apagado: um animal publicado por engano fica na base.
 - O seed não tem pessoa vinculada a duas ONGs, o que obriga o roteiro real a criar o vínculo.
 - Não há como apagar o WhatsApp nem o logo da ONG depois de informados.
-- A sessão expira por inatividade e o contrato não informa o prazo, então o painel não consegue avisar antes (WCAG 2.2.1).
 - Foto de animal não tem campo de texto alternativo.

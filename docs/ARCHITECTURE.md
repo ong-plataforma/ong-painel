@@ -43,6 +43,8 @@ O navegador chama a API direto ([ADR-0001](adr/0001-sessao-e-dados-no-navegador.
 | ----------------------------------------------------------------- | -------- | ------------------------------------- |
 | `/entrar`                                                         | T01      | público                               |
 | `/convite#token`                                                  | T02      | público                               |
+| `/recuperar-senha`                                                | T13      | público                               |
+| `/nova-senha#token`                                               | T14      | público                               |
 | `/`                                                               | T03      | autenticado; com uma ONG, redireciona |
 | `/{slug}/animais`, `/{slug}/animais/novo`, `/{slug}/animais/{id}` | T04, T05 | coordenação, cuidado                  |
 | `/{slug}/analise`                                                 | T06      | coordenação                           |
@@ -53,12 +55,14 @@ O navegador chama a API direto ([ADR-0001](adr/0001-sessao-e-dados-no-navegador.
 | `/{slug}/pix`                                                     | T11      | coordenação, financeiro               |
 | `/{slug}/campanhas`                                               | T12      | coordenação, financeiro               |
 
-`/{slug}` redireciona para a primeira seção do perfil: animais (coordenação e cuidado) ou Pix (financeiro). `entrar` e `convite` não podem ser slug de ONG.
+`/{slug}` redireciona para a primeira seção do perfil: animais (coordenação e cuidado) ou Pix (financeiro). `entrar`, `convite`, `recuperar-senha` e `nova-senha` não podem ser slug de ONG.
 
 ## 5. Fluxos principais
 
 - **Entrar (US-01):** `GET /sanctum/csrf-cookie`, `POST /auth/login`, a resposta traz as ONGs e o perfil de cada uma; escolher a ONG leva a `/{slug}`. A ONG ativa vem só da URL, nunca de armazenamento local.
 - **Convite (US-02):** o token é lido de `location.hash`, removido da barra com `history.replaceState`, enviado no corpo para `invitations/show` e `invitations/accept`; conta nova entra em seguida, conta existente vai para `/entrar`.
+- **Recuperar senha (US-12):** `password/forgot` com o e-mail no corpo; a tela confirma do mesmo jeito com ou sem conta. O link abre `/nova-senha#token`; o token é tratado como o do convite (lido do fragmento, tirado da barra, só em memória) e vai no corpo de `password/reset`. A regra da senha fica em `lib/password.ts`.
+- **Aviso de sessão (US-19):** `Session.expires_in_seconds` conta da última chamada que a API aceitou (`lastActivityAt` em `lib/api/client.ts`). Faltando 5 minutos, `SessionWarning` abre um diálogo; Continuar e Esc chamam `GET /auth/me`. O painel não encerra a sessão sozinho: depois do prazo, a próxima chamada recebe 401 e leva à entrada. Atividade em outra aba não é vista; ali o aviso aparece antes da hora e Continuar resolve.
 - **Publicação (US-04, US-05):** cadastro cria rascunho; fotos sobem uma por requisição; `submit`; a coordenação usa `publish` ou `return`. Um 409 recarrega o estado atual.
 - **Adoção (US-08):** `PATCH adoption-requests/{id}`; aprovar pede confirmação e invalida a lista de animais.
 - **Titular (US-09):** `search` e `export` com o telefone no corpo; o JSON é salvo no navegador como `interessado-AAAA-MM-DD.json`, sem dado pessoal no nome; apagar é um `DELETE` por pedido, informando falha parcial.
@@ -89,7 +93,7 @@ Um único tratamento em `lib/api/` para `application/problem+json`:
 - Autenticação: Sanctum por cookie `HttpOnly`; `credentials: "include"` e `X-XSRF-TOKEN` em toda escrita. Nenhum token em `localStorage`.
 - Autorização: sempre na API. Esconder menu é só conveniência.
 - Dado pessoal (nome, telefone, anotação, e-mail): nunca em URL, log, armazenamento local, ferramenta de análise ou mensagem de erro.
-- Token de convite: só no fragmento e no corpo.
+- Tokens de convite e de nova senha: só no fragmento e no corpo.
 - Conteúdo de usuário é renderizado como texto; sem `dangerouslySetInnerHTML`. A cor da ONG é validada antes de virar estilo.
 - Cabeçalhos: `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `frame-ancestors 'none'` e CSP limitando conexões à API.
 - Segredos: o painel não tem. Só `NEXT_PUBLIC_API_URL` ([../.env.example](../.env.example)).
@@ -108,13 +112,12 @@ Um único tratamento em `lib/api/` para `application/problem+json`:
 
 ## 10. Riscos
 
-| Risco                                        | Impacto                | Mitigação                                                                                |
-| -------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------- |
-| Contrato muda e o painel não acompanha       | telas quebram          | tipos gerados, esquemas Zod conferidos contra eles, `yarn api:types` ao mudar o contrato |
-| Cookie entre origens mal configurado         | ninguém entra          | mesmo domínio registrável; teste de ponta a ponta local com a API real                   |
-| Não há rota para recuperar senha no contrato | pessoa fica sem acesso | pedir ao `ong-api` antes de publicar                                                     |
-| Slug de ONG igual a uma rota fixa            | ONG inacessível        | a API reservar `entrar` e `convite`                                                      |
-| Fluxos sem validação de uma ONG real         | retrabalho             | MVP pequeno e demonstração cedo                                                          |
+| Risco                                  | Impacto         | Mitigação                                                                                |
+| -------------------------------------- | --------------- | ---------------------------------------------------------------------------------------- |
+| Contrato muda e o painel não acompanha | telas quebram   | tipos gerados, esquemas Zod conferidos contra eles, `yarn api:types` ao mudar o contrato |
+| Cookie entre origens mal configurado   | ninguém entra   | mesmo domínio registrável; teste de ponta a ponta local com a API real                   |
+| Slug de ONG igual a uma rota fixa      | ONG inacessível | a API reservar as rotas fixas                                                            |
+| Fluxos sem validação de uma ONG real   | retrabalho      | MVP pequeno e demonstração cedo                                                          |
 
 ## 11. Decisões (ADR)
 

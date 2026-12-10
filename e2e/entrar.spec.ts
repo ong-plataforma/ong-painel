@@ -20,7 +20,7 @@ const noAnimals = {
 
 async function login(page: import("@playwright/test").Page) {
   await page.getByLabel("E-mail").fill("marina@exemplo.org");
-  await page.getByLabel("Senha").fill("senha-ficticia");
+  await page.getByLabel("Senha", { exact: true }).fill("senha-ficticia");
   await page.getByRole("button", { name: "Entrar" }).click();
 }
 

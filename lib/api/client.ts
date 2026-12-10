@@ -27,6 +27,12 @@ export class ApiError extends Error {
 
 let unauthorizedHandler: ((expired: boolean) => void) | null = null;
 let hadSession = false;
+let lastActivity = Date.now();
+
+/** Quando saiu a última chamada que a API aceitou: cada uma reinicia o prazo da sessão. */
+export function lastActivityAt(): number {
+  return lastActivity;
+}
 
 export function setUnauthorizedHandler(handler: ((expired: boolean) => void) | null): void {
   unauthorizedHandler = handler;
@@ -75,11 +81,15 @@ async function request(path: string, { method = "GET", body }: Options): Promise
     });
   };
 
-  const response = await attempt();
+  const sentAt = Date.now();
+  let response = await attempt();
   // 419: o token CSRF venceu e nada foi gravado, então repetir uma vez é seguro.
-  if (response.status !== 419) return response;
-  await refreshCsrf();
-  return attempt();
+  if (response.status === 419) {
+    await refreshCsrf();
+    response = await attempt();
+  }
+  if (response.status !== 401 && response.status !== 419) lastActivity = sentAt;
+  return response;
 }
 
 async function fail(response: Response): Promise<never> {

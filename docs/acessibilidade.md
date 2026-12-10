@@ -18,7 +18,7 @@ Isto não é um laudo de conformidade: não houve passada com leitor de tela rea
 | Contraste de borda de campo e de foco             | cálculo sobre os tokens (abaixo)           | não        |
 | Capturas conferidas à vista                       | `test-results/capturas/`                   | artefato   |
 
-Telas com axe e as três larguras: entrar, convite, escolher ONG, animais, formulário de animal, análise, interessados, titular, pessoas, marca, Pix, campanhas, "não encontrado" e "sem permissão". Os estados de carregamento e de falha de rede não passam pelo axe um a um; usam os mesmos dois componentes (`Loading` e `ErrorState`).
+Telas com axe e as três larguras: entrar, recuperar senha, nova senha, aviso de sessão, convite, escolher ONG, animais, formulário de animal, análise, interessados, titular, pessoas, marca, Pix, campanhas, "não encontrado" e "sem permissão". Os estados de carregamento e de falha de rede não passam pelo axe um a um; usam os mesmos dois componentes (`Loading` e `ErrorState`).
 
 ## Checklist para tela nova ou alterada
 
@@ -72,7 +72,7 @@ Telas com axe e as três larguras: entrar, convite, escolher ONG, animais, formu
 | 1.4.11 Contraste não textual                | atende    | borda de campo 4,6:1; foco 16,7:1                                                   |
 | 1.4.12 Espaçamento de texto                 | atende    | sem rolagem horizontal a 320 px, nas telas do CI                                    |
 | 2.1.1, 2.1.2 Teclado, sem armadilha         | atende    | alcance por Tab nas telas do CI; ativação e diálogo testados em pessoas e campanhas |
-| 2.2.1 Tempo ajustável                       | pendente  | ver abaixo                                                                          |
+| 2.2.1 Tempo ajustável                       | atende    | diálogo 5 minutos antes de a sessão expirar, com Continuar                          |
 | 2.4.1 Pular blocos                          | atende    | "Ir para o conteúdo"                                                                |
 | 2.4.2, 3.1.1 Título e idioma                | atende    | `lang="pt-BR"`                                                                      |
 | 2.4.3, 2.4.7 Ordem e foco visível           | atende    | foco visível medido nas telas do CI; a ordem é a do HTML (revisão do código)        |
@@ -88,7 +88,7 @@ Telas com axe e as três larguras: entrar, convite, escolher ONG, animais, formu
 
 ## Pendências
 
-1. **Sessão expira sem aviso (2.2.1).** A API encerra a sessão por inatividade (`SESSION_LIFETIME`, 480 minutos no exemplo do `ong-api`). O painel leva à entrada e volta à mesma tela, mas o que estava digitado se perde. Opções: a API informar o prazo para o painel avisar antes, ou reentrar sem sair da tela.
+1. O aviso de sessão foi testado só por automação; falta conferir o anúncio com leitor de tela real.
 2. Passada com leitor de tela real antes do primeiro uso por uma ONG.
 3. Decidir sobre o 2.4.5.
 4. Fotos dos animais usam descrição genérica ("Foto 1 de Nina"); o contrato não tem campo de texto alternativo.

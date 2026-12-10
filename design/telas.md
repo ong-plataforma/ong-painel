@@ -17,6 +17,13 @@ Fluxo e regras em [README.md](README.md). Todas as linhas estão como provisóri
 | T10 | Marca da ONG                          | `/{slug}/marca`                | coordenação             | US-03    | padrão, cor clara, salvando, salvo, validação, carregando, erro                             | [marca.html](prototypes/marca.html)                     | [desktop](screenshots/marca-desktop.png), [390](screenshots/marca-390.png)                     | implementada (#9); provisório, pendente de revisão (2026-12-08) |
 | T11 | Chave Pix e histórico                 | `/{slug}/pix`                  | coordenação, financeiro | US-10    | padrão, vazio, confirmar, chave inválida, carregando, erro                                  | [pix.html](prototypes/pix.html)                         | [desktop](screenshots/pix-desktop.png), [390](screenshots/pix-390.png)                         | implementada (#9); provisório, pendente de revisão (2026-12-08) |
 | T12 | Campanhas                             | `/{slug}/campanhas`            | coordenação, financeiro | US-11    | padrão, nova, validação, vazio, carregando, erro                                            | [campanhas.html](prototypes/campanhas.html)             | [desktop](screenshots/campanhas-desktop.png), [390](screenshots/campanhas-390.png)             | implementada (#9); provisório, pendente de revisão (2026-12-08) |
+| T13 | Recuperar senha                       | `/recuperar-senha`             | público                 | US-12    | padrão, carregando, erro de e-mail, enviado, falha de rede                                  | Figma `T13 Recuperar senha`                             | n/a                                                                                            | implementada (#23); aprovada no Figma em 2026-12-09             |
+| T14 | Nova senha                            | `/nova-senha#token`            | público                 | US-12    | padrão, carregando, erro de senha, link vencido, falha de rede, senha trocada               | Figma `T14 Nova senha`                                  | n/a                                                                                            | implementada (#23); aprovada no Figma em 2026-12-09             |
+| T15 | Sessão expirando                      | diálogo nas telas logadas      | qualquer vínculo        | US-19    | aviso, renovando                                                                            | Figma `T15 Sessão expirando`                            | n/a                                                                                            | implementada (#23); aprovada no Figma em 2026-12-09             |
+
+## Senha e sessão (#23)
+
+Para T13 a T15, o "Esqueci minha senha" da T01 e a senha da T02 (requisitos, repetição, mostrar senha) vale o Figma aprovado, não os protótipos HTML. As capturas saem do `yarn test:e2e` em `test-results/capturas/`. Ainda diferente do Figma: o leiaute das telas fora da ONG (título fora do cartão) e o estado "conta existente" da T02, que no desenho pede a senha na própria tela.
 
 ## Menu do painel
 
@@ -33,6 +40,7 @@ Vale o desenho aprovado em 2026-12-10 no Figma (`ong-docs/docs/telas.md`, "Menu 
 | Fluxo                      | Telas         |
 | -------------------------- | ------------- |
 | Primeiro acesso            | T02, T01, T03 |
+| Senha esquecida            | T01, T13, T14 |
 | Publicação de animal       | T04, T05, T06 |
 | Interesse e adoção         | T07           |
 | Direitos do titular (LGPD) | T07, T08      |

@@ -85,13 +85,16 @@ describe("convite", () => {
     const { user } = renderWithApi(<InvitationPage />);
 
     await user.type(await screen.findByLabelText("Seu nome"), "Rafa Exemplo");
-    await user.type(screen.getByLabelText("Crie uma senha"), "curta");
+    const password = screen.getByLabelText("Senha");
+    const confirmation = screen.getByLabelText("Confirmar senha");
+    await user.type(password, "curta");
     await user.click(screen.getByRole("button", { name: "Criar conta e entrar" }));
-    expect(screen.getByLabelText("Crie uma senha")).toHaveAccessibleDescription(
-      /pelo menos 10 caracteres\.$/,
-    );
+    expect(password).toHaveAccessibleDescription(/a senha não cumpre os requisitos/);
+    expect(confirmation).toHaveAccessibleDescription("Erro: as senhas não coincidem");
+    expect(bodies).toHaveLength(1);
 
-    await user.type(screen.getByLabelText("Crie uma senha"), "-senha-longa");
+    await user.type(password, "-senha-1");
+    await user.type(confirmation, "curta-senha-1");
     await user.click(screen.getByRole("button", { name: "Criar conta e entrar" }));
 
     await waitFor(() => expect(navigation.router.replace).toHaveBeenCalledWith("/"));
@@ -100,7 +103,7 @@ describe("convite", () => {
     expect(bodies[1]).toEqual({
       token: "token-ficticio",
       name: "Rafa Exemplo",
-      password: "curta-senha-longa",
+      password: "curta-senha-1",
     });
   });
 

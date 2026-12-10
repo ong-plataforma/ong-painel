@@ -17,6 +17,12 @@ export function useAuthActions() {
   const clear = () => [...cache.keys()].forEach((key) => cache.delete(key));
 
   return {
+    /** Qualquer chamada autenticada reinicia o prazo; `auth/me` é a do "Continuar". */
+    async renew(): Promise<void> {
+      // Fora do `useSWR`: uma falha de rede aqui não pode trocar a tela por um erro.
+      const session = await api(KEY, envelope(sessionSchema));
+      await mutate(KEY, session, { revalidate: false });
+    },
     async login(email: string, password: string): Promise<Session> {
       await refreshCsrf();
       const session = await api("/auth/login", envelope(sessionSchema), {

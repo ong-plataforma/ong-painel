@@ -14,7 +14,7 @@ export const roleSchema = z.enum(["coordinator", "care", "finance"]) satisfies z
 export const sessionSchema = z.object({
   name: z.string(),
   email: z.string(),
-  expires_in_seconds: z.number().int().optional(),
+  expires_in_seconds: z.number().int().min(0),
   ongs: z.array(
     z.object({
       slug: z.string(),
@@ -56,9 +56,9 @@ export const animalSizeSchema = z.enum(["small", "medium", "large"]) satisfies z
 export const photoSchema = z.object({
   id: z.string(),
   url: z.string(),
-  thumbnail_url: z.string().optional(),
-  alt: z.string().nullable().optional(),
-  is_cover: z.boolean().optional(),
+  thumbnail_url: z.string(),
+  alt: z.string().nullable(),
+  is_cover: z.boolean(),
 }) satisfies z.ZodType<Contract["Photo"]>;
 
 export const animalSchema = z.object({
@@ -69,15 +69,15 @@ export const animalSchema = z.object({
   size: animalSizeSchema,
   approximate_age: z.string().nullable(),
   story: z.string().nullable(),
-  neutered: z.boolean().nullable().optional(),
-  vaccinated: z.boolean().nullable().optional(),
-  special_needs: z.string().nullable().optional(),
-  temperament: z.string().nullable().optional(),
+  neutered: z.boolean().nullable(),
+  vaccinated: z.boolean().nullable(),
+  special_needs: z.string().nullable(),
+  temperament: z.string().nullable(),
   status: animalStatusSchema,
   publication: publicationStatusSchema,
   return_reason: z.string().nullable(),
   published_at: z.string().nullable(),
-  version: z.string().optional(),
+  version: z.string(),
   photos: z.array(photoSchema),
 }) satisfies z.ZodType<Contract["Animal"]>;
 

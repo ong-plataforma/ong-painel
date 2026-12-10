@@ -19,7 +19,7 @@ export function demoPassword(): string {
 export async function loginAs(page: Page, email: string): Promise<void> {
   await page.goto("/entrar");
   await page.getByLabel("E-mail").fill(email);
-  await page.getByLabel("Senha").fill(demoPassword());
+  await page.getByLabel("Senha", { exact: true }).fill(demoPassword());
   await page.getByRole("button", { name: "Entrar" }).click();
   await page.waitForURL((url) => !url.pathname.startsWith("/entrar"));
 }

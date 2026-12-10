@@ -46,7 +46,9 @@ test("equipe real: convida, aceita pelo link, muda o perfil, remove e salva a ma
   await expect(guest).toHaveURL("/convite");
   await check(guest, "real-11-convite");
   await guest.getByLabel("Seu nome").fill(`Pessoa Convidada ${stamp}`);
-  await guest.getByLabel("Crie uma senha").fill(crypto.randomUUID());
+  const password = `a1-${crypto.randomUUID()}`;
+  await guest.getByLabel("Senha", { exact: true }).fill(password);
+  await guest.getByLabel("Confirmar senha").fill(password);
   await guest.getByRole("button", { name: "Criar conta e entrar" }).click();
   await expect(guest).toHaveURL(`/${A}/animais`);
 
