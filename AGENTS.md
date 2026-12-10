@@ -6,6 +6,9 @@ Contexto do projeto para a CLI de IA. Regras globais em `~/.claude/CLAUDE.md` va
 Painel da plataforma white label de adoção, para a equipe das ONGs, consumindo a API do repo irmão `ong-api`. Brief em docs/brief.md.
 Perfil: front · Stack: Next.js (App Router, TypeScript, Tailwind) (ver `.projeto.yml`)
 
+## Fonte de verdade
+A documentação e o desenho aprovados ficam em `/Users/lucasstopinski/orca/projects/FÉRIAS/ong-docs` (GitHub `ong-plataforma/ong-docs`): `docs/plano-fase-8.md`, `docs/telas.md`, `docs/ssd/`, `docs/sistema/` e `docs/adr/`. Os documentos locais abaixo são anteriores; em conflito, vale o `ong-docs`. Campos da API, do banco e do código em inglês (ADR-0004).
+
 ## Documentação (ler antes de mexer)
 - [docs/PRD.md](docs/PRD.md): problema, histórias e critérios de aceite
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): partes do sistema e decisões (ADR em docs/adr/)
@@ -20,7 +23,6 @@ Perfil: front · Stack: Next.js (App Router, TypeScript, Tailwind) (ver `.projet
 - Estratégia de testes e arquitetura precisam de "aprovado em AAAA-MM-DD" (Lucas) antes da implementação.
 - Perfil front: tela só é implementada com protótipo `aprovada` em `design/telas.md`. Sem aprovação, parar e pedir.
 - IDV antes de tela: a B00 (identidade visual) em `design/telas.md` precisa estar `aprovada` antes de prototipar a primeira tela.
-- Exceção temporária, só até a revisão do MVP (`ong-api/docs/plano-mvp.md`): item marcado como `provisório, pendente de revisão` não bloqueia a implementação. Depois da revisão, as três regras acima voltam a valer sem exceção.
 - Tela implementada segue o protótipo de `design/prototypes/`; divergência intencional atualiza protótipo e captura no mesmo PR.
 - Componente ou token novo entra no `DESIGN.md` antes ou junto da tela, com todos os estados (padrão, foco, desabilitado, carregando, erro, vazio).
 - A API é consumida por contrato: cliente tipado/validado nas bordas; nada de dado de API sem validar.
