@@ -18,6 +18,16 @@ Fluxo e regras em [README.md](README.md). Todas as linhas estão como provisóri
 | T11 | Chave Pix e histórico                 | `/{slug}/pix`                  | coordenação, financeiro | US-10    | padrão, vazio, confirmar, chave inválida, carregando, erro                                  | [pix.html](prototypes/pix.html)                         | [desktop](screenshots/pix-desktop.png), [390](screenshots/pix-390.png)                         | implementada (#9); provisório, pendente de revisão (2026-12-08) |
 | T12 | Campanhas                             | `/{slug}/campanhas`            | coordenação, financeiro | US-11    | padrão, nova, validação, vazio, carregando, erro                                            | [campanhas.html](prototypes/campanhas.html)             | [desktop](screenshots/campanhas-desktop.png), [390](screenshots/campanhas-390.png)             | implementada (#9); provisório, pendente de revisão (2026-12-08) |
 
+## Menu do painel
+
+Vale o desenho aprovado em 2026-12-10 no Figma (`ong-docs/docs/telas.md`, "Menu do painel"), não o menu dos protótipos HTML acima: menu lateral a partir de 1024 px, gaveta abaixo disso, ícones, pessoa e "Trocar de ONG" no rodapé. Implementado em `components/app-shell.tsx` (#22).
+
+| Perfil          | Itens                                                                     |
+| --------------- | ------------------------------------------------------------------------- |
+| Coordenação     | Animais, Análise, Interessados, Titulares, Pessoas, Marca, Pix, Campanhas |
+| Cuidado e saúde | Animais, Interessados                                                     |
+| Financeiro      | Pix, Campanhas                                                            |
+
 ## Fluxos
 
 | Fluxo                      | Telas         |

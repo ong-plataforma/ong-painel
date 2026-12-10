@@ -10,6 +10,7 @@ export const buttonVariants = cva(
           "border-primary bg-primary text-primary-foreground enabled:hover:border-primary-hover enabled:hover:bg-primary-hover enabled:active:border-primary-pressed enabled:active:bg-primary-pressed [a&]:hover:border-primary-hover [a&]:hover:bg-primary-hover [a&]:active:border-primary-pressed [a&]:active:bg-primary-pressed",
         secondary: "border-border-strong bg-surface text-foreground hover:bg-neutral-soft",
         destructive: "border-danger bg-surface text-danger hover:bg-danger-soft",
+        ghost: "border-transparent text-accent-text hover:bg-neutral-soft",
       },
       block: { true: "w-full" },
     },

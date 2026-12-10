@@ -85,7 +85,7 @@ test("com uma ONG entra direto; no celular o menu recolhe", async ({ page }) => 
   await login(page);
 
   await expect(page).toHaveURL("/ong-aurora/animais");
-  await page.getByText("Menu", { exact: true }).click();
+  await page.getByRole("button", { name: "Abrir menu" }).click();
   await expect(page.getByRole("link", { name: "Campanhas" })).toBeVisible();
   await expectAccessible(page);
   await shot(page, "menu-390");

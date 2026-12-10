@@ -10,6 +10,22 @@ describe("permissões de tela", () => {
     expect(homeFor("ong-aurora", "finance")).toBe("/ong-aurora/pix");
   });
 
+  it("o menu mostra só o que o perfil usa, na ordem do desenho", () => {
+    const labels = (role: Parameters<typeof menuFor>[0]) => menuFor(role).map((s) => s.label);
+    expect(labels("coordinator")).toEqual([
+      "Animais",
+      "Análise",
+      "Interessados",
+      "Titulares",
+      "Pessoas",
+      "Marca",
+      "Pix",
+      "Campanhas",
+    ]);
+    expect(labels("care")).toEqual(["Animais", "Interessados"]);
+    expect(labels("finance")).toEqual(["Pix", "Campanhas"]);
+  });
+
   it("direitos do titular são só da coordenação", () => {
     expect(canOpen("care", "interessados")).toBe(true);
     expect(canOpen("care", "interessados/titular")).toBe(false);
