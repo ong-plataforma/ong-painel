@@ -10,11 +10,31 @@ export function DocumentTitle({ title }: { title: string }) {
   return <title>{`${title} · ${PRODUCT}`}</title>;
 }
 
+function PlatformMark() {
+  return (
+    <div className="flex items-center gap-3">
+      <span
+        aria-hidden="true"
+        className="grid size-10 flex-none place-items-center rounded-box bg-accent text-accent-foreground"
+      >
+        <svg viewBox="0 0 48 48" className="size-7 fill-current">
+          <circle cx="13" cy="21" r="4" />
+          <circle cx="19.5" cy="13" r="4" />
+          <circle cx="28.5" cy="13" r="4" />
+          <circle cx="35" cy="21" r="4" />
+          <path d="M24 21c5.8 0 11 6.4 11 11 0 3.3-2.6 4.6-5.2 4.6-2.2 0-3.7-1.1-5.8-1.1s-3.6 1.1-5.8 1.1C15.6 36.6 13 35.3 13 32c0-4.6 5.2-11 11-11z" />
+        </svg>
+      </span>
+      <span className="text-lg font-semibold text-foreground">{PRODUCT}</span>
+    </div>
+  );
+}
+
 /** Tela fora da casca de uma ONG (entrar, convite, escolher ONG). */
 export function Standalone({ children }: { children: React.ReactNode }) {
   return (
     <main className="mx-auto grid max-w-100 grid-cols-1 gap-4 px-4 py-6">
-      <img src="/logo.svg" alt={PRODUCT} width={220} height={40} />
+      <PlatformMark />
       {children}
     </main>
   );

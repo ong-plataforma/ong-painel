@@ -12,22 +12,22 @@ import { Field } from "@/components/ui/field";
 import { Input, Select } from "@/components/ui/input";
 import { api, ApiError } from "@/lib/api/client";
 import { useApi } from "@/lib/api/list";
-import { envelope, ongSchema, trocaPixSchema } from "@/lib/api/schemas";
+import { envelope, ongSchema, pixChangeSchema } from "@/lib/api/schemas";
 import { formatDateTime, formatPixKey } from "@/lib/format";
 import { useOng } from "@/lib/session/ong";
 
 const ongResponse = envelope(ongSchema);
-const changesResponse = envelope(z.array(trocaPixSchema));
+const changesResponse = envelope(z.array(pixChangeSchema));
 
-const TIPO = { cnpj: "CNPJ", aleatoria: "Aleatória" } as const;
-type Tipo = keyof typeof TIPO;
+const PIX_KEY_TYPE = { cnpj: "CNPJ", random: "Aleatória" } as const;
+type PixKeyType = keyof typeof PIX_KEY_TYPE;
 
 const INVALID = "Use um CNPJ ou uma chave aleatória.";
 
 /** Só o formato; os dígitos verificadores do CNPJ são conferidos pela API. */
-function normalizeKey(tipo: Tipo, value: string): string | null {
+function normalizeKey(type: PixKeyType, value: string): string | null {
   const key = value.trim();
-  if (tipo === "cnpj") {
+  if (type === "cnpj") {
     const clean = key.replace(/[./\s-]/g, "");
     return /^\d{14}$/.test(clean) ? clean : null;
   }
@@ -54,7 +54,7 @@ export default function PixPage() {
     );
   }
 
-  const { chave_pix: key, tipo_chave_pix: tipo } = ong.data;
+  const { pix_key: key, pix_key_type: keyType } = ong.data;
 
   return (
     <>
@@ -64,7 +64,7 @@ export default function PixPage() {
           <h2 className="font-semibold">Chave atual</h2>
           <p className="font-mono break-all">{formatPixKey(key)}</p>
           <p className="text-sm text-muted">
-            {tipo && `${TIPO[tipo]}. `}As doações vão direto para a conta da ONG.
+            {keyType && `${PIX_KEY_TYPE[keyType]}. `}As doações vão direto para a conta da ONG.
           </p>
         </Card>
       ) : (
@@ -82,17 +82,17 @@ export default function PixPage() {
           <ul className="grid gap-2">
             {changes.data.map((change) => (
               <li
-                key={`${change.criado_em}:${change.chave_nova}`}
+                key={`${change.created_at}:${change.new_key}`}
                 className="rounded-box border border-border bg-surface px-4 py-3"
               >
-                <strong>{change.usuario_nome ?? "Conta removida"}</strong>
-                <div className="text-sm text-muted">{formatDateTime(change.criado_em)}</div>
+                <strong>{change.user_name ?? "Conta removida"}</strong>
+                <div className="text-sm text-muted">{formatDateTime(change.created_at)}</div>
                 <div className="text-sm break-all">
                   De{" "}
                   <span className="font-mono">
-                    {change.chave_anterior ? formatPixKey(change.chave_anterior) : "sem chave"}
+                    {change.previous_key ? formatPixKey(change.previous_key) : "sem chave"}
                   </span>{" "}
-                  para <span className="font-mono">{formatPixKey(change.chave_nova)}</span>
+                  para <span className="font-mono">{formatPixKey(change.new_key)}</span>
                 </div>
               </li>
             ))}
@@ -104,22 +104,22 @@ export default function PixPage() {
 }
 
 function KeyForm({ base, onChanged }: { base: string; onChanged: () => Promise<unknown> }) {
-  const [tipo, setTipo] = useState<Tipo>("cnpj");
+  const [keyType, setKeyType] = useState<PixKeyType>("cnpj");
   const [value, setValue] = useState("");
   const [error, setError] = useState<string>();
   const trigger = useRef<HTMLButtonElement>(null);
-  const key = normalizeKey(tipo, value);
+  const key = normalizeKey(keyType, value);
 
   async function save() {
     try {
       await api(`${base}/pix`, ongResponse, {
         method: "PUT",
-        body: { tipo_chave_pix: tipo, chave_pix: key },
+        body: { pix_key_type: keyType, pix_key: key },
       });
     } catch (caught) {
       // Chave recusada: o diálogo fecha e a explicação fica no campo.
       if (!(caught instanceof ApiError && caught.status === 422)) throw caught;
-      setError(caught.fieldError("chave_pix") ?? INVALID);
+      setError(caught.fieldError("pix_key") ?? INVALID);
       return;
     }
     // Recarrega antes de limpar: o diálogo ainda mostra a chave enquanto está aberto.
@@ -144,13 +144,13 @@ function KeyForm({ base, onChanged }: { base: string; onChanged: () => Promise<u
           {(control) => (
             <Select
               {...control}
-              value={tipo}
+              value={keyType}
               onChange={(e) => {
-                setTipo(e.target.value as Tipo);
+                setKeyType(e.target.value as PixKeyType);
                 setError(undefined);
               }}
             >
-              {Object.entries(TIPO).map(([option, label]) => (
+              {Object.entries(PIX_KEY_TYPE).map(([option, label]) => (
                 <option key={option} value={option}>
                   {label}
                 </option>

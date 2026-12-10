@@ -30,36 +30,43 @@ Valores em [design/brand/tokens.css](design/brand/tokens.css), usados pelos prot
 
 ### 3.1 Cor
 
-| Token                      | Valor                         | Uso                                                |
-| -------------------------- | ----------------------------- | -------------------------------------------------- |
-| `background`               | `#FAFAF9`                     | Fundo da página                                    |
-| `surface`                  | `#FFFFFF`                     | Cartões, painéis, diálogos                         |
-| `foreground`               | `#1C1917`                     | Texto principal                                    |
-| `muted`                    | `#57534E`                     | Texto secundário e metadados                       |
-| `border`                   | `#E7E5E4`                     | Divisórias e bordas decorativas                    |
-| `border-strong`            | `#78716C`                     | Borda de campo e de botão secundário (3:1 ou mais) |
-| `primary`                  | `#1C1917`                     | Ação principal                                     |
-| `primary-hover`            | `#44403C`                     | Hover e pressionado                                |
-| `primary-foreground`       | `#FFFFFF`                     | Texto sobre o primário                             |
-| `accent`                   | cor da ONG, padrão `#0F766E`  | Destaque da ONG, só como preenchimento             |
-| `accent-foreground`        | `#000000` ou `#FFFFFF`        | Texto sobre a cor da ONG, o de maior contraste     |
-| `success` / `success-soft` | `#15803D` / `#F0FDF4`         | Confirmação                                        |
-| `warning` / `warning-soft` | `#92400E` / `#FFFBEB`         | Atenção: em análise, devolvido, sai do catálogo    |
-| `danger` / `danger-soft`   | `#B91C1C` / `#FEF2F2`         | Erro e ação destrutiva                             |
-| `neutral-soft`             | `#F5F5F4`                     | Item ativo, selo neutro                            |
-| `focus-ring`               | `#1C1917`                     | Anel de foco, 2 px com afastamento de 2 px         |
-| desabilitado               | fundo `border`, texto `muted` | Controle desabilitado                              |
+Tema claro por padrão e modo escuro automático pela preferência do sistema (`prefers-color-scheme: dark`), alinhado aos tokens aprovados no Figma (`ong-docs/docs/design-system.md`, ADR-0001 e ADR-0008).
 
-- Dark mode: não no MVP.
-- Contraste: texto >= 4,5:1; texto grande, ícones e limites de controle >= 3:1. Cor nunca é o único sinal de estado.
+| Token                      | Claro                                   | Escuro                                  | Uso                                                |
+| -------------------------- | --------------------------------------- | --------------------------------------- | -------------------------------------------------- |
+| `background`               | `#FAFAFA`                               | `#0A0A0A`                               | Fundo da página                                    |
+| `surface`                  | `#FFFFFF`                               | `#111111`                               | Cartões, painéis, diálogos                         |
+| `neutral-soft`             | `#F4F4F5`                               | `#1A1A1A`                               | Fundo sutil, selo neutro                           |
+| `foreground`               | `#0A0A0A`                               | `#FAFAFA`                               | Texto principal                                    |
+| `muted`                    | `#52525B`                               | `#A1A1AA`                               | Texto secundário e metadados                       |
+| `border`                   | `#E4E4E7`                               | `#27272A`                               | Divisórias e bordas decorativas                    |
+| `border-strong`            | `#71717A`                               | `#71717A`                               | Borda de campo e de botão secundário (3:1 ou mais) |
+| `accent` (`primary`)       | cor da ONG (padrão `#18181B`)           | cor da ONG (padrão `#FAFAFA`)           | Ação principal e destaque da ONG                   |
+| `accent-hover`             | derivado (ADR-0008)                     | derivado (ADR-0008)                     | Hover da ação principal                            |
+| `accent-pressed`           | derivado (ADR-0008)                     | derivado (ADR-0008)                     | Pressionado da ação principal                      |
+| `accent-foreground`        | `#0A0A0A` ou `#FFFFFF`                  | `#0A0A0A` ou `#FFFFFF`                  | Texto sobre a cor da ONG (>= 4,5:1)                |
+| `accent-soft`              | 88% `surface` + 12% base                | 82% `surface` + 18% base                | Fundo suave da marca (item ativo do menu)          |
+| `accent-border`            | derivado >= 3:1 sobre `surface`         | derivado >= 3:1 sobre `surface`         | Borda de destaque da marca                         |
+| `accent-text`              | derivado >= 4,5:1 sobre `surface`/suave | derivado >= 4,5:1 sobre `surface`/suave | Texto de destaque da marca                         |
+| `focus-ring`               | derivado >= 3:1 sobre página/superfície | derivado >= 3:1 sobre página/superfície | Anel de foco, 2 px com afastamento de 2 px         |
+| `success` / `success-soft` | `#15803D` / `#F0FDF4`                   | `#4ADE80` / `#052E16`                   | Confirmação                                        |
+| `warning` / `warning-soft` | `#A16207` / `#FEFCE8`                   | `#FACC15` / `#422006`                   | Atenção: em análise, devolvido, sai do catálogo    |
+| `danger` / `danger-soft`   | `#B91C1C` / `#FEF2F2`                   | `#F87171` / `#450A0A`                   | Erro e ação destrutiva                             |
+| `info` / `info-soft`       | `#1D4ED8` / `#EFF6FF`                   | `#60A5FA` / `#172554`                   | Informação do sistema                              |
+| `overlay`                  | `rgb(10 10 10 / 0.5)`                   | `rgb(0 0 0 / 0.7)`                      | Fundo de diálogo                                   |
+| desabilitado               | fundo `border`, texto `muted`           | fundo `border`, texto `muted`           | Controle desabilitado                              |
+
+- Dark mode: segue `prefers-color-scheme: dark` (sem chave manual).
+- Contraste: texto >= 4,5:1; texto grande, ícones e limites de controle >= 3:1 nos dois temas. Cor nunca é o único sinal de estado.
 - Gráficos: N/A. A única barra é a de progresso de campanha, sempre com valor e percentual escritos.
 
-#### Cor da ONG
+#### Cor da ONG (ADR-0008)
 
-- Entra como preenchimento: faixa do topo, selo com a inicial (quando não há logo), marcador do item de menu ativo e barra de campanha.
-- Nunca é cor de texto, link, borda de campo ou foco.
-- Antes de ir para `style`, o valor é validado com `^#[0-9a-fA-F]{6}$`; inválido cai no padrão.
-- `accent-foreground`: calcular a luminância relativa `L` (WCAG) da cor; se `(L + 0,05) / 0,05 >= 1,05 / (L + 0,05)`, usar `#000000`, senão `#FFFFFF`. O resultado sempre passa de 4,5:1.
+- A cor-base informada pela ONG nunca é alterada; vale na faixa do topo, no selo com a inicial, nos botões primários e na barra de campanha.
+- Todos os papéis derivados (`accent-hover`, `accent-pressed`, `accent-soft`, `accent-border`, `focus-ring`, `accent-text`, `accent-foreground`) são calculados por `lib/contraste.ts` para claro e escuro, e alternam via CSS (`.ong-brand`).
+- Antes de ir para `style`, o valor é validado com `^#[0-9a-fA-F]{6}$`; inválido cai no padrão (`#0f766e`).
+- `accent-foreground`: escolhe `#0a0a0a` ou `#ffffff` (o de maior contraste sobre a base; se ambos ficarem abaixo de 4,5:1 numa faixa intermediária, cai em `#000000`).
+- A tela Marca exibe a prévia ao vivo nos temas claro e escuro.
 
 ### 3.2 Tipografia
 
@@ -94,7 +101,7 @@ Medida de linha até 70 caracteres. Campos com 16 px, para o iOS não ampliar a 
 
 ### 3.5 Movimento
 
-- 120 ms em hover e foco, 200 ms em abrir diálogo e menu; `ease-out`.
+- Tokens da ADR-0009: 150 ms em hover e foco, 200 ms em abrir diálogo e menu, 300 ms em troca de tela; `cubic-bezier(0.4, 0, 0.2, 1)`.
 - Esqueleto pulsa em 1,2 s. Com `prefers-reduced-motion`, sem animação.
 
 ### 3.6 Iconografia e imagem
@@ -174,3 +181,4 @@ Selos de domínio: publicação (Rascunho neutro, Em análise atenção, Publica
 ## Histórico
 
 - 2026-12-08: primeira proposta de identidade, tokens, componentes e protótipos.
+- 2026-12-10: modo escuro por preferência do sistema, tokens alinhados ao Figma aprovado e derivação da cor da ONG nos dois temas (ADR-0001, ADR-0008, ADR-0009).

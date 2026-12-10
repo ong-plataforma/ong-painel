@@ -1,26 +1,141 @@
 @import "tailwindcss";
 
-/* Tokens documentados no DESIGN.md (fonte: design/brand/tokens.css). */
+/* Tokens aprovados no Figma (Fundamentos, Marca e Componentes) e ADR-0008/0009. */
 :root {
-  --background: #fafaf9;
+  color-scheme: light dark;
+  --background: #fafafa;
   --surface: #ffffff;
-  --foreground: #1c1917;
-  --muted: #57534e;
-  --border: #e7e5e4;
-  --border-strong: #78716c;
-  --primary: #1c1917;
-  --primary-hover: #44403c;
-  --primary-foreground: #ffffff;
-  --accent: #0f766e; /* cor da ONG; só como preenchimento */
+  --neutral-soft: #f4f4f5;
+  --foreground: #0a0a0a;
+  --muted: #52525b;
+  --border: #e4e4e7;
+  --border-strong: #71717a;
+
+  /* Marca Padrão (telas fora de uma ONG); dentro de /{slug}, .ong-brand deriva da cor da ONG. */
+  --accent: #18181b;
+  --accent-hover: #4b4b4d;
+  --accent-pressed: #626264;
+  --accent-soft: #e3e3e4;
+  --accent-border: #18181b;
+  --accent-text: #18181b;
   --accent-foreground: #ffffff;
+  --focus-ring: #18181b;
+
+  /* Estados do sistema: nunca derivados da cor da ONG. */
   --success: #15803d;
   --success-soft: #f0fdf4;
-  --warning: #92400e;
-  --warning-soft: #fffbeb;
+  --warning: #a16207;
+  --warning-soft: #fefce8;
   --danger: #b91c1c;
+  --danger-hover: #991b1b;
+  --danger-pressed: #7f1d1d;
   --danger-soft: #fef2f2;
-  --neutral-soft: #f5f5f4;
-  --focus-ring: #1c1917;
+  --on-danger: #ffffff;
+  --info: #1d4ed8;
+  --info-soft: #eff6ff;
+  --overlay: rgb(10 10 10 / 0.5);
+
+  /* Movimento (ADR-0009). */
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --motion-slow: 300ms;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --surface: #111111;
+    --neutral-soft: #1a1a1a;
+    --foreground: #fafafa;
+    --muted: #a1a1aa;
+    --border: #27272a;
+    --border-strong: #71717a;
+
+    --accent: #fafafa;
+    --accent-hover: #c3c3c3;
+    --accent-pressed: #aaaaaa;
+    --accent-soft: #3b3b3b;
+    --accent-border: #fafafa;
+    --accent-text: #fafafa;
+    --accent-foreground: #0a0a0a;
+    --focus-ring: #fafafa;
+
+    --success: #4ade80;
+    --success-soft: #052e16;
+    --warning: #facc15;
+    --warning-soft: #422006;
+    --danger: #f87171;
+    --danger-hover: #fca5a5;
+    --danger-pressed: #fecaca;
+    --danger-soft: #450a0a;
+    --on-danger: #0a0a0a;
+    --info: #60a5fa;
+    --info-soft: #172554;
+    --overlay: rgb(0 0 0 / 0.7);
+  }
+}
+
+/* Subárvore de uma ONG: recebe --brand-* de brandStyle() e alterna entre claro e escuro. */
+.ong-brand {
+  --accent: var(--brand-accent);
+  --accent-hover: var(--brand-accent-hover);
+  --accent-pressed: var(--brand-accent-pressed);
+  --accent-foreground: var(--brand-accent-foreground);
+  --accent-soft: var(--brand-accent-soft-light);
+  --accent-border: var(--brand-accent-border-light);
+  --focus-ring: var(--brand-focus-ring-light);
+  --accent-text: var(--brand-accent-text-light);
+}
+
+@media (prefers-color-scheme: dark) {
+  .ong-brand {
+    --accent-soft: var(--brand-accent-soft-dark);
+    --accent-border: var(--brand-accent-border-dark);
+    --focus-ring: var(--brand-focus-ring-dark);
+    --accent-text: var(--brand-accent-text-dark);
+  }
+}
+
+/* Prévia forçada nos dois temas (tela Marca). */
+.theme-light {
+  color-scheme: light;
+  --background: #fafafa;
+  --surface: #ffffff;
+  --neutral-soft: #f4f4f5;
+  --foreground: #0a0a0a;
+  --muted: #52525b;
+  --border: #e4e4e7;
+  --border-strong: #71717a;
+}
+
+.theme-light.ong-brand,
+.theme-light .ong-brand {
+  --accent-soft: var(--brand-accent-soft-light);
+  --accent-border: var(--brand-accent-border-light);
+  --focus-ring: var(--brand-focus-ring-light);
+  --accent-text: var(--brand-accent-text-light);
+}
+
+.theme-dark {
+  color-scheme: dark;
+  --background: #0a0a0a;
+  --surface: #111111;
+  --neutral-soft: #1a1a1a;
+  --foreground: #fafafa;
+  --muted: #a1a1aa;
+  --border: #27272a;
+  --border-strong: #71717a;
+}
+
+.theme-dark.ong-brand,
+.theme-dark .ong-brand {
+  --accent-soft: var(--brand-accent-soft-dark);
+  --accent-border: var(--brand-accent-border-dark);
+  --focus-ring: var(--brand-focus-ring-dark);
+  --accent-text: var(--brand-accent-text-dark);
 }
 
 /* `inline`: a cor da ONG é trocada por subárvore, sobrescrevendo --accent. */
@@ -33,19 +148,31 @@
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
-  --color-primary: var(--primary);
-  --color-primary-hover: var(--primary-hover);
-  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--accent);
+  --color-primary-hover: var(--accent-hover);
+  --color-primary-pressed: var(--accent-pressed);
+  --color-primary-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-pressed: var(--accent-pressed);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-border: var(--accent-border);
+  --color-accent-text: var(--accent-text);
   --color-accent-foreground: var(--accent-foreground);
+  --color-focus-ring: var(--focus-ring);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-pressed: var(--danger-pressed);
   --color-danger-soft: var(--danger-soft);
+  --color-on-danger: var(--on-danger);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
   --color-neutral-soft: var(--neutral-soft);
-  --color-overlay: rgb(28 25 23 / 0.4);
+  --color-overlay: var(--overlay);
   --radius-box: 12px;
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;

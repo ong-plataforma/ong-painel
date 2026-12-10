@@ -7,16 +7,16 @@ import { cardClass } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { errorText, useAction } from "@/lib/action";
-import type { Animal } from "@/lib/api/schemas";
-import { ESPECIE, PORTE, SEXO } from "@/lib/labels";
+import type { Animal, AnimalSex, AnimalSize, AnimalSpecies } from "@/lib/api/schemas";
+import { SEX, SIZE, SPECIES } from "@/lib/labels";
 
 export type AnimalInput = {
-  nome: string;
-  especie: string;
-  sexo: string;
-  porte: string;
-  idade_aproximada: string | null;
-  historia: string | null;
+  name: string;
+  species: AnimalSpecies;
+  sex: AnimalSex;
+  size: AnimalSize;
+  approximate_age: string | null;
+  story: string | null;
 };
 
 const options = (labels: Record<string, string>) =>
@@ -44,28 +44,28 @@ export function AnimalForm({
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
-    const text = (name: string) => String(data.get(name) ?? "").trim();
+    const text = (field: string) => String(data.get(field) ?? "").trim();
 
-    setMissingName(!text("nome"));
-    if (!text("nome")) {
-      form.querySelector<HTMLInputElement>("[name=nome]")?.focus();
+    setMissingName(!text("name"));
+    if (!text("name")) {
+      form.querySelector<HTMLInputElement>("[name=name]")?.focus();
       return;
     }
 
     await action.run(() =>
       onSubmit({
-        nome: text("nome"),
-        especie: text("especie"),
-        sexo: text("sexo"),
-        porte: text("porte"),
-        idade_aproximada: text("idade_aproximada") || null,
-        historia: text("historia") || null,
+        name: text("name"),
+        species: text("species") as AnimalSpecies,
+        sex: text("sex") as AnimalSex,
+        size: text("size") as AnimalSize,
+        approximate_age: text("approximate_age") || null,
+        story: text("story") || null,
       }),
     );
   }
 
   const error = (field: string) => action.error?.fieldError(field);
-  const nameError = missingName ? "Informe o nome." : error("nome");
+  const nameError = missingName ? "Informe o nome." : error("name");
 
   return (
     <form method="post" noValidate onSubmit={submit} className={cardClass}>
@@ -83,49 +83,44 @@ export function AnimalForm({
       <div className="grid gap-3 md:grid-cols-2">
         <Field label="Nome" error={nameError}>
           {(control) => (
-            <Input {...control} name="nome" maxLength={80} required defaultValue={animal?.nome} />
+            <Input {...control} name="name" maxLength={80} required defaultValue={animal?.name} />
           )}
         </Field>
-        <Field label="Espécie" error={error("especie")}>
+        <Field label="Espécie" error={error("species")}>
           {(control) => (
-            <Select {...control} name="especie" defaultValue={animal?.especie ?? "cao"}>
-              {options(ESPECIE)}
+            <Select {...control} name="species" defaultValue={animal?.species ?? "dog"}>
+              {options(SPECIES)}
             </Select>
           )}
         </Field>
-        <Field label="Sexo" error={error("sexo")}>
+        <Field label="Sexo" error={error("sex")}>
           {(control) => (
-            <Select {...control} name="sexo" defaultValue={animal?.sexo ?? "macho"}>
-              {options(SEXO)}
+            <Select {...control} name="sex" defaultValue={animal?.sex ?? "male"}>
+              {options(SEX)}
             </Select>
           )}
         </Field>
-        <Field label="Porte" error={error("porte")}>
+        <Field label="Porte" error={error("size")}>
           {(control) => (
-            <Select {...control} name="porte" defaultValue={animal?.porte ?? "medio"}>
-              {options(PORTE)}
+            <Select {...control} name="size" defaultValue={animal?.size ?? "medium"}>
+              {options(SIZE)}
             </Select>
           )}
         </Field>
-        <Field label="Idade aproximada (opcional)" error={error("idade_aproximada")}>
+        <Field label="Idade aproximada (opcional)" error={error("approximate_age")}>
           {(control) => (
             <Input
               {...control}
-              name="idade_aproximada"
+              name="approximate_age"
               maxLength={40}
-              defaultValue={animal?.idade_aproximada ?? ""}
+              defaultValue={animal?.approximate_age ?? ""}
             />
           )}
         </Field>
       </div>
-      <Field label="História (opcional)" help="Até 3000 caracteres." error={error("historia")}>
+      <Field label="História (opcional)" help="Até 3000 caracteres." error={error("story")}>
         {(control) => (
-          <Textarea
-            {...control}
-            name="historia"
-            maxLength={3000}
-            defaultValue={animal?.historia ?? ""}
-          />
+          <Textarea {...control} name="story" maxLength={3000} defaultValue={animal?.story ?? ""} />
         )}
       </Field>
       <Button

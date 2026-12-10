@@ -3,14 +3,14 @@ import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import CampaignsPage from "@/app/[slug]/campanhas/page";
 import PixPage from "@/app/[slug]/pix/page";
-import { campanha, ongCompleta } from "./factories";
+import { campaign, fullOng } from "./factories";
 import { renderInOng } from "./ong";
 import { csrf, problem, server, url } from "./server";
 
 describe("Pix", () => {
   const reads = [
     csrf,
-    http.get(url("/ongs/ong-aurora"), () => HttpResponse.json({ data: ongCompleta() })),
+    http.get(url("/ongs/ong-aurora"), () => HttpResponse.json({ data: fullOng() })),
     http.get(url("/ongs/ong-aurora/pix/changes"), () => HttpResponse.json({ data: [] })),
   ];
 
@@ -18,7 +18,7 @@ describe("Pix", () => {
     "recusa %s sem abrir a confirmação nem chamar a API",
     async (key) => {
       server.use(...reads);
-      const { user } = renderInOng(<PixPage />, { perfil: "financeiro" });
+      const { user } = renderInOng(<PixPage />, { role: "finance" });
 
       await user.type(await screen.findByLabelText("Chave Pix"), `${key}{Enter}`);
 
@@ -35,10 +35,10 @@ describe("Pix", () => {
       ...reads,
       http.put(url("/ongs/ong-aurora/pix"), async ({ request }) => {
         body = await request.json();
-        return problem(422, { errors: { chave_pix: ["Informe um CNPJ válido."] } });
+        return problem(422, { errors: { pix_key: ["Informe um CNPJ válido."] } });
       }),
     );
-    const { user } = renderInOng(<PixPage />, { perfil: "financeiro" });
+    const { user } = renderInOng(<PixPage />, { role: "finance" });
 
     await user.type(await screen.findByLabelText("Chave Pix"), "11.222.333/0001-00");
     await user.click(screen.getByRole("button", { name: "Salvar chave" }));
@@ -50,7 +50,7 @@ describe("Pix", () => {
         /Informe um CNPJ válido\.$/,
       ),
     );
-    expect(body).toEqual({ tipo_chave_pix: "cnpj", chave_pix: "11222333000100" });
+    expect(body).toEqual({ pix_key_type: "cnpj", pix_key: "11222333000100" });
   });
 });
 
@@ -59,13 +59,13 @@ describe("campanhas", () => {
     const bodies: unknown[] = [];
     server.use(
       csrf,
-      http.get(url("/ongs/ong-aurora/campaigns"), () => HttpResponse.json({ data: [campanha()] })),
+      http.get(url("/ongs/ong-aurora/campaigns"), () => HttpResponse.json({ data: [campaign()] })),
       http.patch(url("/ongs/ong-aurora/campaigns/c1"), async ({ request }) => {
         bodies.push(await request.json());
-        return HttpResponse.json({ data: campanha() });
+        return HttpResponse.json({ data: campaign() });
       }),
     );
-    const { user } = renderInOng(<CampaignsPage />, { perfil: "financeiro" });
+    const { user } = renderInOng(<CampaignsPage />, { role: "finance" });
 
     const field = await screen.findByLabelText("Arrecadado até agora (R$)");
     expect(field).toHaveValue("1.250,00");
@@ -75,12 +75,12 @@ describe("campanhas", () => {
     await user.click(screen.getByRole("button", { name: /Encerrar/ }));
 
     await waitFor(() => expect(bodies).toHaveLength(2));
-    expect(bodies).toEqual([{ arrecadado_centavos: 180050 }, { ativa: false }]);
+    expect(bodies).toEqual([{ raised_cents: 180050 }, { active: false }]);
   });
 
   it("não cria campanha com meta zero", async () => {
     server.use(http.get(url("/ongs/ong-aurora/campaigns"), () => HttpResponse.json({ data: [] })));
-    const { user } = renderInOng(<CampaignsPage />, { perfil: "financeiro" });
+    const { user } = renderInOng(<CampaignsPage />, { role: "finance" });
 
     await user.click(await screen.findByRole("button", { name: "Criar campanha" }));
     await user.type(screen.getByLabelText("Título"), "Castração");

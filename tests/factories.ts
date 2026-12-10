@@ -1,19 +1,27 @@
-import type { Animal, Campanha, Membro, Ong, Pedido, Sessao, Vinculo } from "@/lib/api/schemas";
+import type {
+  AdoptionRequest,
+  Animal,
+  Campaign,
+  Member,
+  Membership,
+  Ong,
+  Session,
+} from "@/lib/api/schemas";
 
 // Só dados fictícios.
-export const vinculo = (extra: Partial<Vinculo> = {}): Vinculo => ({
+export const membership = (extra: Partial<Membership> = {}): Membership => ({
   slug: "ong-aurora",
-  nome: "ONG Exemplo Aurora",
-  cor: "#0F766E",
+  name: "ONG Exemplo Aurora",
+  color: "#0F766E",
   logo_url: null,
-  perfil: "coordenacao",
+  role: "coordinator",
   ...extra,
 });
 
-export const sessao = (extra: Partial<Sessao> = {}): Sessao => ({
-  nome: "Marina Exemplo",
+export const session = (extra: Partial<Session> = {}): Session => ({
+  name: "Marina Exemplo",
   email: "marina@exemplo.org",
-  ongs: [vinculo()],
+  ongs: [membership()],
   ...extra,
 });
 
@@ -23,59 +31,59 @@ export const PIXEL =
 
 export const animal = (extra: Partial<Animal> = {}): Animal => ({
   id: "a1",
-  nome: "Biscoito",
-  especie: "cao",
-  sexo: "macho",
-  porte: "medio",
-  idade_aproximada: "cerca de 2 anos",
-  historia: "Gosta de passear.",
-  status: "disponivel",
-  publicacao: "rascunho",
-  motivo_devolucao: null,
-  publicado_em: null,
-  fotos: [{ id: "f1", url: PIXEL }],
+  name: "Biscoito",
+  species: "dog",
+  sex: "male",
+  size: "medium",
+  approximate_age: "cerca de 2 anos",
+  story: "Gosta de passear.",
+  status: "available",
+  publication: "draft",
+  return_reason: null,
+  published_at: null,
+  photos: [{ id: "f1", url: PIXEL }],
   ...extra,
 });
 
-export const pedido = (extra: Partial<Pedido> = {}): Pedido => ({
+export const adoptionRequest = (extra: Partial<AdoptionRequest> = {}): AdoptionRequest => ({
   id: "p1",
   animal_id: "a1",
-  animal_nome: "Biscoito",
-  nome: "Joana Fictícia",
-  telefone: "00900000001",
-  situacao: "novo",
-  anotacao: null,
-  criado_em: "2026-12-07T17:20:00Z",
-  encerrado_em: null,
+  animal_name: "Biscoito",
+  name: "Joana Fictícia",
+  phone: "00900000001",
+  status: "new",
+  note: null,
+  created_at: "2026-12-07T17:20:00Z",
+  closed_at: null,
   ...extra,
 });
 
-export const membro = (extra: Partial<Membro> = {}): Membro => ({
+export const member = (extra: Partial<Member> = {}): Member => ({
   id: "m1",
-  nome: "Marina Exemplo",
+  name: "Marina Exemplo",
   email: "marina@exemplo.org",
-  perfil: "coordenacao",
+  role: "coordinator",
   ...extra,
 });
 
-export const ongCompleta = (extra: Partial<Ong> = {}): Ong => ({
+export const fullOng = (extra: Partial<Ong> = {}): Ong => ({
   slug: "ong-aurora",
-  nome: "ONG Exemplo Aurora",
-  cor: "#0f766e",
+  name: "ONG Exemplo Aurora",
+  color: "#0f766e",
   logo_url: null,
   whatsapp: "5500900000000",
-  email_privacidade: "privacidade@exemplo.org",
-  chave_pix: "00000000-0000-4000-8000-000000000002",
-  tipo_chave_pix: "aleatoria",
+  privacy_email: "privacidade@exemplo.org",
+  pix_key: "00000000-0000-4000-8000-000000000002",
+  pix_key_type: "random",
   ...extra,
 });
 
-export const campanha = (extra: Partial<Campanha> = {}): Campanha => ({
+export const campaign = (extra: Partial<Campaign> = {}): Campaign => ({
   id: "c1",
-  titulo: "Ração do inverno",
-  descricao: "Ração para três meses de abrigo.",
-  meta_centavos: 300000,
-  arrecadado_centavos: 125000,
-  ativa: true,
+  title: "Ração do inverno",
+  description: "Ração para três meses de abrigo.",
+  goal_cents: 300000,
+  raised_cents: 125000,
+  active: true,
   ...extra,
 });

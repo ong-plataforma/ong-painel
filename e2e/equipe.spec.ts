@@ -1,28 +1,28 @@
 import { expect, test } from "@playwright/test";
-import { membro, sessao } from "../tests/factories";
+import { member, session } from "../tests/factories";
 import { check, mockApi } from "./mock";
 
 const base = "/ongs/ong-aurora";
-const rafa = membro({
+const rafa = member({
   id: "m2",
-  nome: "Rafa Exemplo",
+  name: "Rafa Exemplo",
   email: "rafa@exemplo.org",
-  perfil: "cuidado",
+  role: "care",
 });
 
 test("US-02: convida, cancela, muda perfil e remove", async ({ page }) => {
-  let members = [membro(), rafa];
+  let members = [member(), rafa];
   let invites: object[] = [];
   await mockApi(page, {
-    "GET /auth/me": { body: { data: sessao() } },
+    "GET /auth/me": { body: { data: session() } },
     [`GET ${base}/members`]: () => ({ body: { data: members } }),
     [`GET ${base}/invitations`]: () => ({ body: { data: invites } }),
     [`POST ${base}/invitations`]: () => {
       const invite = {
         id: "i1",
         email: "lia@exemplo.org",
-        perfil: "cuidado",
-        expira_em: "2026-12-15T12:00:00Z",
+        role: "care",
+        expires_at: "2026-12-15T12:00:00Z",
       };
       invites = [invite];
       return { status: 201, body: { data: invite } };
@@ -40,7 +40,7 @@ test("US-02: convida, cancela, muda perfil e remove", async ({ page }) => {
       },
     },
     [`DELETE ${base}/members/m2`]: () => {
-      members = [membro()];
+      members = [member()];
       return { status: 204 };
     },
   });
@@ -56,7 +56,7 @@ test("US-02: convida, cancela, muda perfil e remove", async ({ page }) => {
   await page.getByRole("button", { name: "Cancelar convite de lia@exemplo.org" }).click();
   await expect(page.getByText("Nenhum convite esperando resposta.")).toBeVisible();
 
-  await page.getByLabel("Perfil de Marina Exemplo").selectOption("financeiro");
+  await page.getByLabel("Perfil de Marina Exemplo").selectOption("finance");
   await page.getByRole("button", { name: "Salvar perfil de Marina Exemplo" }).click();
   await expect(page.getByText("Dê o perfil de coordenação a outra pessoa")).toBeVisible();
   await check(page, "pessoas-ultima-coordenacao");
@@ -78,10 +78,10 @@ test("US-02: o convite abre pelo fragmento, que sai da barra e não vai a lugar 
     "POST /auth/invitations/show": {
       body: {
         data: {
-          ong_nome: "ONG Exemplo Aurora",
+          ong_name: "ONG Exemplo Aurora",
           email: "rafa@exemplo.org",
-          perfil: "cuidado",
-          precisa_senha: true,
+          role: "care",
+          needs_password: true,
         },
       },
     },

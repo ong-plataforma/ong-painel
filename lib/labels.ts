@@ -1,41 +1,59 @@
-import type { Animal, Publicacao, Situacao, Status } from "@/lib/api/schemas";
+import type {
+  AdoptionRequestStatus,
+  Animal,
+  AnimalSex,
+  AnimalSize,
+  AnimalSpecies,
+  AnimalStatus,
+  PublicationStatus,
+} from "@/lib/api/schemas";
 
 type Tone = "neutral" | "success" | "warning" | "danger";
 
-export const ESPECIE: Record<string, string> = { cao: "Cão", gato: "Gato", outro: "Outro" };
-export const SEXO: Record<string, string> = { macho: "Macho", femea: "Fêmea" };
-export const PORTE: Record<string, string> = {
-  pequeno: "Pequeno",
-  medio: "Médio",
-  grande: "Grande",
+export const SPECIES: Record<AnimalSpecies, string> = {
+  dog: "Cão",
+  cat: "Gato",
+  other: "Outro",
 };
 
-export const STATUS: Record<Status, string> = {
-  disponivel: "Disponível",
-  tratamento: "Em tratamento",
-  adotado: "Adotado",
+export const SEX: Record<AnimalSex, string> = {
+  male: "Macho",
+  female: "Fêmea",
 };
 
-export const PUBLICACAO: Record<Publicacao, { label: string; tone: Tone }> = {
-  rascunho: { label: "Rascunho", tone: "neutral" },
-  analise: { label: "Em análise", tone: "warning" },
-  publicado: { label: "Publicado", tone: "success" },
+export const SIZE: Record<AnimalSize, string> = {
+  small: "Pequeno",
+  medium: "Médio",
+  large: "Grande",
 };
 
-export const SITUACAO: Record<Situacao, { label: string; tone: Tone }> = {
-  novo: { label: "Novo", tone: "warning" },
-  conversa: { label: "Em conversa", tone: "neutral" },
-  aprovado: { label: "Aprovado", tone: "success" },
-  recusado: { label: "Recusado", tone: "danger" },
+export const ANIMAL_STATUS: Record<AnimalStatus, string> = {
+  available: "Disponível",
+  treatment: "Em tratamento",
+  adopted: "Adotado",
 };
+
+export const PUBLICATION: Record<PublicationStatus, { label: string; tone: Tone }> = {
+  draft: { label: "Rascunho", tone: "neutral" },
+  review: { label: "Em análise", tone: "warning" },
+  published: { label: "Publicado", tone: "success" },
+};
+
+export const ADOPTION_REQUEST_STATUS: Record<AdoptionRequestStatus, { label: string; tone: Tone }> =
+  {
+    new: { label: "Novo", tone: "warning" },
+    contacted: { label: "Em conversa", tone: "neutral" },
+    approved: { label: "Aprovado", tone: "success" },
+    rejected: { label: "Recusado", tone: "danger" },
+  };
 
 /** "Cão · macho · porte médio · cerca de 2 anos" */
 export function animalSummary(animal: Animal): string {
   return [
-    ESPECIE[animal.especie] ?? animal.especie,
-    (SEXO[animal.sexo] ?? animal.sexo).toLowerCase(),
-    `porte ${(PORTE[animal.porte] ?? animal.porte).toLowerCase()}`,
-    animal.idade_aproximada,
+    SPECIES[animal.species] ?? animal.species,
+    (SEX[animal.sex] ?? animal.sex).toLowerCase(),
+    `porte ${(SIZE[animal.size] ?? animal.size).toLowerCase()}`,
+    animal.approximate_age,
   ]
     .filter(Boolean)
     .join(" · ");

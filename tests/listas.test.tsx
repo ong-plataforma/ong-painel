@@ -3,7 +3,7 @@ import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import AnimalsPage from "@/app/[slug]/animais/page";
 import DataSubjectPage from "@/app/[slug]/interessados/titular/page";
-import { animal, pedido } from "./factories";
+import { adoptionRequest, animal } from "./factories";
 import { renderInOng } from "./ong";
 import { csrf, problem, server, url } from "./server";
 
@@ -12,11 +12,11 @@ describe("lista de animais", () => {
     server.use(
       http.get(url("/ongs/ong-aurora/animals"), ({ request }) => {
         const query = new URL(request.url).searchParams;
-        if (query.get("status") === "adotado") {
+        if (query.get("status") === "adopted") {
           return HttpResponse.json({ data: [], next_cursor: null });
         }
         return query.get("cursor")
-          ? HttpResponse.json({ data: [animal({ id: "a2", nome: "Nuvem" })], next_cursor: null })
+          ? HttpResponse.json({ data: [animal({ id: "a2", name: "Nuvem" })], next_cursor: null })
           : HttpResponse.json({ data: [animal()], next_cursor: "abc" });
       }),
     );
@@ -26,7 +26,7 @@ describe("lista de animais", () => {
     expect(await screen.findByRole("link", { name: /Abrir ?Nuvem/ })).toBeVisible();
     expect(screen.getByRole("link", { name: /Abrir ?Biscoito/ })).toBeVisible();
 
-    await user.selectOptions(screen.getByLabelText("Status"), "adotado");
+    await user.selectOptions(screen.getByLabelText("Status"), "adopted");
     expect(await screen.findByText("Nenhum animal com esses filtros.")).toBeVisible();
   });
 
@@ -40,7 +40,7 @@ describe("lista de animais", () => {
 
 describe("direitos do titular", () => {
   it("informa a exclusão parcial e mantém o que não foi apagado", async () => {
-    const items = [pedido(), pedido({ id: "p2", animal_nome: "Farofa" })];
+    const items = [adoptionRequest(), adoptionRequest({ id: "p2", animal_name: "Farofa" })];
     server.use(
       csrf,
       http.post(url("/ongs/ong-aurora/adoption-requests/search"), () =>

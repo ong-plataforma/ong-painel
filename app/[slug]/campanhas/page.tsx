@@ -15,13 +15,13 @@ import { Input, Textarea } from "@/components/ui/input";
 import { errorText, useAction } from "@/lib/action";
 import { api } from "@/lib/api/client";
 import { useApi } from "@/lib/api/list";
-import { campanhaSchema, envelope, type Campanha } from "@/lib/api/schemas";
+import { campaignSchema, envelope, type Campaign } from "@/lib/api/schemas";
 import { focusContentIfLost } from "@/lib/focus";
 import { moneyInput, parseMoney } from "@/lib/format";
 import { useOng } from "@/lib/session/ong";
 
-const list = envelope(z.array(campanhaSchema));
-const one = envelope(campanhaSchema);
+const list = envelope(z.array(campaignSchema));
+const one = envelope(campaignSchema);
 
 export default function CampaignsPage() {
   const { slug } = useOng();
@@ -93,16 +93,16 @@ function CampaignCard({
   reload,
 }: {
   path: string;
-  campaign: Campanha;
+  campaign: Campaign;
   reload: () => Promise<unknown>;
 }) {
   const action = useAction();
   const toggle = useAction();
   const [editing, setEditing] = useState(false);
-  const [raised, setRaised] = useState(moneyInput(campaign.arrecadado_centavos));
+  const [raised, setRaised] = useState(moneyInput(campaign.raised_cents));
   const [invalid, setInvalid] = useState(false);
 
-  async function patch(body: Partial<Campanha>, message: string) {
+  async function patch(body: Partial<Campaign>, message: string) {
     await api(path, one, { method: "PATCH", body });
     toast.success(message);
     await reload();
@@ -111,7 +111,7 @@ function CampaignCard({
   if (editing) {
     return (
       <CampaignForm
-        title={`Editar ${campaign.titulo}`}
+        title={`Editar ${campaign.title}`}
         submitLabel="Salvar campanha"
         campaign={campaign}
         onCancel={() => {
@@ -129,13 +129,15 @@ function CampaignCard({
   return (
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="min-w-0 font-semibold break-words">{campaign.titulo}</h2>
-        <Badge tone={campaign.ativa ? "success" : "neutral"}>
-          {campaign.ativa ? "Ativa" : "Encerrada"}
+        <h2 className="min-w-0 font-semibold break-words">{campaign.title}</h2>
+        <Badge tone={campaign.active ? "success" : "neutral"}>
+          {campaign.active ? "Ativa" : "Encerrada"}
         </Badge>
       </div>
-      {campaign.descricao && <p className="text-sm break-words text-muted">{campaign.descricao}</p>}
-      <CampaignProgress raised={campaign.arrecadado_centavos} goal={campaign.meta_centavos} />
+      {campaign.description && (
+        <p className="text-sm break-words text-muted">{campaign.description}</p>
+      )}
+      <CampaignProgress raised={campaign.raised_cents} goal={campaign.goal_cents} />
       {(action.error ?? toggle.error) && (
         <Alert tone="danger" title={errorText((action.error ?? toggle.error)!)} />
       )}
@@ -149,7 +151,7 @@ function CampaignCard({
           setInvalid(cents === null);
           if (cents !== null) {
             void action.run(async () => {
-              await patch({ arrecadado_centavos: cents }, "Valor atualizado.");
+              await patch({ raised_cents: cents }, "Valor atualizado.");
               setRaised(moneyInput(cents));
             });
           }
@@ -174,10 +176,10 @@ function CampaignCard({
         </Field>
         <div className="flex flex-wrap gap-2">
           <Button type="submit" variant="secondary" loading={action.busy && "Atualizando…"}>
-            Atualizar valor<span className="sr-only"> de {campaign.titulo}</span>
+            Atualizar valor<span className="sr-only"> de {campaign.title}</span>
           </Button>
           <Button variant="secondary" onClick={() => setEditing(true)}>
-            Editar<span className="sr-only"> {campaign.titulo}</span>
+            Editar<span className="sr-only"> {campaign.title}</span>
           </Button>
           <Button
             variant="secondary"
@@ -185,14 +187,14 @@ function CampaignCard({
             onClick={() =>
               toggle.run(() =>
                 patch(
-                  { ativa: !campaign.ativa },
-                  campaign.ativa ? "Campanha encerrada." : "Campanha reativada.",
+                  { active: !campaign.active },
+                  campaign.active ? "Campanha encerrada." : "Campanha reativada.",
                 ),
               )
             }
           >
-            {campaign.ativa ? "Encerrar" : "Reativar"}
-            <span className="sr-only"> {campaign.titulo}</span>
+            {campaign.active ? "Encerrar" : "Reativar"}
+            <span className="sr-only"> {campaign.title}</span>
           </Button>
         </div>
       </form>
@@ -200,7 +202,7 @@ function CampaignCard({
   );
 }
 
-type CampaignBody = Pick<Campanha, "titulo" | "descricao" | "meta_centavos" | "ativa">;
+type CampaignBody = Pick<Campaign, "title" | "description" | "goal_cents" | "active">;
 
 function CampaignForm({
   title,
@@ -211,55 +213,54 @@ function CampaignForm({
 }: {
   title: string;
   submitLabel: string;
-  campaign?: Campanha;
+  campaign?: Campaign;
   onSubmit: (body: CampaignBody) => Promise<unknown>;
   onCancel: () => void;
 }) {
   const action = useAction();
-  const [errors, setErrors] = useState<{ titulo?: string; meta_centavos?: string }>({});
+  const [errors, setErrors] = useState<{ title?: string; goal_cents?: string }>({});
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
-    const titulo = String(data.get("titulo")).trim();
-    const meta = parseMoney(String(data.get("meta_centavos")));
+    const name = String(data.get("title")).trim();
+    const goal = parseMoney(String(data.get("goal_cents")));
     const next = {
-      titulo: titulo ? undefined : "Informe o título.",
-      meta_centavos: meta ? undefined : "A meta precisa ser maior que zero.",
+      title: name ? undefined : "Informe o título.",
+      goal_cents: goal ? undefined : "A meta precisa ser maior que zero.",
     };
     setErrors(next);
-    if (next.titulo || !meta) {
-      const first = next.titulo ? "titulo" : "meta_centavos";
+    if (next.title || !goal) {
+      const first = next.title ? "title" : "goal_cents";
       form.querySelector<HTMLInputElement>(`[name=${first}]`)?.focus();
       return;
     }
     await action.run(() =>
       onSubmit({
-        titulo,
-        descricao: String(data.get("descricao")).trim() || null,
-        meta_centavos: meta,
-        ativa: data.get("ativa") === "on",
+        title: name,
+        description: String(data.get("description")).trim() || null,
+        goal_cents: goal,
+        active: data.get("active") === "on",
       }),
     );
   }
 
-  const error = (field: "titulo" | "meta_centavos") =>
-    errors[field] ?? action.error?.fieldError(field);
+  const error = (field: "title" | "goal_cents") => errors[field] ?? action.error?.fieldError(field);
 
   return (
     <form method="post" noValidate onSubmit={submit} className={cardClass}>
       <h2 className="font-semibold break-words">{title}</h2>
       {action.error && <Alert tone="danger" title={errorText(action.error)} />}
-      <Field label="Título" error={error("titulo")}>
+      <Field label="Título" error={error("title")}>
         {(control) => (
           <Input
             {...control}
-            name="titulo"
+            name="title"
             maxLength={120}
             required
             autoFocus
-            defaultValue={campaign?.titulo}
+            defaultValue={campaign?.title}
           />
         )}
       </Field>
@@ -267,28 +268,28 @@ function CampaignForm({
         {(control) => (
           <Textarea
             {...control}
-            name="descricao"
+            name="description"
             maxLength={1000}
-            defaultValue={campaign?.descricao ?? ""}
+            defaultValue={campaign?.description ?? ""}
           />
         )}
       </Field>
-      <Field label="Meta (R$)" error={error("meta_centavos")} className="md:max-w-xs">
+      <Field label="Meta (R$)" error={error("goal_cents")} className="md:max-w-xs">
         {(control) => (
           <Input
             {...control}
-            name="meta_centavos"
+            name="goal_cents"
             inputMode="decimal"
             required
-            defaultValue={campaign ? moneyInput(campaign.meta_centavos) : ""}
+            defaultValue={campaign ? moneyInput(campaign.goal_cents) : ""}
           />
         )}
       </Field>
       <label className="flex min-h-11 items-center gap-2">
         <input
           type="checkbox"
-          name="ativa"
-          defaultChecked={campaign?.ativa ?? true}
+          name="active"
+          defaultChecked={campaign?.active ?? true}
           className="size-5 accent-primary"
         />
         Mostrar no catálogo

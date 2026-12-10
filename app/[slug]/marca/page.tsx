@@ -14,13 +14,13 @@ import { errorText, useAction } from "@/lib/action";
 import { api } from "@/lib/api/client";
 import { useApi } from "@/lib/api/list";
 import { envelope, ongSchema, type Ong } from "@/lib/api/schemas";
-import { accentStyle, safeColor } from "@/lib/contraste";
+import { accentForeground, brandStyle, safeColor } from "@/lib/contraste";
 import { useOng } from "@/lib/session/ong";
 
 const schema = envelope(ongSchema);
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-type Errors = Partial<Record<"nome" | "cor" | "whatsapp" | "email_privacidade" | "logo", string>>;
+type Errors = Partial<Record<"name" | "color" | "whatsapp" | "privacy_email" | "logo", string>>;
 
 export default function BrandPage() {
   const { slug } = useOng();
@@ -43,12 +43,55 @@ export default function BrandPage() {
   );
 }
 
+function ThemePreview({
+  theme,
+  label,
+  name,
+  color,
+  logoUrl,
+  testId,
+}: {
+  theme: "theme-light" | "theme-dark";
+  label: string;
+  name: string;
+  color: string;
+  logoUrl: string | null;
+  testId?: string;
+}) {
+  const style = brandStyle(color);
+
+  return (
+    <div
+      style={style}
+      className={`${theme} ong-brand grid gap-3 rounded-box border border-border bg-background p-4 text-foreground`}
+    >
+      <span className="text-xs font-medium text-muted">{label}</span>
+      <div
+        data-testid={testId}
+        className="flex items-center gap-3 rounded-box bg-accent p-3 text-accent-foreground"
+      >
+        {/* Cores invertidas: a inicial se destaca sobre a faixa na cor da ONG. */}
+        <OngMark name={name} color={accentForeground(color)} logoUrl={logoUrl} />
+        <strong className="min-w-0 break-words">{name}</strong>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 rounded-box border border-border bg-surface p-3">
+        <span className="inline-flex min-h-9 items-center rounded-box bg-primary px-3 text-sm font-semibold text-primary-foreground">
+          Botão principal
+        </span>
+        <span className="inline-flex min-h-9 items-center rounded-box border border-accent-border bg-accent-soft px-3 text-sm font-medium text-accent-text">
+          Destaque suave
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown }) {
   const { mutate } = useSWRConfig();
   const action = useAction();
   const [saved, setSaved] = useState(false);
-  const [nome, setNome] = useState(ong.nome);
-  const [cor, setCor] = useState(ong.cor);
+  const [name, setName] = useState(ong.name);
+  const [color, setColor] = useState(ong.color);
   const [errors, setErrors] = useState<Errors>({});
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -56,12 +99,12 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
     const form = event.currentTarget;
     const data = new FormData(form);
     const whatsapp = String(data.get("whatsapp")).trim();
-    const email = String(data.get("email_privacidade")).trim();
+    const email = String(data.get("privacy_email")).trim();
     const file = (form.elements.namedItem("logo") as HTMLInputElement).files?.[0];
 
     const next: Errors = {
-      nome: nome.trim() ? undefined : "Informe o nome da ONG.",
-      cor: /^#[0-9a-fA-F]{6}$/.test(cor) ? undefined : "Use o formato #0F766E.",
+      name: name.trim() ? undefined : "Informe o nome da ONG.",
+      color: /^#[0-9a-fA-F]{6}$/.test(color) ? undefined : "Use o formato #0F766E.",
       logo:
         !file || (TYPES.includes(file.type) && file.size <= 5 * 1024 * 1024)
           ? undefined
@@ -70,7 +113,7 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
         !whatsapp || /^\d{12,13}$/.test(whatsapp)
           ? undefined
           : "Use de 12 a 13 números, com 55 e DDD.",
-      email_privacidade: /^\S+@\S+$/.test(email) ? undefined : "Informe o e-mail de privacidade.",
+      privacy_email: /^\S+@\S+$/.test(email) ? undefined : "Informe o e-mail de privacidade.",
     };
     setErrors(next);
     setSaved(false);
@@ -85,9 +128,9 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
         method: "PATCH",
         // A API não aceita WhatsApp vazio: sem valor, o campo não vai.
         body: {
-          nome: nome.trim(),
-          cor,
-          email_privacidade: email,
+          name: name.trim(),
+          color,
+          privacy_email: email,
           ...(whatsapp ? { whatsapp } : {}),
         },
       });
@@ -116,54 +159,59 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
         action.error && <Alert tone="danger" title={errorText(action.error)} />
       )}
       <form method="post" noValidate onSubmit={submit} className={cardClass}>
-        <Field label="Nome da ONG" error={error("nome")}>
+        <Field label="Nome da ONG" error={error("name")}>
           {(control) => (
             <Input
               {...control}
-              name="nome"
+              name="name"
               maxLength={120}
               required
-              value={nome}
-              onChange={(e) => setNome(e.target.value)}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
             />
           )}
         </Field>
-        <Field label="Cor da ONG" error={error("cor")}>
+        <Field label="Cor da ONG" error={error("color")}>
           {(control) => (
             <div className="flex gap-2">
               <input
                 type="color"
                 aria-label="Escolher cor no seletor"
-                value={safeColor(cor)}
-                onChange={(e) => setCor(e.target.value)}
+                value={safeColor(color)}
+                onChange={(e) => setColor(e.target.value)}
                 className="h-11 w-14 flex-none rounded-box border border-border-strong bg-surface p-1"
               />
               <Input
                 {...control}
-                name="cor"
+                name="color"
                 maxLength={7}
-                value={cor}
-                onChange={(e) => setCor(e.target.value)}
+                value={color}
+                onChange={(e) => setColor(e.target.value)}
               />
             </div>
           )}
         </Field>
-        <div className="grid gap-1">
+        <div className="grid gap-2">
           <p className="text-sm text-muted">
-            Prévia no catálogo. A cor do texto é escolhida para dar leitura.
+            Prévia nos temas claro e escuro. Os tons derivados mantêm o contraste para leitura.
           </p>
-          <div
-            data-testid="previa"
-            style={accentStyle(cor)}
-            className="flex items-center gap-3 rounded-box bg-accent p-4 text-accent-foreground"
-          >
-            {/* Cores invertidas: a inicial se destaca sobre a faixa na cor da ONG. */}
-            <OngMark
-              nome={nome}
-              cor={accentStyle(cor)["--accent-foreground"]}
+          <div className="grid gap-3 md:grid-cols-2">
+            <ThemePreview
+              theme="theme-light"
+              label="Tema claro"
+              name={name}
+              color={color}
               logoUrl={ong.logo_url}
+              testId="previa"
             />
-            <strong className="min-w-0 break-words">{nome}</strong>
+            <ThemePreview
+              theme="theme-dark"
+              label="Tema escuro"
+              name={name}
+              color={color}
+              logoUrl={ong.logo_url}
+              testId="previa-escuro"
+            />
           </div>
         </div>
         <Field label="Logo" help="JPG, PNG ou WebP de até 5 MB." error={error("logo")}>
@@ -183,15 +231,15 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
         <Field
           label="E-mail de privacidade"
           help="Obrigatório: aparece no aviso de privacidade do catálogo."
-          error={error("email_privacidade")}
+          error={error("privacy_email")}
         >
           {(control) => (
             <Input
               {...control}
-              name="email_privacidade"
+              name="privacy_email"
               type="email"
               required
-              defaultValue={ong.email_privacidade ?? ""}
+              defaultValue={ong.privacy_email ?? ""}
             />
           )}
         </Field>

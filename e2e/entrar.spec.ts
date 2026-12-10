@@ -1,20 +1,20 @@
 import { expect, test } from "@playwright/test";
-import { sessao, vinculo } from "../tests/factories";
+import { membership, session } from "../tests/factories";
 import { check, expectAccessible, mockApi, shot } from "./mock";
 
-const duas = sessao({
+const two = session({
   ongs: [
-    vinculo(),
-    vinculo({
+    membership(),
+    membership({
       slug: "ong-horizonte",
-      nome: "ONG Exemplo Horizonte",
-      cor: "#FACC15",
-      perfil: "financeiro",
+      name: "ONG Exemplo Horizonte",
+      color: "#FACC15",
+      role: "finance",
     }),
   ],
 });
 
-const semAnimais = {
+const noAnimals = {
   "GET /ongs/ong-aurora/animals": { body: { data: [], next_cursor: null } },
 };
 
@@ -44,9 +44,9 @@ test("smoke: /entrar abre sem erro no console e com os cabeçalhos", async ({ pa
 
 test("US-01: entra, escolhe a ONG e não vê ONG sem vínculo", async ({ page }) => {
   await mockApi(page, {
-    ...semAnimais,
-    "POST /auth/login": { body: { data: duas } },
-    "GET /auth/me": { body: { data: duas } },
+    ...noAnimals,
+    "POST /auth/login": { body: { data: two } },
+    "GET /auth/me": { body: { data: two } },
   });
   await page.goto("/entrar");
   await login(page);
@@ -75,9 +75,9 @@ test("US-01: entra, escolhe a ONG e não vê ONG sem vínculo", async ({ page })
 test("com uma ONG entra direto; no celular o menu recolhe", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mockApi(page, {
-    ...semAnimais,
-    "POST /auth/login": { body: { data: sessao() } },
-    "GET /auth/me": { body: { data: sessao() } },
+    ...noAnimals,
+    "POST /auth/login": { body: { data: session() } },
+    "GET /auth/me": { body: { data: session() } },
     "POST /auth/logout": { status: 204 },
   });
   await page.goto("/entrar");

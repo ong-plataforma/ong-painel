@@ -12,12 +12,12 @@ import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/input";
 import { useList } from "@/lib/api/list";
 import { animalSchema } from "@/lib/api/schemas";
-import { animalSummary, PUBLICACAO, STATUS } from "@/lib/labels";
+import { ANIMAL_STATUS, animalSummary, PUBLICATION } from "@/lib/labels";
 import { useOng } from "@/lib/session/ong";
 
 export default function AnimalsPage() {
   const { slug } = useOng();
-  const [filters, setFilters] = useState({ publicacao: "", status: "" });
+  const [filters, setFilters] = useState({ publication: "", status: "" });
   const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value));
   const filtered = query.size > 0;
   const list = useList(`/ongs/${slug}/animals${filtered ? `?${query}` : ""}`, animalSchema);
@@ -38,11 +38,11 @@ export default function AnimalsPage() {
           {(control) => (
             <Select
               {...control}
-              value={filters.publicacao}
-              onChange={(e) => setFilters({ ...filters, publicacao: e.target.value })}
+              value={filters.publication}
+              onChange={(e) => setFilters({ ...filters, publication: e.target.value })}
             >
               <option value="">Todas</option>
-              {Object.entries(PUBLICACAO).map(([value, { label }]) => (
+              {Object.entries(PUBLICATION).map(([value, { label }]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
@@ -58,7 +58,7 @@ export default function AnimalsPage() {
               onChange={(e) => setFilters({ ...filters, status: e.target.value })}
             >
               <option value="">Todos</option>
-              {Object.entries(STATUS).map(([value, label]) => (
+              {Object.entries(ANIMAL_STATUS).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
@@ -78,7 +78,7 @@ export default function AnimalsPage() {
                 <p>Nenhum animal com esses filtros.</p>
                 <Button
                   variant="secondary"
-                  onClick={() => setFilters({ publicacao: "", status: "" })}
+                  onClick={() => setFilters({ publication: "", status: "" })}
                 >
                   Limpar filtros
                 </Button>
@@ -99,21 +99,21 @@ export default function AnimalsPage() {
       >
         {(animal) => (
           <div className="flex flex-wrap items-center gap-3 rounded-box border border-border bg-surface px-4 py-3">
-            <AnimalThumb url={animal.fotos[0]?.url} nome={animal.nome} />
+            <AnimalThumb url={animal.photos[0]?.url} name={animal.name} />
             <div className="min-w-0 flex-[1_1_12rem] break-words">
-              <strong>{animal.nome}</strong>
+              <strong>{animal.name}</strong>
               <div className="text-sm text-muted">{animalSummary(animal)}</div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone={PUBLICACAO[animal.publicacao].tone}>
-                {PUBLICACAO[animal.publicacao].label}
+              <Badge tone={PUBLICATION[animal.publication].tone}>
+                {PUBLICATION[animal.publication].label}
               </Badge>
-              <Badge>{STATUS[animal.status]}</Badge>
+              <Badge>{ANIMAL_STATUS[animal.status]}</Badge>
               <Link
                 href={`/${slug}/animais/${animal.id}`}
                 className={buttonVariants({ variant: "secondary" })}
               >
-                Abrir<span className="sr-only"> {animal.nome}</span>
+                Abrir<span className="sr-only"> {animal.name}</span>
               </Link>
             </div>
           </div>

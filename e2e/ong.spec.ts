@@ -1,19 +1,19 @@
 import { expect, test } from "@playwright/test";
-import { campanha, ongCompleta, PIXEL, sessao, vinculo } from "../tests/factories";
+import { campaign, fullOng, membership, PIXEL, session } from "../tests/factories";
 import { check, mockApi } from "./mock";
 
 const base = "/ongs/ong-aurora";
-const financeiro = sessao({ ongs: [vinculo({ perfil: "financeiro" })] });
+const finance = session({ ongs: [membership({ role: "finance" })] });
 
 test("US-03: troca a marca e o topo acompanha, com texto legível", async ({ page }) => {
-  let ong = ongCompleta();
-  let session = sessao();
+  let ong = fullOng();
+  let currentSession = session();
   await mockApi(page, {
-    "GET /auth/me": () => ({ body: { data: session } }),
+    "GET /auth/me": () => ({ body: { data: currentSession } }),
     [`GET ${base}`]: () => ({ body: { data: ong } }),
     [`PATCH ${base}`]: (body) => {
       ong = { ...ong, ...(body as object) };
-      session = sessao({ ongs: [vinculo({ nome: ong.nome, cor: ong.cor })] });
+      currentSession = session({ ongs: [membership({ name: ong.name, color: ong.color })] });
       return { body: { data: ong } };
     },
     [`POST ${base}/logo`]: () => {
@@ -34,7 +34,8 @@ test("US-03: troca a marca e o topo acompanha, com texto legível", async ({ pag
   await page.getByLabel("WhatsApp").fill("5500900000000");
   await page.getByLabel("Nome da ONG").fill("ONG Exemplo Horizonte");
   await page.getByLabel("Cor da ONG", { exact: true }).fill("#FACC15");
-  await expect(page.getByTestId("previa")).toHaveCSS("color", "rgb(0, 0, 0)");
+  await expect(page.getByTestId("previa")).toHaveCSS("color", "rgb(10, 10, 10)");
+  await expect(page.getByTestId("previa-escuro")).toHaveCSS("color", "rgb(10, 10, 10)");
   await page.getByLabel("Logo").setInputFiles({
     name: "logo.png",
     mimeType: "image/png",
@@ -50,21 +51,21 @@ test("US-03: troca a marca e o topo acompanha, com texto legível", async ({ pag
 });
 
 test("US-10: o financeiro troca a chave Pix com confirmação e vê o histórico", async ({ page }) => {
-  let ong = ongCompleta({ chave_pix: null, tipo_chave_pix: null });
+  let ong = fullOng({ pix_key: null, pix_key_type: null });
   let changes: object[] = [];
   await mockApi(page, {
-    "GET /auth/me": { body: { data: financeiro } },
+    "GET /auth/me": { body: { data: finance } },
     [`GET ${base}`]: () => ({ body: { data: ong } }),
     [`GET ${base}/pix/changes`]: () => ({ body: { data: changes } }),
     [`PUT ${base}/pix`]: (body) => {
-      const input = body as { chave_pix: string; tipo_chave_pix: "cnpj" };
+      const input = body as { pix_key: string; pix_key_type: "cnpj" };
       ong = { ...ong, ...input };
       changes = [
         {
-          usuario_nome: "Dani Exemplo",
-          chave_anterior: null,
-          chave_nova: input.chave_pix,
-          criado_em: "2026-12-08T13:42:00Z",
+          user_name: "Dani Exemplo",
+          previous_key: null,
+          new_key: input.pix_key,
+          created_at: "2026-12-08T13:42:00Z",
         },
       ];
       return { body: { data: ong } };
@@ -78,6 +79,10 @@ test("US-10: o financeiro troca a chave Pix com confirmação e vê o histórico
   await page.getByLabel("Chave Pix").fill("11.222.333/0001-81");
   await page.getByRole("button", { name: "Salvar chave" }).click();
   await check(page, "pix-confirmar");
+  // O diálogo abre num portal e ainda assim usa a cor da ONG.
+  await expect(
+    page.getByRole("alertdialog").getByRole("button", { name: "Trocar chave" }),
+  ).toHaveCSS("background-color", "rgb(15, 118, 110)");
   await page.getByRole("alertdialog").getByRole("button", { name: "Trocar chave" }).click();
 
   await expect(page.getByRole("heading", { name: "Chave atual" })).toBeVisible();
@@ -86,12 +91,12 @@ test("US-10: o financeiro troca a chave Pix com confirmação e vê o histórico
 });
 
 test("US-11: o financeiro cria, atualiza e encerra uma campanha", async ({ page }) => {
-  let campaigns: ReturnType<typeof campanha>[] = [];
+  let campaigns: ReturnType<typeof campaign>[] = [];
   await mockApi(page, {
-    "GET /auth/me": { body: { data: financeiro } },
+    "GET /auth/me": { body: { data: finance } },
     [`GET ${base}/campaigns`]: () => ({ body: { data: campaigns } }),
     [`POST ${base}/campaigns`]: (body) => {
-      campaigns = [campanha({ ...(body as object), arrecadado_centavos: 0 })];
+      campaigns = [campaign({ ...(body as object), raised_cents: 0 })];
       return { status: 201, body: { data: campaigns[0] } };
     },
     [`PATCH ${base}/campaigns/c1`]: (body) => {

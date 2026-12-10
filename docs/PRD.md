@@ -38,7 +38,7 @@ Os efeitos fora do painel (catálogo, e-mail para a coordenação, QR Code) são
 ## Design Decisions
 
 - Design system em [../DESIGN.md](../DESIGN.md); telas em [../design/telas.md](../design/telas.md).
-- Web responsiva, tema claro, só pt-BR.
+- Web responsiva, temas claro e escuro pela preferência do sistema, só pt-BR.
 
 ## Testing Decisions
 
@@ -46,7 +46,8 @@ Os efeitos fora do painel (catálogo, e-mail para a coordenação, QR Code) são
 
 ## Out of Scope
 
-- Cadastro autônomo de ONG, cobrança, domínio próprio, ajudantes temporários, ficha de saúde, termo em PDF, prestação de contas, posts com IA, painel de indicadores, modo escuro e app nativo.
+- Cadastro autônomo de ONG, cobrança, domínio próprio, ajudantes temporários, ficha de saúde, termo em PDF, prestação de contas, posts com IA, painel de indicadores e app nativo.
+- O modo escuro entrou no escopo em 2026-12-10: segue a preferência do sistema, sem chave manual ([DESIGN.md](../DESIGN.md)).
 - Recuperar e trocar senha: o contrato ainda não tem rota.
 
 ## Further Notes

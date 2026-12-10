@@ -23,6 +23,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       {children}
       <Toaster
         position="top-center"
+        theme="system"
         style={
           {
             "--normal-bg": "var(--surface)",

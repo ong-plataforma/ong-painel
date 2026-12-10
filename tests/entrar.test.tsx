@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import LoginPage from "@/app/entrar/page";
-import { sessao } from "./factories";
+import { session } from "./factories";
 import { navigation } from "./navigation";
 import { renderWithApi } from "./render";
 import { csrf, problem, server, url } from "./server";
@@ -27,7 +27,7 @@ describe("entrar", () => {
     navigation.search = new URLSearchParams({ voltar: "/ong-aurora/pix" });
     server.use(
       csrf,
-      http.post(url("/auth/login"), () => HttpResponse.json({ data: sessao() })),
+      http.post(url("/auth/login"), () => HttpResponse.json({ data: session() })),
     );
     const { user } = renderWithApi(<LoginPage />);
 

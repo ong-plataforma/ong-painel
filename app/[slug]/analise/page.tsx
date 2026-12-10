@@ -20,31 +20,31 @@ import { useOng } from "@/lib/session/ong";
 
 export default function ReviewPage() {
   const { slug } = useOng();
-  const list = useList(`/ongs/${slug}/animals?publicacao=analise`, animalSchema);
+  const list = useList(`/ongs/${slug}/animals?publication=review`, animalSchema);
   const [done, setDone] = useState<string | null>(null);
   const [stale, setStale] = useState(false);
 
   /** Publicar ou devolver; um 409 significa que outra pessoa já decidiu. */
-  async function decide(animal: Animal, verb: "publish" | "return", motivo?: string) {
+  async function decide(animal: Animal, verb: "publish" | "return", reason?: string) {
     setDone(null);
     setStale(false);
     try {
       await api(`/ongs/${slug}/animals/${animal.id}/${verb}`, envelope(animalSchema), {
         method: "POST",
-        body: motivo ? { motivo } : undefined,
+        body: reason ? { reason } : undefined,
       });
     } catch (error) {
       if (!(error instanceof ApiError && error.status === 409)) throw error;
       setStale(true);
       return;
     }
-    const female = animal.sexo === "femea";
+    const female = animal.sex === "female";
     setDone(
       verb === "publish"
-        ? `${animal.nome} foi ${female ? "publicada" : "publicado"}${
-            animal.status === "adotado" ? "." : " e já aparece no catálogo."
+        ? `${animal.name} foi ${female ? "publicada" : "publicado"}${
+            animal.status === "adopted" ? "." : " e já aparece no catálogo."
           }`
-        : `${animal.nome} voltou para rascunho, com o motivo.`,
+        : `${animal.name} voltou para rascunho, com o motivo.`,
     );
     await list.reload();
   }
@@ -91,48 +91,48 @@ function ReviewCard({
 }: {
   animal: Animal;
   slug: string;
-  decide: (animal: Animal, verb: "publish" | "return", motivo?: string) => Promise<void>;
+  decide: (animal: Animal, verb: "publish" | "return", reason?: string) => Promise<void>;
 }) {
   const publish = useAction();
-  const [motivo, setMotivo] = useState("");
+  const [reason, setReason] = useState("");
   const [missing, setMissing] = useState(false);
-  const photos = animal.fotos.length === 1 ? "1 foto" : `${animal.fotos.length} fotos`;
+  const photos = animal.photos.length === 1 ? "1 foto" : `${animal.photos.length} fotos`;
 
   return (
     <Card>
       <div className="flex flex-wrap items-center gap-3">
-        <AnimalThumb url={animal.fotos[0]?.url} nome={animal.nome} />
+        <AnimalThumb url={animal.photos[0]?.url} name={animal.name} />
         <div className="min-w-0 flex-[1_1_12rem] break-words">
-          <h2 className="font-semibold">{animal.nome}</h2>
+          <h2 className="font-semibold">{animal.name}</h2>
           <div className="text-sm text-muted">
             {animalSummary(animal)} · {photos}
           </div>
         </div>
       </div>
-      {animal.historia && <p className="max-w-[70ch] break-words">{animal.historia}</p>}
+      {animal.story && <p className="max-w-[70ch] break-words">{animal.story}</p>}
       {publish.error && <Alert tone="danger" title={errorText(publish.error)} />}
       <div className="flex flex-wrap items-center gap-2">
         <Button
           loading={publish.busy && "Publicando…"}
           onClick={() => publish.run(() => decide(animal, "publish"))}
         >
-          Publicar<span className="sr-only"> {animal.nome}</span>
+          Publicar<span className="sr-only"> {animal.name}</span>
         </Button>
         <ConfirmDialog
           trigger={
             <Button variant="secondary">
-              Devolver<span className="sr-only"> {animal.nome}</span>
+              Devolver<span className="sr-only"> {animal.name}</span>
             </Button>
           }
-          title={`Devolver ${animal.nome}`}
+          title={`Devolver ${animal.name}`}
           description="Quem cadastrou vê o motivo no formulário."
           confirmLabel="Devolver"
           loadingLabel="Devolvendo…"
           validate={() => {
-            setMissing(!motivo.trim());
-            return Boolean(motivo.trim());
+            setMissing(!reason.trim());
+            return Boolean(reason.trim());
           }}
-          onConfirm={() => decide(animal, "return", motivo.trim())}
+          onConfirm={() => decide(animal, "return", reason.trim())}
         >
           <Field
             label="Motivo"
@@ -143,9 +143,9 @@ function ReviewCard({
               <Textarea
                 {...control}
                 maxLength={500}
-                value={motivo}
+                value={reason}
                 onChange={(e) => {
-                  setMotivo(e.target.value);
+                  setReason(e.target.value);
                   setMissing(false);
                 }}
               />
@@ -153,7 +153,7 @@ function ReviewCard({
           </Field>
         </ConfirmDialog>
         <Link href={`/${slug}/animais/${animal.id}`} className="py-2 text-sm underline">
-          Ver cadastro completo<span className="sr-only"> de {animal.nome}</span>
+          Ver cadastro completo<span className="sr-only"> de {animal.name}</span>
         </Link>
       </div>
     </Card>
