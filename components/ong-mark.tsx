@@ -1,13 +1,13 @@
-import { accentStyle } from "@/lib/contraste";
+import { brandStyle } from "@/lib/contraste";
 
 /** Logo da ONG ou, sem logo, a inicial sobre a cor dela. Decorativo: o nome vem ao lado. */
 export function OngMark({
-  nome,
-  cor,
+  name,
+  color,
   logoUrl,
 }: {
-  nome: string;
-  cor: string;
+  name: string;
+  color: string;
   logoUrl: string | null;
 }) {
   if (logoUrl) {
@@ -17,10 +17,10 @@ export function OngMark({
   return (
     <span
       aria-hidden="true"
-      style={accentStyle(cor)}
-      className="grid size-10 flex-none place-items-center rounded-box bg-accent font-bold text-accent-foreground"
+      style={brandStyle(color)}
+      className="ong-brand grid size-10 flex-none place-items-center rounded-box bg-accent font-bold text-accent-foreground"
     >
-      {nome
+      {name
         .replace(/^ONG\s+/i, "")
         .charAt(0)
         .toUpperCase()}

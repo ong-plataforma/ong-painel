@@ -15,17 +15,24 @@ import { Input, Select } from "@/components/ui/input";
 import { errorText, useAction } from "@/lib/action";
 import { api, apiVoid } from "@/lib/api/client";
 import { useApi } from "@/lib/api/list";
-import { conviteSchema, envelope, membroSchema, type Membro, type Perfil } from "@/lib/api/schemas";
+import {
+  envelope,
+  invitationSchema,
+  memberSchema,
+  type Invitation,
+  type Member,
+  type Role,
+} from "@/lib/api/schemas";
 import { formatDate } from "@/lib/format";
 import { useOng } from "@/lib/session/ong";
-import { PERFIL_LABEL } from "@/lib/session/permissions";
+import { ROLE_LABEL } from "@/lib/session/permissions";
 import { useSession } from "@/lib/session/session";
 
-const members = envelope(z.array(membroSchema));
-const invitations = envelope(z.array(conviteSchema));
+const members = envelope(z.array(memberSchema));
+const invitations = envelope(z.array(invitationSchema));
 const LAST_ADMIN = "Dê o perfil de coordenação a outra pessoa antes de mudar ou remover esta.";
 
-const perfilOptions = Object.entries(PERFIL_LABEL).map(([value, label]) => (
+const roleOptions = Object.entries(ROLE_LABEL).map(([value, label]) => (
   <option key={value} value={value}>
     {label}
   </option>
@@ -40,7 +47,7 @@ export default function TeamPage() {
   const { mutate } = useSWRConfig();
 
   // Mudar o próprio vínculo muda o menu e o acesso: a sessão é relida.
-  async function changed(member: Membro) {
+  async function changed(member: Member) {
     if (member.email === session.data?.email) await mutate("/auth/me");
     else await team.mutate();
   }
@@ -118,9 +125,9 @@ function InviteForm({ base, onInvited }: { base: string; onInvited: () => unknow
       return;
     }
     await action.run(async () => {
-      await api(`${base}/invitations`, envelope(conviteSchema), {
+      await api(`${base}/invitations`, envelope(invitationSchema), {
         method: "POST",
-        body: { email, perfil: data.get("perfil") },
+        body: { email, role: data.get("role") },
       });
       form.reset();
       toast.success("Convite enviado.");
@@ -142,8 +149,8 @@ function InviteForm({ base, onInvited }: { base: string; onInvited: () => unknow
         </Field>
         <Field label="Perfil">
           {(control) => (
-            <Select {...control} name="perfil" defaultValue="cuidado">
-              {perfilOptions}
+            <Select {...control} name="role" defaultValue="care">
+              {roleOptions}
             </Select>
           )}
         </Field>
@@ -162,12 +169,12 @@ function MemberRow({
   onChanged,
 }: {
   base: string;
-  member: Membro;
+  member: Member;
   you: boolean;
   onChanged: () => Promise<unknown>;
 }) {
   const action = useAction();
-  const [perfil, setPerfil] = useState<Perfil>(member.perfil);
+  const [role, setRole] = useState<Role>(member.role);
   const path = `${base}/members/${member.id}`;
   const select = useRef<HTMLSelectElement>(null);
 
@@ -175,7 +182,7 @@ function MemberRow({
     <li className={rowClass}>
       <div className="min-w-0 flex-[1_1_12rem] break-words">
         <strong>
-          {member.nome}
+          {member.name}
           {you && " (você)"}
         </strong>
         <div className="text-sm text-muted">{member.email}</div>
@@ -183,23 +190,23 @@ function MemberRow({
       <div className="flex flex-wrap items-center gap-2">
         <Select
           ref={select}
-          aria-label={`Perfil de ${member.nome}`}
-          value={perfil}
+          aria-label={`Perfil de ${member.name}`}
+          value={role}
           onChange={(e) => {
-            setPerfil(e.target.value as Perfil);
+            setRole(e.target.value as Role);
             action.reset();
           }}
           className="w-auto"
         >
-          {perfilOptions}
+          {roleOptions}
         </Select>
         {/* Salvar à parte: percorrer as opções pelo teclado não muda permissão. */}
-        {perfil !== member.perfil && (
+        {role !== member.role && (
           <Button
             loading={action.busy && "Salvando…"}
             onClick={() =>
               action.run(async () => {
-                await apiVoid(path, { method: "PATCH", body: { perfil } });
+                await apiVoid(path, { method: "PATCH", body: { role } });
                 toast.success("Perfil alterado.");
                 await onChanged();
                 // O botão "Salvar" some: o foco volta para o campo da mesma pessoa.
@@ -207,17 +214,17 @@ function MemberRow({
               })
             }
           >
-            Salvar<span className="sr-only"> perfil de {member.nome}</span>
+            Salvar<span className="sr-only"> perfil de {member.name}</span>
           </Button>
         )}
         <ConfirmDialog
           trigger={
             <Button variant="destructive">
-              Remover<span className="sr-only"> {member.nome}</span>
+              Remover<span className="sr-only"> {member.name}</span>
             </Button>
           }
-          title={`Remover ${member.nome}?`}
-          description={`${member.nome} perde o acesso a esta ONG. A conta e o acesso a outras ONGs continuam.`}
+          title={`Remover ${member.name}?`}
+          description={`${member.name} perde o acesso a esta ONG. A conta e o acesso a outras ONGs continuam.`}
           confirmLabel="Remover"
           loadingLabel="Removendo…"
           destructive
@@ -244,7 +251,7 @@ function InviteRow({
   onRevoked,
 }: {
   base: string;
-  invite: z.infer<typeof conviteSchema>;
+  invite: Invitation;
   onRevoked: () => Promise<unknown>;
 }) {
   const action = useAction();
@@ -254,7 +261,7 @@ function InviteRow({
       <div className="min-w-0 flex-[1_1_12rem] break-words">
         <strong>{invite.email}</strong>
         <div className="text-sm text-muted">
-          {PERFIL_LABEL[invite.perfil]} · vence em {formatDate(invite.expira_em)}
+          {ROLE_LABEL[invite.role]} · vence em {formatDate(invite.expires_at)}
         </div>
         {action.error && <p className="text-sm text-danger">{errorText(action.error)}</p>}
       </div>

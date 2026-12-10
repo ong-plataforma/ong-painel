@@ -43,10 +43,10 @@ export default function OngLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <AppShell session={data} ong={ong}>
-      {canOpen(ong.perfil, path) ? (
+      {canOpen(ong.role, path) ? (
         <OngProvider value={ong}>{children}</OngProvider>
       ) : (
-        <ForbiddenState href={homeFor(ong.slug, ong.perfil)} />
+        <ForbiddenState href={homeFor(ong.slug, ong.role)} />
       )}
     </AppShell>
   );

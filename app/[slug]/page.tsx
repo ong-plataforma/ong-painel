@@ -2,14 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { homeFor } from "@/lib/session/permissions";
 import { useOng } from "@/lib/session/ong";
+import { homeFor } from "@/lib/session/permissions";
 
 export default function OngHomePage() {
   const router = useRouter();
-  const { slug, perfil } = useOng();
+  const { slug, role } = useOng();
 
-  useEffect(() => router.replace(homeFor(slug, perfil)), [router, slug, perfil]);
+  useEffect(() => router.replace(homeFor(slug, role)), [router, slug, role]);
 
   return null;
 }

@@ -2,12 +2,12 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
 
 export const buttonVariants = cva(
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-box border px-4 text-sm font-semibold transition-colors duration-100 disabled:cursor-not-allowed disabled:border-border disabled:bg-border disabled:text-muted aria-disabled:cursor-progress aria-disabled:border-border aria-disabled:bg-border aria-disabled:text-muted",
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-box border px-4 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:border-border disabled:bg-border disabled:text-muted aria-disabled:cursor-progress aria-disabled:border-border aria-disabled:bg-border aria-disabled:text-muted",
   {
     variants: {
       variant: {
         primary:
-          "border-primary bg-primary text-primary-foreground enabled:hover:bg-primary-hover [a&]:hover:bg-primary-hover",
+          "border-primary bg-primary text-primary-foreground enabled:hover:border-primary-hover enabled:hover:bg-primary-hover enabled:active:border-primary-pressed enabled:active:bg-primary-pressed [a&]:hover:border-primary-hover [a&]:hover:bg-primary-hover [a&]:active:border-primary-pressed [a&]:active:bg-primary-pressed",
         secondary: "border-border-strong bg-surface text-foreground hover:bg-neutral-soft",
         destructive: "border-danger bg-surface text-danger hover:bg-danger-soft",
       },

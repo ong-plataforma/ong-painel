@@ -1,44 +1,44 @@
 import { expect, test } from "@playwright/test";
 import type { Animal } from "../lib/api/schemas";
-import { animal, sessao } from "../tests/factories";
+import { animal, session } from "../tests/factories";
 import { check, mockApi, shot } from "./mock";
 
 const base = "/ongs/ong-aurora/animals";
 
 test("US-04 e US-05: cadastra, envia, devolve, reenvia e publica", async ({ page }) => {
   // Estado da API simulada, para a jornada ver o resultado de cada ação.
-  let atual: Animal | null = null;
-  let motivo: unknown;
+  let current: Animal | null = null;
+  let returnPayload: unknown;
   const move = (extra: Partial<Animal>) => () => {
-    atual = { ...atual!, ...extra };
-    return { body: { data: atual } };
+    current = { ...current!, ...extra };
+    return { body: { data: current } };
   };
-  const lista = (publicacao?: string) => () => ({
+  const list = (publication?: string) => () => ({
     body: {
-      data: atual && (!publicacao || atual.publicacao === publicacao) ? [atual] : [],
+      data: current && (!publication || current.publication === publication) ? [current] : [],
       next_cursor: null,
     },
   });
 
   await mockApi(page, {
-    "GET /auth/me": { body: { data: sessao() } },
-    [`GET ${base}`]: () => lista()(),
-    [`GET ${base}?publicacao=analise`]: () => lista("analise")(),
+    "GET /auth/me": { body: { data: session() } },
+    [`GET ${base}`]: () => list()(),
+    [`GET ${base}?publication=review`]: () => list("review")(),
     [`POST ${base}`]: () => {
-      atual = animal({ nome: "Nuvem", sexo: "femea", fotos: [] });
-      return { status: 201, body: { data: atual } };
+      current = animal({ name: "Nuvem", sex: "female", photos: [] });
+      return { status: 201, body: { data: current } };
     },
-    [`GET ${base}/a1`]: () => ({ body: { data: atual } }),
+    [`GET ${base}/a1`]: () => ({ body: { data: current } }),
     [`POST ${base}/a1/photos`]: () => ({
-      ...move({ fotos: animal().fotos })(),
+      ...move({ photos: animal().photos })(),
       status: 201,
     }),
-    [`POST ${base}/a1/submit`]: () => move({ publicacao: "analise", motivo_devolucao: null })(),
+    [`POST ${base}/a1/submit`]: () => move({ publication: "review", return_reason: null })(),
     [`POST ${base}/a1/return`]: (body) => {
-      motivo = body;
-      return move({ publicacao: "rascunho", motivo_devolucao: "A foto está escura." })();
+      returnPayload = body;
+      return move({ publication: "draft", return_reason: "A foto está escura." })();
     },
-    [`POST ${base}/a1/publish`]: () => move({ publicacao: "publicado" })(),
+    [`POST ${base}/a1/publish`]: () => move({ publication: "published" })(),
   });
 
   await page.goto("/ong-aurora/animais");
@@ -46,9 +46,10 @@ test("US-04 e US-05: cadastra, envia, devolve, reenvia e publica", async ({ page
   await check(page, "animais-vazio");
 
   await page.getByRole("link", { name: "Cadastrar animal" }).click();
+  await expect(page.getByRole("heading", { name: "Cadastrar animal" })).toBeVisible();
   await check(page, "animal-novo");
   await page.getByLabel("Nome").fill("Nuvem");
-  await page.getByLabel("Sexo").selectOption("femea");
+  await page.getByLabel("Sexo").selectOption("female");
   await page.getByRole("button", { name: "Salvar rascunho" }).click();
   await expect(page).toHaveURL("/ong-aurora/animais/a1");
 
@@ -64,6 +65,8 @@ test("US-04 e US-05: cadastra, envia, devolve, reenvia e publica", async ({ page
   await expect(page.getByText("Em análise").first()).toBeVisible();
 
   await page.getByRole("link", { name: "Análise", exact: true }).click();
+  // O cadastro também tem o título "Nuvem": espera a tela de análise antes de capturar.
+  await expect(page.getByRole("heading", { name: "Em análise" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Nuvem" })).toBeVisible();
   await check(page, "analise");
 
@@ -76,7 +79,7 @@ test("US-04 e US-05: cadastra, envia, devolve, reenvia e publica", async ({ page
   await check(page, "analise-devolver");
   await dialog.getByRole("button", { name: "Devolver" }).click();
   await expect(page.getByRole("heading", { name: "Nada para analisar" })).toBeVisible();
-  expect(motivo).toEqual({ motivo: "A foto está escura." });
+  expect(returnPayload).toEqual({ reason: "A foto está escura." });
 
   await page.getByRole("link", { name: "Animais" }).click();
   await page.getByRole("link", { name: "Abrir Nuvem" }).click();
@@ -96,9 +99,9 @@ test("US-04 e US-05: cadastra, envia, devolve, reenvia e publica", async ({ page
 
 test("US-05: conflito explica e atualiza a lista", async ({ page }) => {
   await mockApi(page, {
-    "GET /auth/me": { body: { data: sessao() } },
-    [`GET ${base}?publicacao=analise`]: {
-      body: { data: [animal({ publicacao: "analise" })], next_cursor: null },
+    "GET /auth/me": { body: { data: session() } },
+    [`GET ${base}?publication=review`]: {
+      body: { data: [animal({ publication: "review" })], next_cursor: null },
     },
     [`POST ${base}/a1/publish`]: { status: 409, body: { title: "Conflito", status: 409 } },
   });

@@ -6,17 +6,17 @@ Isto não é um laudo de conformidade: não houve passada com leitor de tela rea
 
 ## Como é verificado
 
-| Verificação                                      | Onde                                       | Roda no CI |
-| ------------------------------------------------ | ------------------------------------------ | ---------- |
-| axe com as regras A e AA (inclui a de alvo, 2.2) | `check()` e `expectAccessible()` em `e2e/` | sim        |
-| Sem rolagem horizontal em 1280, 390 e 320 px     | `check()`                                  | sim        |
-| Alcance por Tab e foco visível                   | `check()`                                  | sim        |
-| Sem rolagem com texto a 200% e espaçado          | `check()`                                  | sim        |
-| Ativação por teclado, diálogo e foco após a ação | `e2e/acessibilidade.spec.ts`               | sim        |
-| Botão carregando mantém o foco e não reenvia     | `tests/button.test.tsx`                    | sim        |
-| Nome acessível, rótulo, ajuda e erro dos campos  | testes de integração em `tests/`           | sim        |
-| Contraste de borda de campo e de foco            | cálculo sobre os tokens (abaixo)           | não        |
-| Capturas conferidas à vista                      | `test-results/capturas/`                   | artefato   |
+| Verificação                                       | Onde                                       | Roda no CI |
+| ------------------------------------------------- | ------------------------------------------ | ---------- |
+| axe com as regras A e AA nos temas claro e escuro | `check()` e `expectAccessible()` em `e2e/` | sim        |
+| Sem rolagem horizontal em 1280, 390 e 320 px      | `check()`                                  | sim        |
+| Alcance por Tab e foco visível                    | `check()`                                  | sim        |
+| Sem rolagem com texto a 200% e espaçado           | `check()`                                  | sim        |
+| Ativação por teclado, diálogo e foco após a ação  | `e2e/acessibilidade.spec.ts`               | sim        |
+| Botão carregando mantém o foco e não reenvia      | `tests/button.test.tsx`                    | sim        |
+| Nome acessível, rótulo, ajuda e erro dos campos   | testes de integração em `tests/`           | sim        |
+| Contraste de borda de campo e de foco             | cálculo sobre os tokens (abaixo)           | não        |
+| Capturas conferidas à vista                       | `test-results/capturas/`                   | artefato   |
 
 Telas com axe e as três larguras: entrar, convite, escolher ONG, animais, formulário de animal, análise, interessados, titular, pessoas, marca, Pix, campanhas, "não encontrado" e "sem permissão". Os estados de carregamento e de falha de rede não passam pelo axe um a um; usam os mesmos dois componentes (`Loading` e `ErrorState`).
 
@@ -52,7 +52,7 @@ Telas com axe e as três larguras: entrar, convite, escolher ONG, animais, formu
 
 - [ ] Texto com 4,5:1; borda de campo e foco com 3:1.
 - [ ] Estado nunca só por cor (selo com texto, menu ativo com peso e `aria-current`).
-- [ ] A cor da ONG só preenche; o texto sobre ela vem de `lib/contraste.ts`.
+- [ ] A cor da ONG e seus papéis derivados nos dois temas vêm de `lib/contraste.ts` (ADR-0008).
 - [ ] Sem rolagem horizontal em 320 px; alvo de pelo menos 24 por 24 px (o padrão do projeto é 44 px de altura).
 - [ ] Título da aba próprio (`DocumentTitle`) em todos os estados.
 
@@ -97,9 +97,9 @@ Telas com axe e as três larguras: entrar, convite, escolher ONG, animais, formu
 
 ## Contraste dos tokens
 
-| Par                                | Razão  |
-| ---------------------------------- | ------ |
-| `muted` sobre `background`         | 7,3:1  |
-| `danger` sobre `surface`           | 6,5:1  |
-| `border-strong` sobre `background` | 4,6:1  |
-| `focus-ring` sobre `background`    | 16,7:1 |
+| Par                                | Claro  | Escuro |
+| ---------------------------------- | ------ | ------ |
+| `muted` sobre `background`         | 7,5:1  | 7,8:1  |
+| `danger` sobre `surface`           | 6,5:1  | 6,9:1  |
+| `border-strong` sobre `background` | 4,6:1  | 4,3:1  |
+| `focus-ring` (Padrão) sobre página | 17,0:1 | 19,0:1 |

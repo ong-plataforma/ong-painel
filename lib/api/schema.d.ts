@@ -84,6 +84,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
+    /** Sessão atual. Como toda chamada autenticada, renova o prazo; é o Continuar do aviso de expiração. */
     get: {
       parameters: {
         query?: never;
@@ -100,6 +101,172 @@ export interface paths {
     };
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/password": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Trocar a própria senha. Mantém a sessão atual e encerra as outras. Limite: 5 por minuto por usuário e IP. */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            current_password: string;
+            password: components["schemas"]["Password"];
+          };
+        };
+      };
+      responses: {
+        /** @description Senha trocada */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        401: components["responses"]["Problem"];
+        /** @description Senha atual errada (errors.current_password) ou nova senha fora da regra (errors.password) */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+        429: components["responses"]["Problem"];
+        default: components["responses"]["Problem"];
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/password/forgot": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Pedir o link de nova senha. A resposta é a mesma com ou sem conta. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /** Format: email */
+            email: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Pedido recebido. Se houver conta com senha para este e-mail, o link é enviado. */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description E-mail vazio ou mal formado; nunca por não existir conta */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+        429: components["responses"]["Problem"];
+        default: components["responses"]["Problem"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/password/reset": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Definir nova senha com o token do e-mail. O token vai no corpo, nunca na URL. Encerra todas as sessões da conta e não cria sessão. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            token: string;
+            password: components["schemas"]["Password"];
+          };
+        };
+      };
+      responses: {
+        /** @description Senha trocada; entrar em seguida */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Token inexistente, vencido ou já usado */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Senha fora da regra; o token continua válido */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+        429: components["responses"]["Problem"];
+        default: components["responses"]["Problem"];
+      };
+    };
     delete?: never;
     options?: never;
     head?: never;
@@ -139,10 +306,10 @@ export interface paths {
           content: {
             "application/json": {
               data: {
-                ong_nome: string;
+                ong_name: string;
                 email: string;
-                perfil: components["schemas"]["Perfil"];
-                precisa_senha: boolean;
+                role: components["schemas"]["Role"];
+                needs_password: boolean;
               };
             };
           };
@@ -177,8 +344,8 @@ export interface paths {
         content: {
           "application/json": {
             token: string;
-            nome?: string;
-            password?: string;
+            name?: string;
+            password?: components["schemas"]["Password"];
           };
         };
       };
@@ -232,7 +399,7 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    /** Marca e contatos (coordenacao) */
+    /** Marca e contatos (coordinator) */
     patch: {
       parameters: {
         query?: never;
@@ -245,11 +412,12 @@ export interface paths {
       requestBody: {
         content: {
           "application/json": {
-            nome?: string;
-            cor?: string;
-            whatsapp?: string;
+            name?: string;
+            color?: string;
+            /** @description null apaga o WhatsApp; omitir mantém */
+            whatsapp?: string | null;
             /** Format: email */
-            email_privacidade?: string;
+            privacy_email?: string;
           };
         };
       };
@@ -273,7 +441,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Trocar logo (coordenacao) */
+    /** Trocar logo (coordinator) */
     post: {
       parameters: {
         query?: never;
@@ -297,7 +465,24 @@ export interface paths {
         default: components["responses"]["Problem"];
       };
     };
-    delete?: never;
+    /** Apagar o logo (coordinator). Sem logo, também responde 200. */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          slug: components["parameters"]["Slug"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        200: components["responses"]["Ong"];
+        403: components["responses"]["Problem"];
+        404: components["responses"]["Problem"];
+        default: components["responses"]["Problem"];
+      };
+    };
     options?: never;
     head?: never;
     patch?: never;
@@ -313,7 +498,7 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    /** Trocar a chave Pix (coordenacao, financeiro) */
+    /** Trocar a chave Pix (coordinator, finance) */
     put: {
       parameters: {
         query?: never;
@@ -326,9 +511,9 @@ export interface paths {
       requestBody: {
         content: {
           "application/json": {
-            chave_pix: string;
+            pix_key: string;
             /** @enum {string} */
-            tipo_chave_pix: "cnpj" | "aleatoria";
+            pix_key_type: "cnpj" | "random";
           };
         };
       };
@@ -355,7 +540,7 @@ export interface paths {
       };
       cookie?: never;
     };
-    /** Histórico da chave (coordenacao, financeiro) */
+    /** Histórico da chave (coordinator, finance) */
     get: {
       parameters: {
         query?: never;
@@ -375,11 +560,11 @@ export interface paths {
           content: {
             "application/json": {
               data: {
-                usuario_nome: string | null;
-                chave_anterior?: string | null;
-                chave_nova: string;
+                user_name: string | null;
+                previous_key?: string | null;
+                new_key: string;
                 /** Format: date-time */
-                criado_em: string;
+                created_at: string;
               }[];
             };
           };
@@ -404,7 +589,7 @@ export interface paths {
       };
       cookie?: never;
     };
-    /** Pessoas (coordenacao) */
+    /** Pessoas (coordinator) */
     get: {
       parameters: {
         query?: never;
@@ -423,7 +608,7 @@ export interface paths {
           };
           content: {
             "application/json": {
-              data: components["schemas"]["Membro"][];
+              data: components["schemas"]["Member"][];
             };
           };
         };
@@ -452,7 +637,7 @@ export interface paths {
     get?: never;
     put?: never;
     post?: never;
-    /** Remover (coordenacao). 409 se for a última coordenacao. */
+    /** Remover (coordinator). 409 se for a última coordenação. */
     delete: {
       parameters: {
         query?: never;
@@ -478,7 +663,7 @@ export interface paths {
     };
     options?: never;
     head?: never;
-    /** Mudar perfil (coordenacao). 409 se deixar a ONG sem coordenacao. */
+    /** Mudar perfil (coordinator). 409 se deixar a ONG sem coordenação. */
     patch: {
       parameters: {
         query?: never;
@@ -492,7 +677,7 @@ export interface paths {
       requestBody: {
         content: {
           "application/json": {
-            perfil: components["schemas"]["Perfil"];
+            role: components["schemas"]["Role"];
           };
         };
       };
@@ -519,7 +704,7 @@ export interface paths {
       };
       cookie?: never;
     };
-    /** Convites pendentes (coordenacao) */
+    /** Convites pendentes (coordinator) */
     get: {
       parameters: {
         query?: never;
@@ -538,7 +723,7 @@ export interface paths {
           };
           content: {
             "application/json": {
-              data: components["schemas"]["Convite"][];
+              data: components["schemas"]["Invitation"][];
             };
           };
         };
@@ -546,7 +731,7 @@ export interface paths {
       };
     };
     put?: never;
-    /** Convidar (coordenacao) */
+    /** Convidar (coordinator). Limite: 20 por minuto por usuário e IP, e 1 e-mail por minuto por destinatário. */
     post: {
       parameters: {
         query?: never;
@@ -561,7 +746,7 @@ export interface paths {
           "application/json": {
             /** Format: email */
             email: string;
-            perfil: components["schemas"]["Perfil"];
+            role: components["schemas"]["Role"];
           };
         };
       };
@@ -573,11 +758,12 @@ export interface paths {
           };
           content: {
             "application/json": {
-              data: components["schemas"]["Convite"];
+              data: components["schemas"]["Invitation"];
             };
           };
         };
         422: components["responses"]["Problem"];
+        429: components["responses"]["Problem"];
         default: components["responses"]["Problem"];
       };
     };
@@ -627,6 +813,71 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/ongs/{slug}/invitations/{id}/resend": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: components["parameters"]["Slug"];
+        id: components["parameters"]["Id"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Reenviar convite pendente (coordinator). Cria um novo, com outro id, token e prazo; o anterior deixa de valer. Limite: 20 por minuto por usuário e IP (somado a convidar), e 1 e-mail por minuto por destinatário. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          slug: components["parameters"]["Slug"];
+          id: components["parameters"]["Id"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Novo convite enviado */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              data: components["schemas"]["Invitation"];
+            };
+          };
+        };
+        403: components["responses"]["Problem"];
+        /** @description Não existe, é de outra ONG, já foi aceito, foi cancelado ou foi substituído por um mais novo */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description O e-mail já é de um membro ativo da ONG */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+        429: components["responses"]["Problem"];
+        default: components["responses"]["Problem"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/ongs/{slug}/animals": {
     parameters: {
       query?: never;
@@ -636,12 +887,15 @@ export interface paths {
       };
       cookie?: never;
     };
-    /** Animais (coordenacao, cuidado) */
+    /** Animais (coordinator, care) */
     get: {
       parameters: {
         query?: {
-          publicacao?: components["schemas"]["Publicacao"];
-          status?: components["schemas"]["Status"];
+          publication?: components["schemas"]["PublicationStatus"];
+          status?: components["schemas"]["AnimalStatus"];
+          species?: components["schemas"]["AnimalSpecies"];
+          /** @description Parte do nome do animal, sem diferenciar maiúsculas nem acentos. %, _ e \ são texto comum. Combina com os filtros e vale em todas as páginas do cursor. */
+          search?: string;
           cursor?: components["parameters"]["Cursor"];
         };
         header?: never;
@@ -669,7 +923,7 @@ export interface paths {
       };
     };
     put?: never;
-    /** Cadastrar como rascunho (coordenacao, cuidado) */
+    /** Cadastrar como rascunho (coordinator, care) */
     post: {
       parameters: {
         query?: never;
@@ -751,7 +1005,7 @@ export interface paths {
     };
     options?: never;
     head?: never;
-    /** Editar. Fora da coordenacao, animal publicado volta para analise. */
+    /** Editar. Fora da coordenação, animal publicado volta para análise. */
     patch: {
       parameters: {
         query?: never;
@@ -787,7 +1041,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Enviar para analise */
+    /** Enviar para análise */
     post: {
       parameters: {
         query?: never;
@@ -798,7 +1052,14 @@ export interface paths {
         };
         cookie?: never;
       };
-      requestBody?: never;
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** @description Animal.version que a pessoa viu; se enviada e diferente da atual, 409 /problems/animal-changed */
+            version?: string;
+          };
+        };
+      };
       responses: {
         200: components["responses"]["Animal"];
         409: components["responses"]["Problem"];
@@ -823,7 +1084,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Publicar (coordenacao) */
+    /** Publicar (coordinator). Exige a revisão conferida da versão atual. */
     post: {
       parameters: {
         query?: never;
@@ -834,11 +1095,33 @@ export interface paths {
         };
         cookie?: never;
       };
-      requestBody?: never;
+      requestBody: {
+        content: {
+          "application/json": {
+            /**
+             * @description Caixa de revisão conferida
+             * @enum {boolean}
+             */
+            review_checked: true;
+            /** @description Animal.version lida ao abrir a revisão */
+            version: string;
+          };
+        };
+      };
       responses: {
         200: components["responses"]["Animal"];
         403: components["responses"]["Problem"];
-        409: components["responses"]["Problem"];
+        404: components["responses"]["Problem"];
+        /** @description type /problems/animal-changed: o animal mudou, revisar de novo. Sem type: o animal já não está em análise. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+        422: components["responses"]["Problem"];
         default: components["responses"]["Problem"];
       };
     };
@@ -860,7 +1143,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Devolver com motivo (coordenacao) */
+    /** Devolver com motivo (coordinator) */
     post: {
       parameters: {
         query?: never;
@@ -874,7 +1157,7 @@ export interface paths {
       requestBody: {
         content: {
           "application/json": {
-            motivo: string;
+            reason: string;
           };
         };
       };
@@ -914,7 +1197,7 @@ export interface paths {
       requestBody: {
         content: {
           "application/json": {
-            status: components["schemas"]["Status"];
+            status: components["schemas"]["AnimalStatus"];
           };
         };
       };
@@ -942,7 +1225,10 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Até 6 fotos de 5 MB (jpg, png, webp); metadados são removidos */
+    /**
+     * Enviar uma foto (coordinator, care)
+     * @description Até 10 fotos por animal, cada arquivo com até 10 MB (10485760 bytes), JPG, PNG ou WebP. A API grava uma versão de exibição (cerca de 1600 px, WebP) e uma miniatura, remove os metadados (EXIF) e descarta o original. A primeira foto vira a capa. Fora do limite: 422 em errors.photo. Fora da coordenação, animal publicado volta para análise.
+     */
     post: {
       parameters: {
         query?: never;
@@ -957,7 +1243,9 @@ export interface paths {
         content: {
           "multipart/form-data": {
             /** Format: binary */
-            foto: string;
+            photo: string;
+            /** @description Texto alternativo */
+            alt?: string;
           };
         };
       };
@@ -987,6 +1275,7 @@ export interface paths {
     get?: never;
     put?: never;
     post?: never;
+    /** Remover foto (coordinator, care). Se era a capa, a primeira das restantes vira capa. Fora da coordenação, animal publicado volta para análise. */
     delete: {
       parameters: {
         query?: never;
@@ -1001,12 +1290,46 @@ export interface paths {
       requestBody?: never;
       responses: {
         200: components["responses"]["Animal"];
+        403: components["responses"]["Problem"];
+        404: components["responses"]["Problem"];
         default: components["responses"]["Problem"];
       };
     };
     options?: never;
     head?: never;
-    patch?: never;
+    /** Texto alternativo e capa (coordinator, care). Fora da coordenação, animal publicado volta para análise. */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          slug: components["parameters"]["Slug"];
+          id: components["parameters"]["Id"];
+          photo: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /** @description null apaga o texto */
+            alt?: string | null;
+            /**
+             * @description Torna esta a capa; a anterior deixa de ser. Não há como deixar o animal sem capa.
+             * @enum {boolean}
+             */
+            is_cover?: true;
+          };
+        };
+      };
+      responses: {
+        200: components["responses"]["Animal"];
+        403: components["responses"]["Problem"];
+        404: components["responses"]["Problem"];
+        422: components["responses"]["Problem"];
+        default: components["responses"]["Problem"];
+      };
+    };
     trace?: never;
   };
   "/api/v1/ongs/{slug}/adoption-requests": {
@@ -1018,11 +1341,11 @@ export interface paths {
       };
       cookie?: never;
     };
-    /** Fila (coordenacao, cuidado) */
+    /** Fila (coordinator, care) */
     get: {
       parameters: {
         query?: {
-          situacao?: components["schemas"]["Situacao"];
+          status?: components["schemas"]["AdoptionRequestStatus"];
           cursor?: components["parameters"]["Cursor"];
         };
         header?: never;
@@ -1040,7 +1363,7 @@ export interface paths {
           };
           content: {
             "application/json": {
-              data: components["schemas"]["Pedido"][];
+              data: components["schemas"]["AdoptionRequest"][];
               next_cursor: string | null;
             };
           };
@@ -1068,7 +1391,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Buscar interessado por telefone (coordenacao). Telefone no corpo. */
+    /** Buscar interessado por telefone (coordinator). Telefone no corpo. */
     post: {
       parameters: {
         query?: never;
@@ -1078,9 +1401,9 @@ export interface paths {
         };
         cookie?: never;
       };
-      requestBody: components["requestBodies"]["Telefone"];
+      requestBody: components["requestBodies"]["Phone"];
       responses: {
-        200: components["responses"]["Pedidos"];
+        200: components["responses"]["AdoptionRequests"];
         default: components["responses"]["Problem"];
       };
     };
@@ -1101,7 +1424,10 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Exportar os dados de um interessado (coordenacao) */
+    /**
+     * Exportar os dados de um interessado (coordinator). Telefone no corpo. Limite: 10 por minuto por usuário.
+     * @description Os quatro formatos trazem os mesmos dados: controller e os campos de ExportedAdoptionRequest. CSV (UTF-8) e XLSX têm uma linha por pedido, cabeçalho com os nomes dos campos e controller na primeira coluna; célula que começa com =, +, -, @, tabulação ou CR, ou com espaços seguidos de um desses, é neutralizada com apóstrofo no início e gravada como texto. A resposta é um download (Content-Disposition: attachment) com nome de arquivo sem dado pessoal. Nada é guardado no servidor.
+     */
     post: {
       parameters: {
         query?: never;
@@ -1111,7 +1437,14 @@ export interface paths {
         };
         cookie?: never;
       };
-      requestBody: components["requestBodies"]["Telefone"];
+      requestBody: {
+        content: {
+          "application/json": {
+            phone: string;
+            format?: components["schemas"]["ExportFormat"];
+          };
+        };
+      };
       responses: {
         /** @description Tudo o que está registrado sobre o titular */
         200: {
@@ -1120,11 +1453,17 @@ export interface paths {
           };
           content: {
             "application/json": {
-              controladora: string;
-              data: components["schemas"]["PedidoExportado"][];
+              controller: string;
+              data: components["schemas"]["ExportedAdoptionRequest"][];
             };
+            "application/pdf": string;
+            "text/csv": string;
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
           };
         };
+        403: components["responses"]["Problem"];
+        422: components["responses"]["Problem"];
+        429: components["responses"]["Problem"];
         default: components["responses"]["Problem"];
       };
     };
@@ -1147,7 +1486,7 @@ export interface paths {
     get?: never;
     put?: never;
     post?: never;
-    /** Apagar a pedido do titular (coordenacao) */
+    /** Apagar a pedido do titular (coordinator) */
     delete: {
       parameters: {
         query?: never;
@@ -1173,7 +1512,7 @@ export interface paths {
     };
     options?: never;
     head?: never;
-    /** Mover na fila. aprovado marca o animal como adotado. */
+    /** Mover na fila. approved marca o animal como adopted. */
     patch: {
       parameters: {
         query?: never;
@@ -1187,8 +1526,8 @@ export interface paths {
       requestBody: {
         content: {
           "application/json": {
-            situacao?: components["schemas"]["Situacao"];
-            anotacao?: string | null;
+            status?: components["schemas"]["AdoptionRequestStatus"];
+            note?: string | null;
           };
         };
       };
@@ -1200,7 +1539,7 @@ export interface paths {
           };
           content: {
             "application/json": {
-              data: components["schemas"]["Pedido"];
+              data: components["schemas"]["AdoptionRequest"];
             };
           };
         };
@@ -1219,7 +1558,7 @@ export interface paths {
       };
       cookie?: never;
     };
-    /** Campanhas (coordenacao, financeiro) */
+    /** Campanhas (coordinator, finance) */
     get: {
       parameters: {
         query?: never;
@@ -1231,7 +1570,7 @@ export interface paths {
       };
       requestBody?: never;
       responses: {
-        200: components["responses"]["Campanhas"];
+        200: components["responses"]["Campaigns"];
         default: components["responses"]["Problem"];
       };
     };
@@ -1247,11 +1586,11 @@ export interface paths {
       };
       requestBody: {
         content: {
-          "application/json": components["schemas"]["CampanhaInput"];
+          "application/json": components["schemas"]["CampaignInput"];
         };
       };
       responses: {
-        201: components["responses"]["Campanha"];
+        201: components["responses"]["Campaign"];
         422: components["responses"]["Problem"];
         default: components["responses"]["Problem"];
       };
@@ -1275,7 +1614,31 @@ export interface paths {
     get?: never;
     put?: never;
     post?: never;
-    delete?: never;
+    /** Excluir (coordinator, finance). Some do painel e do catálogo, sem volta. */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          slug: components["parameters"]["Slug"];
+          id: components["parameters"]["Id"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Excluída */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        403: components["responses"]["Problem"];
+        404: components["responses"]["Problem"];
+        default: components["responses"]["Problem"];
+      };
+    };
     options?: never;
     head?: never;
     patch: {
@@ -1290,11 +1653,11 @@ export interface paths {
       };
       requestBody: {
         content: {
-          "application/json": components["schemas"]["CampanhaPatch"];
+          "application/json": components["schemas"]["CampaignPatch"];
         };
       };
       responses: {
-        200: components["responses"]["Campanha"];
+        200: components["responses"]["Campaign"];
         422: components["responses"]["Problem"];
         default: components["responses"]["Problem"];
       };
@@ -1329,7 +1692,7 @@ export interface paths {
           };
           content: {
             "application/json": {
-              data: components["schemas"]["OngPublica"];
+              data: components["schemas"]["PublicOng"];
             };
           };
         };
@@ -1375,7 +1738,7 @@ export interface paths {
           };
           content: {
             "application/json": {
-              data: components["schemas"]["AnimalPublico"][];
+              data: components["schemas"]["PublicAnimal"][];
               next_cursor: string | null;
             };
           };
@@ -1420,7 +1783,7 @@ export interface paths {
           };
           content: {
             "application/json": {
-              data: components["schemas"]["AnimalPublico"];
+              data: components["schemas"]["PublicAnimal"];
             };
           };
         };
@@ -1448,7 +1811,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Registrar interesse e receber o link do WhatsApp */
+    /** Registrar interesse; devolve o link do WhatsApp, se a ONG tiver */
     post: {
       parameters: {
         query?: never;
@@ -1462,14 +1825,14 @@ export interface paths {
       requestBody: {
         content: {
           "application/json": {
-            nome: string;
+            name: string;
             /** @description DDD e número; só os dígitos são guardados */
-            telefone: string;
+            phone: string;
             /** @enum {boolean} */
-            maior_de_idade: true;
-            aviso_versao: string;
+            is_adult: true;
+            privacy_notice_version: string;
             /** @description campo isca, deve ficar vazio */
-            site?: string;
+            website?: string;
           };
         };
       };
@@ -1482,9 +1845,19 @@ export interface paths {
           content: {
             "application/json": {
               data: {
-                whatsapp_url: string;
+                /** @description null quando a ONG não tem WhatsApp; o catálogo avisa que a ONG entrará em contato por telefone */
+                whatsapp_url: string | null;
               };
             };
+          };
+        };
+        /** @description A ONG não tem e-mail de privacidade; o pedido não é gravado */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
           };
         };
         422: components["responses"]["Problem"];
@@ -1519,7 +1892,7 @@ export interface paths {
       };
       requestBody?: never;
       responses: {
-        200: components["responses"]["Campanhas"];
+        200: components["responses"]["Campaigns"];
         default: components["responses"]["Problem"];
       };
     };
@@ -1545,166 +1918,210 @@ export interface components {
       };
     };
     /** @enum {string} */
-    Perfil: "coordenacao" | "cuidado" | "financeiro";
+    Role: "coordinator" | "care" | "finance";
+    /** @description Ao menos 8 caracteres, uma letra (qualquer alfabeto, com ou sem acento) e um número. No máximo 72 bytes em UTF-8 (limite do bcrypt): letra acentuada ocupa mais de um byte. A API valida; fora da regra, 422. */
+    Password: string;
+    /**
+     * @default json
+     * @enum {string}
+     */
+    ExportFormat: "pdf" | "json" | "csv" | "xlsx";
     /** @enum {string} */
-    Status: "disponivel" | "tratamento" | "adotado";
+    AnimalStatus: "available" | "treatment" | "adopted";
     /** @enum {string} */
-    Publicacao: "rascunho" | "analise" | "publicado";
+    PublicationStatus: "draft" | "review" | "published";
     /** @enum {string} */
-    Situacao: "novo" | "conversa" | "aprovado" | "recusado";
-    Sessao: {
-      nome: string;
+    AdoptionRequestStatus: "new" | "contacted" | "approved" | "rejected";
+    /** @enum {string} */
+    AnimalSpecies: "dog" | "cat" | "other";
+    /** @enum {string} */
+    AnimalSex: "male" | "female";
+    /** @enum {string} */
+    AnimalSize: "small" | "medium" | "large";
+    Session: {
+      name: string;
       email: string;
+      /** @description Segundos até a sessão expirar por inatividade, contados desta resposta. Qualquer chamada autenticada reinicia o prazo. */
+      expires_in_seconds?: number;
       ongs: {
         slug: string;
-        nome: string;
-        cor: string;
+        name: string;
+        color: string;
         logo_url: string | null;
-        perfil: components["schemas"]["Perfil"];
+        role: components["schemas"]["Role"];
       }[];
     };
     Ong: {
       slug: string;
-      nome: string;
-      cor: string;
+      name: string;
+      color: string;
       logo_url: string | null;
       whatsapp: string | null;
-      email_privacidade: string | null;
-      chave_pix: string | null;
+      privacy_email: string | null;
+      pix_key: string | null;
       /** @enum {string|null} */
-      tipo_chave_pix: "cnpj" | "aleatoria" | null;
+      pix_key_type: "cnpj" | "random" | null;
     };
-    OngPublica: {
+    PublicOng: {
+      /** @description WhatsApp da ONG para o rodapé; null quando apagado */
+      whatsapp?: string | null;
       slug: string;
-      nome: string;
-      cor: string;
+      name: string;
+      color: string;
       logo_url: string | null;
-      email_privacidade: string | null;
-      aviso_versao: string;
+      privacy_email: string | null;
+      privacy_notice_version: string;
       pix: {
-        chave: string;
-        copia_e_cola: string;
+        key: string;
+        payload: string;
       } | null;
     };
-    Membro: {
+    Member: {
       id: string;
-      nome: string;
+      name: string;
       email: string;
-      perfil: components["schemas"]["Perfil"];
+      role: components["schemas"]["Role"];
     };
-    Convite: {
+    Invitation: {
       id: string;
       email: string;
-      perfil: components["schemas"]["Perfil"];
+      role: components["schemas"]["Role"];
       /** Format: date-time */
-      expira_em: string;
+      expires_at: string;
     };
-    Foto: {
+    Photo: {
       id: string;
+      /** @description Versão de exibição */
       url: string;
+      /** @description Miniatura */
+      thumbnail_url?: string;
+      /** @description Texto alternativo; null: o app usa o nome do animal */
+      alt?: string | null;
+      /** @description Exatamente uma por animal com fotos; vem primeiro em photos */
+      is_cover?: boolean;
     };
     AnimalInput: {
-      nome: string;
-      /** @enum {string} */
-      especie: "cao" | "gato" | "outro";
-      /** @enum {string} */
-      sexo: "macho" | "femea";
-      /** @enum {string} */
-      porte: "pequeno" | "medio" | "grande";
-      idade_aproximada?: string | null;
-      historia?: string | null;
+      name: string;
+      species: components["schemas"]["AnimalSpecies"];
+      sex: components["schemas"]["AnimalSex"];
+      size: components["schemas"]["AnimalSize"];
+      approximate_age?: string | null;
+      story?: string | null;
+      /** @description Castrado. null: não informado */
+      neutered?: boolean | null;
+      /** @description Vacinado. null: não informado */
+      vaccinated?: boolean | null;
+      /** @description Necessidades especiais */
+      special_needs?: string | null;
+      /** @description Temperamento e convívio */
+      temperament?: string | null;
     };
     AnimalPatch: {
-      nome?: string;
-      /** @enum {string} */
-      especie?: "cao" | "gato" | "outro";
-      /** @enum {string} */
-      sexo?: "macho" | "femea";
-      /** @enum {string} */
-      porte?: "pequeno" | "medio" | "grande";
-      idade_aproximada?: string | null;
-      historia?: string | null;
+      name?: string;
+      species?: components["schemas"]["AnimalSpecies"];
+      sex?: components["schemas"]["AnimalSex"];
+      size?: components["schemas"]["AnimalSize"];
+      approximate_age?: string | null;
+      story?: string | null;
+      /** @description Castrado. null: não informado */
+      neutered?: boolean | null;
+      /** @description Vacinado. null: não informado */
+      vaccinated?: boolean | null;
+      /** @description Necessidades especiais */
+      special_needs?: string | null;
+      /** @description Temperamento e convívio */
+      temperament?: string | null;
     };
     Animal: {
       id: string;
-      nome: string;
-      especie: string;
-      sexo: string;
-      porte: string;
-      idade_aproximada: string | null;
-      historia: string | null;
-      status: components["schemas"]["Status"];
-      publicacao: components["schemas"]["Publicacao"];
-      motivo_devolucao: string | null;
+      name: string;
+      species: components["schemas"]["AnimalSpecies"];
+      sex: components["schemas"]["AnimalSex"];
+      size: components["schemas"]["AnimalSize"];
+      approximate_age: string | null;
+      story: string | null;
+      neutered?: boolean | null;
+      vaccinated?: boolean | null;
+      special_needs?: string | null;
+      temperament?: string | null;
+      status: components["schemas"]["AnimalStatus"];
+      publication: components["schemas"]["PublicationStatus"];
+      return_reason: string | null;
       /** Format: date-time */
-      publicado_em: string | null;
-      fotos: components["schemas"]["Foto"][];
+      published_at: string | null;
+      /** @description Opaca; muda quando dados, status ou fotos do animal mudam. Devolver em publish. */
+      version?: string;
+      photos: components["schemas"]["Photo"][];
     };
-    AnimalPublico: {
+    PublicAnimal: {
       id: string;
-      nome: string;
-      especie: string;
-      sexo: string;
-      porte: string;
-      idade_aproximada: string | null;
-      historia: string | null;
-      status: components["schemas"]["Status"];
-      fotos: components["schemas"]["Foto"][];
+      name: string;
+      species: components["schemas"]["AnimalSpecies"];
+      sex: components["schemas"]["AnimalSex"];
+      size: components["schemas"]["AnimalSize"];
+      approximate_age: string | null;
+      story: string | null;
+      neutered?: boolean | null;
+      vaccinated?: boolean | null;
+      special_needs?: string | null;
+      temperament?: string | null;
+      status: components["schemas"]["AnimalStatus"];
+      photos: components["schemas"]["Photo"][];
     };
-    Pedido: {
-      id: string;
-      animal_id: string;
-      animal_nome: string;
-      nome: string;
-      telefone: string;
-      situacao: components["schemas"]["Situacao"];
-      anotacao: string | null;
-      /** Format: date-time */
-      criado_em: string;
-      /** Format: date-time */
-      encerrado_em: string | null;
-    };
-    PedidoExportado: {
+    AdoptionRequest: {
       id: string;
       animal_id: string;
-      animal_nome: string;
-      nome: string;
-      telefone: string;
-      situacao: components["schemas"]["Situacao"];
-      anotacao: string | null;
+      animal_name: string;
+      name: string;
+      phone: string;
+      status: components["schemas"]["AdoptionRequestStatus"];
+      note: string | null;
       /** Format: date-time */
-      criado_em: string;
+      created_at: string;
       /** Format: date-time */
-      encerrado_em: string | null;
-      aviso_versao: string;
-      /** Format: date-time */
-      aviso_em: string;
-      /** Format: date-time */
-      maioridade_em: string;
-      /** Format: date-time */
-      atualizado_em: string;
+      closed_at: string | null;
     };
-    CampanhaInput: {
-      titulo: string;
-      descricao?: string | null;
-      meta_centavos: number;
-      arrecadado_centavos?: number;
-      ativa?: boolean;
-    };
-    CampanhaPatch: {
-      titulo?: string;
-      descricao?: string | null;
-      meta_centavos?: number;
-      arrecadado_centavos?: number;
-      ativa?: boolean;
-    };
-    Campanha: {
+    ExportedAdoptionRequest: {
       id: string;
-      titulo: string;
-      descricao: string | null;
-      meta_centavos: number;
-      arrecadado_centavos: number;
-      ativa: boolean;
+      animal_id: string;
+      animal_name: string;
+      name: string;
+      phone: string;
+      status: components["schemas"]["AdoptionRequestStatus"];
+      note: string | null;
+      /** Format: date-time */
+      created_at: string;
+      /** Format: date-time */
+      closed_at: string | null;
+      privacy_notice_version: string;
+      /** Format: date-time */
+      privacy_notice_accepted_at: string;
+      /** Format: date-time */
+      adult_confirmed_at: string;
+      /** Format: date-time */
+      updated_at: string;
+    };
+    CampaignInput: {
+      title: string;
+      description?: string | null;
+      goal_cents: number;
+      raised_cents?: number;
+      active?: boolean;
+    };
+    CampaignPatch: {
+      title?: string;
+      description?: string | null;
+      goal_cents?: number;
+      raised_cents?: number;
+      active?: boolean;
+    };
+    Campaign: {
+      id: string;
+      title: string;
+      description: string | null;
+      goal_cents: number;
+      raised_cents: number;
+      active: boolean;
     };
   };
   responses: {
@@ -1724,7 +2141,7 @@ export interface components {
       };
       content: {
         "application/json": {
-          data: components["schemas"]["Sessao"];
+          data: components["schemas"]["Session"];
         };
       };
     };
@@ -1751,35 +2168,35 @@ export interface components {
       };
     };
     /** @description Pedidos */
-    Pedidos: {
+    AdoptionRequests: {
       headers: {
         [name: string]: unknown;
       };
       content: {
         "application/json": {
-          data: components["schemas"]["Pedido"][];
+          data: components["schemas"]["AdoptionRequest"][];
         };
       };
     };
     /** @description Campanha */
-    Campanha: {
+    Campaign: {
       headers: {
         [name: string]: unknown;
       };
       content: {
         "application/json": {
-          data: components["schemas"]["Campanha"];
+          data: components["schemas"]["Campaign"];
         };
       };
     };
     /** @description Campanhas */
-    Campanhas: {
+    Campaigns: {
       headers: {
         [name: string]: unknown;
       };
       content: {
         "application/json": {
-          data: components["schemas"]["Campanha"][];
+          data: components["schemas"]["Campaign"][];
         };
       };
     };
@@ -1790,10 +2207,10 @@ export interface components {
     Cursor: string;
   };
   requestBodies: {
-    Telefone: {
+    Phone: {
       content: {
         "application/json": {
-          telefone: string;
+          phone: string;
         };
       };
     };

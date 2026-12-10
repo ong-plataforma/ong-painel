@@ -12,15 +12,15 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { errorText, useAction } from "@/lib/action";
 import { api, apiVoid } from "@/lib/api/client";
-import { envelope, pedidoSchema, type Pedido } from "@/lib/api/schemas";
+import { adoptionRequestSchema, envelope, type AdoptionRequest } from "@/lib/api/schemas";
 import { digits, formatDate, formatPhone } from "@/lib/format";
-import { SITUACAO } from "@/lib/labels";
+import { ADOPTION_REQUEST_STATUS } from "@/lib/labels";
 import { useOng } from "@/lib/session/ong";
 
 // A exportação é a cópia do titular: guarda tudo o que a API devolver, inclusive
 // quem é a controladora.
 const exportSchema = z.looseObject({
-  controladora: z.string(),
+  controller: z.string(),
   data: z.array(z.looseObject({ id: z.string() })),
 });
 
@@ -44,7 +44,7 @@ export default function DataSubjectPage() {
   const [phone, setPhone] = useState("");
   const [invalid, setInvalid] = useState(false);
   // Só em memória, fora do cache: é dado pessoal buscado para um atendimento.
-  const [result, setResult] = useState<{ phone: string; items: Pedido[] } | null>(null);
+  const [result, setResult] = useState<{ phone: string; items: AdoptionRequest[] } | null>(null);
   const [notice, setNotice] = useState<{ erased: boolean; failed: number; total: number } | null>(
     null,
   );
@@ -57,16 +57,16 @@ export default function DataSubjectPage() {
     setResult(null);
     if (!valid) return;
     await search.run(async () => {
-      const items = await api(`${base}/search`, envelope(z.array(pedidoSchema)), {
+      const items = await api(`${base}/search`, envelope(z.array(adoptionRequestSchema)), {
         method: "POST",
-        body: { telefone: phone },
+        body: { phone },
       });
       setResult({ phone, items });
     });
   }
 
   /** Um DELETE por pedido; o que falhar continua na lista. */
-  async function erase(items: Pedido[]) {
+  async function erase(items: AdoptionRequest[]) {
     const outcomes = await Promise.allSettled(
       items.map((item) => apiVoid(`${base}/${item.id}`, { method: "DELETE" })),
     );
@@ -82,7 +82,7 @@ export default function DataSubjectPage() {
     });
   }
 
-  const fieldError = invalid ? "Informe DDD e número." : search.error?.fieldError("telefone");
+  const fieldError = invalid ? "Informe DDD e número." : search.error?.fieldError("phone");
   const items = result?.items ?? [];
   const count = (n: number) => (n === 1 ? "1 pedido" : `${n} pedidos`);
 
@@ -149,16 +149,18 @@ export default function DataSubjectPage() {
                 className="flex flex-wrap items-center gap-3 rounded-box border border-border bg-surface px-4 py-3"
               >
                 <div className="min-w-0 flex-[1_1_12rem] break-words">
-                  <strong>{item.nome}</strong>
+                  <strong>{item.name}</strong>
                   <div className="text-sm text-muted">
-                    {formatPhone(item.telefone)} · {item.animal_nome} · {formatDate(item.criado_em)}
+                    {formatPhone(item.phone)} · {item.animal_name} · {formatDate(item.created_at)}
                   </div>
                 </div>
-                <Badge tone={SITUACAO[item.situacao].tone}>{SITUACAO[item.situacao].label}</Badge>
+                <Badge tone={ADOPTION_REQUEST_STATUS[item.status].tone}>
+                  {ADOPTION_REQUEST_STATUS[item.status].label}
+                </Badge>
                 <ConfirmDialog
                   trigger={
                     <Button variant="destructive">
-                      Apagar<span className="sr-only"> pedido sobre {item.animal_nome}</span>
+                      Apagar<span className="sr-only"> pedido sobre {item.animal_name}</span>
                     </Button>
                   }
                   title="Apagar este pedido?"
@@ -181,7 +183,7 @@ export default function DataSubjectPage() {
                   download(
                     await api(`${base}/export`, exportSchema, {
                       method: "POST",
-                      body: { telefone: result!.phone },
+                      body: { phone: result!.phone },
                     }),
                   );
                 })

@@ -10,7 +10,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Loading } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
-import { homeFor, PERFIL_LABEL } from "@/lib/session/permissions";
+import { homeFor, ROLE_LABEL } from "@/lib/session/permissions";
 import { useSession } from "@/lib/session/session";
 
 export default function ChooseOngPage() {
@@ -19,7 +19,7 @@ export default function ChooseOngPage() {
   const only = data?.ongs.length === 1 ? data.ongs[0] : null;
 
   useEffect(() => {
-    if (only) router.replace(homeFor(only.slug, only.perfil));
+    if (only) router.replace(homeFor(only.slug, only.role));
   }, [only, router]);
 
   function content() {
@@ -45,16 +45,16 @@ export default function ChooseOngPage() {
               key={ong.slug}
               className="flex flex-wrap items-center gap-3 rounded-box border border-border bg-surface px-4 py-3"
             >
-              <OngMark nome={ong.nome} cor={ong.cor} logoUrl={ong.logo_url} />
+              <OngMark name={ong.name} color={ong.color} logoUrl={ong.logo_url} />
               <div className="min-w-0 flex-1 break-words">
-                <strong>{ong.nome}</strong>
-                <div className="text-sm text-muted">{PERFIL_LABEL[ong.perfil]}</div>
+                <strong>{ong.name}</strong>
+                <div className="text-sm text-muted">{ROLE_LABEL[ong.role]}</div>
               </div>
               <Link
-                href={homeFor(ong.slug, ong.perfil)}
+                href={homeFor(ong.slug, ong.role)}
                 className={buttonVariants({ variant: "secondary" })}
               >
-                Acessar<span className="sr-only"> {ong.nome}</span>
+                Acessar<span className="sr-only"> {ong.name}</span>
               </Link>
             </li>
           ))}

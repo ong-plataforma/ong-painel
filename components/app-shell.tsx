@@ -4,19 +4,19 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { OngMark } from "@/components/ong-mark";
-import type { Sessao, Vinculo } from "@/lib/api/schemas";
+import type { Membership, Session } from "@/lib/api/schemas";
 import { cn } from "@/lib/cn";
-import { accentStyle } from "@/lib/contraste";
+import { brandStyle } from "@/lib/contraste";
 import { CONTENT_ID } from "@/lib/focus";
-import { menuFor, PERFIL_LABEL } from "@/lib/session/permissions";
+import { menuFor, ROLE_LABEL } from "@/lib/session/permissions";
 import { useAuthActions } from "@/lib/session/session";
 
-function Menu({ ong, label }: { ong: Vinculo; label: string }) {
+function Menu({ ong, label }: { ong: Membership; label: string }) {
   const pathname = usePathname();
 
   return (
     <nav aria-label={label}>
-      {menuFor(ong.perfil).map((section) => {
+      {menuFor(ong.role).map((section) => {
         const href = `/${ong.slug}/${section.path}`;
         const active = pathname === href || pathname.startsWith(`${href}/`);
         return (
@@ -25,8 +25,9 @@ function Menu({ ong, label }: { ong: Vinculo; label: string }) {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "block min-h-11 rounded-box border-l-4 border-transparent p-3 py-2.5",
-              active && "border-accent bg-neutral-soft font-semibold",
+              "block min-h-11 rounded-box border-l-4 border-transparent p-3 py-2.5 transition-colors duration-150 hover:bg-neutral-soft",
+              active &&
+                "border-accent-border bg-accent-soft font-semibold text-accent-text hover:bg-accent-soft",
             )}
           >
             {section.label}
@@ -69,14 +70,14 @@ export function AppShell({
   ong,
   children,
 }: {
-  session: Sessao;
-  ong: Vinculo;
+  session: Session;
+  ong: Membership;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
 
   return (
-    <div style={accentStyle(ong.cor)} className="min-h-dvh">
+    <div style={brandStyle(ong.color)} className="ong-brand min-h-dvh">
       <a
         href={`#${CONTENT_ID}`}
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-box focus:border focus:border-border-strong focus:bg-surface focus:px-4 focus:py-3"
@@ -84,9 +85,9 @@ export function AppShell({
         Ir para o conteúdo
       </a>
       <header className="flex flex-wrap items-center gap-3 border-t-4 border-b border-t-accent border-b-border bg-surface px-4 py-2">
-        <OngMark nome={ong.nome} cor={ong.cor} logoUrl={ong.logo_url} />
+        <OngMark name={ong.name} color={ong.color} logoUrl={ong.logo_url} />
         <div className="min-w-0">
-          <strong className="break-words">{ong.nome}</strong>
+          <strong className="break-words">{ong.name}</strong>
           {session.ongs.length > 1 && (
             <div className="text-sm">
               <Link href="/" className="inline-block py-0.5 underline">
@@ -96,8 +97,8 @@ export function AppShell({
           )}
         </div>
         <div className="flex w-full flex-wrap items-center gap-x-2 text-sm md:ml-auto md:w-auto">
-          <strong>{session.nome}</strong>
-          <span className="text-muted">· {PERFIL_LABEL[ong.perfil]}</span>
+          <strong>{session.name}</strong>
+          <span className="text-muted">· {ROLE_LABEL[ong.role]}</span>
           <LogoutButton />
         </div>
       </header>

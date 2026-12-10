@@ -11,8 +11,8 @@ export const API = "http://localhost:8000";
 
 export function demoPassword(): string {
   const seeder = readFileSync(`${API_REPO}/database/seeders/DatabaseSeeder.php`, "utf8");
-  const match = seeder.match(/SENHA_DEMO = '([^']+)'/);
-  if (!match) throw new Error("SENHA_DEMO não encontrada no seeder.");
+  const match = seeder.match(/DEMO_PASSWORD = '([^']+)'/);
+  if (!match) throw new Error("DEMO_PASSWORD não encontrada no seeder.");
   return match[1];
 }
 
@@ -79,7 +79,7 @@ export async function ensureMember(page: Page, slug: string, email: string): Pro
 
   const invite = await inPage(page, "POST", `/ongs/${slug}/invitations`, {
     email,
-    perfil: "coordenacao",
+    role: "coordinator",
   });
   expect(invite.status).toBe(201);
   const accept = await inPage(page, "POST", "/auth/invitations/accept", {

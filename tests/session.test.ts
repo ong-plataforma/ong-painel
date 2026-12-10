@@ -4,16 +4,16 @@ import { loginUrl, safeReturnPath } from "@/lib/session/redirect";
 
 describe("permissões de tela", () => {
   it("o financeiro vê só Pix e campanhas", () => {
-    expect(menuFor("financeiro").map((s) => s.path)).toEqual(["pix", "campanhas"]);
-    expect(canOpen("financeiro", "interessados")).toBe(false);
-    expect(canOpen("financeiro", "animais/novo")).toBe(false);
-    expect(homeFor("ong-aurora", "financeiro")).toBe("/ong-aurora/pix");
+    expect(menuFor("finance").map((s) => s.path)).toEqual(["pix", "campanhas"]);
+    expect(canOpen("finance", "interessados")).toBe(false);
+    expect(canOpen("finance", "animais/novo")).toBe(false);
+    expect(homeFor("ong-aurora", "finance")).toBe("/ong-aurora/pix");
   });
 
   it("direitos do titular são só da coordenação", () => {
-    expect(canOpen("cuidado", "interessados")).toBe(true);
-    expect(canOpen("cuidado", "interessados/titular")).toBe(false);
-    expect(canOpen("coordenacao", "interessados/titular")).toBe(true);
+    expect(canOpen("care", "interessados")).toBe(true);
+    expect(canOpen("care", "interessados/titular")).toBe(false);
+    expect(canOpen("coordinator", "interessados/titular")).toBe(true);
   });
 });
 

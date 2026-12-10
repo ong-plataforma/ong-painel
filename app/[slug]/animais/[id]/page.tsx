@@ -20,14 +20,14 @@ import { Loading } from "@/components/ui/skeleton";
 import { errorText, useAction } from "@/lib/action";
 import { api, ApiError, apiVoid } from "@/lib/api/client";
 import { animalSchema, envelope, type Animal } from "@/lib/api/schemas";
-import { PUBLICACAO, STATUS } from "@/lib/labels";
+import { ANIMAL_STATUS, PUBLICATION } from "@/lib/labels";
 import { useOng } from "@/lib/session/ong";
 
 const schema = envelope(animalSchema);
 
 export default function AnimalPage() {
   const { id } = useParams<{ id: string }>();
-  const { slug, perfil } = useOng();
+  const { slug, role } = useOng();
   const path = `/ongs/${slug}/animals/${encodeURIComponent(id)}`;
   const { data: animal, error, mutate } = useSWR(path, (key: string) => api(key, schema));
 
@@ -63,7 +63,7 @@ export default function AnimalPage() {
       animal={animal}
       path={path}
       slug={slug}
-      coordinator={perfil === "coordenacao"}
+      coordinator={role === "coordinator"}
       onChange={(next) => mutate(next, { revalidate: false })}
       onStale={() => mutate()}
     />
@@ -100,19 +100,19 @@ function Editor({
     }
   }
 
-  const draft = animal.publicacao === "rascunho";
+  const draft = animal.publication === "draft";
 
   return (
     <>
       <PageHeader
-        title={animal.nome}
+        title={animal.name}
         back={{ href: `/${slug}/animais`, label: "Voltar para animais" }}
         actions={
           draft && (
             <>
               <ConfirmDialog
                 trigger={<Button variant="destructive">Apagar rascunho</Button>}
-                title={`Apagar o rascunho de ${animal.nome}?`}
+                title={`Apagar o rascunho de ${animal.name}?`}
                 description="As fotos e os dados são apagados e não voltam."
                 confirmLabel="Apagar"
                 loadingLabel="Apagando…"
@@ -139,19 +139,19 @@ function Editor({
         }
       >
         <div>
-          <Badge tone={PUBLICACAO[animal.publicacao].tone}>
-            {PUBLICACAO[animal.publicacao].label}
+          <Badge tone={PUBLICATION[animal.publication].tone}>
+            {PUBLICATION[animal.publication].label}
           </Badge>
         </div>
       </PageHeader>
 
       {submit.error && <Alert tone="danger" title={errorText(submit.error)} />}
-      {draft && animal.motivo_devolucao && (
+      {draft && animal.return_reason && (
         <Alert tone="warning" title="Devolvido pela coordenação">
-          <p>Motivo: {animal.motivo_devolucao}</p>
+          <p>Motivo: {animal.return_reason}</p>
         </Alert>
       )}
-      {animal.publicacao === "publicado" && !coordinator && (
+      {animal.publication === "published" && !coordinator && (
         <Alert tone="warning" title="Editar tira este animal do catálogo.">
           <p>
             Qualquer mudança em texto ou foto volta para análise, até a coordenação publicar de
@@ -164,7 +164,7 @@ function Editor({
         animal={animal}
         onUpload={(file) => {
           const body = new FormData();
-          body.set("foto", file);
+          body.set("photo", file);
           return write("/photos", { method: "POST", body });
         }}
         onRemove={(photoId) => write(`/photos/${photoId}`, { method: "DELETE" })}
@@ -189,7 +189,7 @@ function Editor({
               value={status}
               onChange={(e) => setStatus(e.target.value as Animal["status"])}
             >
-              {Object.entries(STATUS).map(([value, label]) => (
+              {Object.entries(ANIMAL_STATUS).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>

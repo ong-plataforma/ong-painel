@@ -99,11 +99,12 @@ async function expectKeyboardReach(page: Page, name: string): Promise<void> {
 }
 
 /**
- * axe, capturas em 1280, 390 e 320 px, nenhuma rolagem horizontal (nem com texto
- * ampliado ou espaçado) e percurso por Tab.
+ * axe, capturas em claro (1280, 390 e 320 px) e escuro (1280 e 390 px), nenhuma
+ * rolagem horizontal (nem com texto ampliado ou espaçado) e percurso por Tab.
  */
 export async function check(page: Page, name: string): Promise<void> {
   const original = page.viewportSize()!;
+  await page.emulateMedia({ colorScheme: "light" });
   // 320 px cobre o reflow do WCAG 1.4.10.
   for (const width of [1280, 390, 320]) {
     await page.setViewportSize({ width, height: 800 });
@@ -118,6 +119,16 @@ export async function check(page: Page, name: string): Promise<void> {
       await style.evaluate((node) => (node as HTMLStyleElement).remove());
     }
   }
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await overflow(page), `rolagem escuro em ${name} a ${width} px`).toBeLessThanOrEqual(0);
+    await expectAccessible(page);
+    await shot(page, `${name}-dark-${width}`);
+  }
+  await page.emulateMedia({ colorScheme: "light" });
+
   await page.setViewportSize(original);
   await expectKeyboardReach(page, name);
 }

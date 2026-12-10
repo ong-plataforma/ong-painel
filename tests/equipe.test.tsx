@@ -3,7 +3,7 @@ import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 import TeamPage from "@/app/[slug]/pessoas/page";
 import InvitationPage from "@/app/convite/page";
-import { membro, sessao } from "./factories";
+import { member, session } from "./factories";
 import { navigation } from "./navigation";
 import { renderInOng } from "./ong";
 import { renderWithApi } from "./render";
@@ -13,8 +13,8 @@ describe("pessoas", () => {
   beforeEach(() => {
     server.use(
       csrf,
-      http.get(url("/auth/me"), () => HttpResponse.json({ data: sessao() })),
-      http.get(url("/ongs/ong-aurora/members"), () => HttpResponse.json({ data: [membro()] })),
+      http.get(url("/auth/me"), () => HttpResponse.json({ data: session() })),
+      http.get(url("/ongs/ong-aurora/members"), () => HttpResponse.json({ data: [member()] })),
       http.get(url("/ongs/ong-aurora/invitations"), () => HttpResponse.json({ data: [] })),
     );
   });
@@ -28,7 +28,7 @@ describe("pessoas", () => {
     const { user } = renderInOng(<TeamPage />);
 
     const select = await screen.findByLabelText("Perfil de Marina Exemplo");
-    await user.selectOptions(select, "cuidado");
+    await user.selectOptions(select, "care");
     await user.click(screen.getByRole("button", { name: /Salvar ?perfil de Marina/ }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -56,12 +56,12 @@ describe("pessoas", () => {
 });
 
 describe("convite", () => {
-  const info = (precisa_senha: boolean) => ({
+  const info = (needs_password: boolean) => ({
     data: {
-      ong_nome: "ONG Exemplo Aurora",
+      ong_name: "ONG Exemplo Aurora",
       email: "rafa@exemplo.org",
-      perfil: "cuidado",
-      precisa_senha,
+      role: "care",
+      needs_password,
     },
   });
 
@@ -80,7 +80,7 @@ describe("convite", () => {
         bodies.push(await request.json());
         return new HttpResponse(null, { status: 204 });
       }),
-      http.post(url("/auth/login"), () => HttpResponse.json({ data: sessao() })),
+      http.post(url("/auth/login"), () => HttpResponse.json({ data: session() })),
     );
     const { user } = renderWithApi(<InvitationPage />);
 
@@ -99,7 +99,7 @@ describe("convite", () => {
     expect(urls.join()).not.toContain("token-ficticio");
     expect(bodies[1]).toEqual({
       token: "token-ficticio",
-      nome: "Rafa Exemplo",
+      name: "Rafa Exemplo",
       password: "curta-senha-longa",
     });
   });

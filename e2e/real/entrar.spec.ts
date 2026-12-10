@@ -3,7 +3,7 @@ import { expectAccessible, shot } from "../mock";
 import { loginAs } from "./api";
 
 test("login real: sessão por cookie sobrevive ao recarregar e sai", async ({ page }) => {
-  await loginAs(page, "financeiro@patas-do-vale.example");
+  await loginAs(page, "finance@patas-do-vale.example");
   await expect(page).toHaveURL("/patas-do-vale/pix");
 
   await page.reload();

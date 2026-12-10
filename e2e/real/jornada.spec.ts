@@ -7,9 +7,9 @@ const B = "lar-dos-bigodes";
 
 // Nomes e telefone únicos por execução. Tudo fictício.
 const stamp = Date.now().toString().slice(-6);
-const animal = `Teste ${stamp}`;
-const interessado = `Pessoa Fictícia ${stamp}`;
-const telefone = `41900${stamp}`;
+const animalName = `Teste ${stamp}`;
+const applicant = `Pessoa Fictícia ${stamp}`;
+const phone = `41900${stamp}`;
 
 /** Uma janela por pessoa, como na vida real. */
 async function as(browser: Browser, email: string): Promise<Page> {
@@ -25,16 +25,16 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
 }) => {
   test.setTimeout(120_000);
 
-  const coordB = await as(browser, `coordenacao@${B}.example`);
-  await ensureMember(coordB, B, `coordenacao@${A}.example`);
+  const coordB = await as(browser, `coordinator@${B}.example`);
+  await ensureMember(coordB, B, `coordinator@${A}.example`);
 
   // Cuidado cadastra com foto e envia para análise.
-  const care = await as(browser, `cuidado@${A}.example`);
+  const care = await as(browser, `care@${A}.example`);
   await expect(care).toHaveURL(`/${A}/animais`);
   await check(care, "real-01-animais");
   await care.getByRole("link", { name: "Cadastrar animal" }).click();
-  await care.getByLabel("Nome").fill(animal);
-  await care.getByLabel("Sexo").selectOption("femea");
+  await care.getByLabel("Nome").fill(animalName);
+  await care.getByLabel("Sexo").selectOption("female");
   await care.getByLabel("História (opcional)").fill("Cadastro fictício do roteiro de teste.");
   await care.getByRole("button", { name: "Salvar rascunho" }).click();
   await care.waitForURL((url) => /\/animais\/(?!novo)[^/]+$/.test(url.pathname));
@@ -46,7 +46,7 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
     .getByLabel("Adicionar foto")
     .setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: photo });
   await expect(care.getByRole("heading", { name: "Fotos (1 de 6)" })).toBeVisible();
-  const image = care.getByRole("img", { name: `Foto 1 de ${animal}` });
+  const image = care.getByRole("img", { name: `Foto 1 de ${animalName}` });
   await expect
     .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBeGreaterThan(0);
@@ -56,32 +56,32 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
   await check(care, "real-03-em-analise");
 
   // Coordenação, agora em duas ONGs, escolhe uma e publica.
-  const coord = await as(browser, `coordenacao@${A}.example`);
+  const coord = await as(browser, `coordinator@${A}.example`);
   await expect(coord.getByRole("heading", { name: "Qual ONG você vai acessar?" })).toBeVisible();
   await check(coord, "real-04-escolher-ong");
   await coord.getByRole("link", { name: "Acessar Patas do Vale" }).click();
   await coord.getByRole("link", { name: "Análise", exact: true }).click();
-  await expect(coord.getByRole("heading", { name: animal })).toBeVisible();
+  await expect(coord.getByRole("heading", { name: animalName })).toBeVisible();
   await check(coord, "real-05-analise");
-  await coord.getByRole("button", { name: `Publicar ${animal}` }).click();
-  await expect(coord.getByText(`${animal} foi publicada`, { exact: false })).toBeVisible();
+  await coord.getByRole("button", { name: `Publicar ${animalName}` }).click();
+  await expect(coord.getByText(`${animalName} foi publicada`, { exact: false })).toBeVisible();
   await check(coord, "real-06-publicado");
 
   // O interesse chega pelo catálogo (aqui, pelo mesmo endpoint público).
-  const publico = await request.get(`${API}/api/v1/public/${A}`);
-  const { data } = await publico.json();
+  const publicResponse = await request.get(`${API}/api/v1/public/${A}`);
+  const { data } = await publicResponse.json();
   const interest = await request.post(`${API}/api/v1/public/${A}/animals/${animalId}/interest`, {
     data: {
-      nome: interessado,
-      telefone,
-      maior_de_idade: true,
-      aviso_versao: data.aviso_versao,
+      name: applicant,
+      phone,
+      is_adult: true,
+      privacy_notice_version: data.privacy_notice_version,
     },
   });
   expect(interest.status()).toBe(201);
 
   await coord.getByRole("link", { name: "Interessados", exact: true }).click();
-  const card = coord.getByRole("heading", { name: interessado });
+  const card = coord.getByRole("heading", { name: applicant });
   const more = coord.getByRole("button", { name: "Carregar mais" });
   // A fila vem do mais antigo para o mais novo: o pedido novo está no fim.
   await expect(coord.getByRole("group", { name: "Situação" })).toBeVisible();
@@ -95,15 +95,15 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
   await coord.getByRole("link", { name: "Acessar Lar dos Bigodes" }).click();
   await expect(coord.getByRole("banner")).toContainText("Lar dos Bigodes");
   await expect(coord.getByRole("link", { name: /^Abrir/ }).first()).toBeVisible();
-  await expect(coord.getByText(animal)).toHaveCount(0);
+  await expect(coord.getByText(animalName)).toHaveCount(0);
   await check(coord, "real-08-outra-ong-animais");
   await coord.getByRole("link", { name: "Interessados", exact: true }).click();
   await expect(coord.getByRole("group", { name: "Situação" })).toBeVisible();
   await expect(coord.getByRole("status")).toHaveCount(0);
-  await expect(coord.getByText(interessado)).toHaveCount(0);
+  await expect(coord.getByText(applicant)).toHaveCount(0);
   await check(coord, "real-09-outra-ong-fila");
   await coord.getByRole("link", { name: "Dados de um interessado" }).click();
-  await coord.getByLabel("Telefone com DDD").fill(telefone);
+  await coord.getByLabel("Telefone com DDD").fill(phone);
   await coord.getByRole("button", { name: "Buscar" }).click();
   await expect(coord.getByText("Nenhum pedido com esse telefone nesta ONG.")).toBeVisible();
   await coord.goto(`/${B}/animais/${animalId}`);
@@ -111,7 +111,7 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
   await check(coord, "real-10-outra-ong-detalhe");
 
   // Quem é só da segunda ONG não alcança a primeira, nem pela API.
-  const careB = await as(browser, `cuidado@${B}.example`);
+  const careB = await as(browser, `care@${B}.example`);
   await careB.goto(`/${A}/animais/${animalId}`);
   await expect(careB.getByRole("heading", { name: "Não encontrado" })).toBeVisible();
   await check(careB, "real-11-sem-vinculo");
@@ -121,7 +121,7 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
 
   // Limpeza: apaga o pedido fictício e tira o animal do catálogo.
   await coord.goto(`/${A}/interessados/titular`);
-  await coord.getByLabel("Telefone com DDD").fill(telefone);
+  await coord.getByLabel("Telefone com DDD").fill(phone);
   await coord.getByRole("button", { name: "Buscar" }).click();
   await expect(coord.getByRole("heading", { name: "1 pedido encontrado" })).toBeVisible();
   await check(coord, "real-12-titular");
@@ -135,7 +135,7 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
   await expect(coord.getByText("Os dados deste interessado foram apagados.")).toBeVisible();
 
   await coord.goto(`/${A}/animais/${animalId}`);
-  await coord.getByLabel("Status do animal").selectOption("adotado");
+  await coord.getByLabel("Status do animal").selectOption("adopted");
   await coord.getByRole("button", { name: "Atualizar status" }).click();
   await expect(coord.getByText("Status atualizado.")).toBeVisible();
 });

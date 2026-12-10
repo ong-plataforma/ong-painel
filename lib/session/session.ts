@@ -2,12 +2,12 @@
 
 import useSWR, { useSWRConfig } from "swr";
 import { api, apiVoid, forgetSession, refreshCsrf } from "@/lib/api/client";
-import { envelope, sessaoSchema, type Sessao } from "@/lib/api/schemas";
+import { envelope, sessionSchema, type Session } from "@/lib/api/schemas";
 
 const KEY = "/auth/me";
 
 export function useSession() {
-  return useSWR(KEY, (path: string) => api(path, envelope(sessaoSchema)));
+  return useSWR(KEY, (path: string) => api(path, envelope(sessionSchema)));
 }
 
 /** Entrar e sair apagam todo o cache: nada de uma conta aparece na outra. */
@@ -17,9 +17,9 @@ export function useAuthActions() {
   const clear = () => [...cache.keys()].forEach((key) => cache.delete(key));
 
   return {
-    async login(email: string, password: string): Promise<Sessao> {
+    async login(email: string, password: string): Promise<Session> {
       await refreshCsrf();
-      const session = await api("/auth/login", envelope(sessaoSchema), {
+      const session = await api("/auth/login", envelope(sessionSchema), {
         method: "POST",
         body: { email, password },
       });

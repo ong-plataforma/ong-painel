@@ -42,12 +42,12 @@ export function PhotoGrid({
   }
 
   const failure =
-    rejected ?? (upload.error && (upload.error.fieldError("foto") ?? errorText(upload.error)));
+    rejected ?? (upload.error && (upload.error.fieldError("photo") ?? errorText(upload.error)));
 
   return (
     <Card>
       <h2 className="font-semibold">
-        Fotos ({animal.fotos.length} de {MAX_PHOTOS})
+        Fotos ({animal.photos.length} de {MAX_PHOTOS})
       </h2>
       <p className="text-sm text-muted">
         JPG, PNG ou WebP de até 5 MB. A localização e outros metadados são removidos no envio.
@@ -61,11 +61,11 @@ export function PhotoGrid({
         </Alert>
       )}
       <ul className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fill,minmax(120px,1fr))]">
-        {animal.fotos.map((photo, index) => (
+        {animal.photos.map((photo, index) => (
           <li key={photo.id} className="grid content-start gap-2">
             <img
               src={photo.url}
-              alt={`Foto ${index + 1} de ${animal.nome}`}
+              alt={`Foto ${index + 1} de ${animal.name}`}
               className="aspect-square w-full rounded-box border border-border object-cover"
             />
             <ConfirmDialog
@@ -83,9 +83,9 @@ export function PhotoGrid({
             />
           </li>
         ))}
-        {animal.fotos.length < MAX_PHOTOS && (
+        {animal.photos.length < MAX_PHOTOS && (
           <li>
-            <label className="grid aspect-square cursor-pointer place-items-center rounded-box border-2 border-dashed border-border-strong p-2 text-center text-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-foreground">
+            <label className="grid aspect-square cursor-pointer place-items-center rounded-box border-2 border-dashed border-border-strong p-2 text-center text-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring">
               <span>{upload.busy ? "Enviando…" : "Adicionar foto"}</span>
               <input
                 type="file"

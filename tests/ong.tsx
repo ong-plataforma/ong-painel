@@ -1,16 +1,16 @@
-import type { Vinculo } from "@/lib/api/schemas";
+import type { Membership } from "@/lib/api/schemas";
 import { OngProvider } from "@/lib/session/ong";
-import { vinculo } from "./factories";
+import { membership } from "./factories";
 import { navigation } from "./navigation";
 import { renderWithApi } from "./render";
 
 /** Renderiza uma tela dentro de uma ONG, com o perfil pedido. */
 export function renderInOng(
   ui: React.ReactElement,
-  extra: Partial<Vinculo> = {},
+  extra: Partial<Membership> = {},
   params: Record<string, string> = {},
 ) {
-  const ong = vinculo(extra);
+  const ong = membership(extra);
   navigation.params = { slug: ong.slug, ...params };
   return renderWithApi(<OngProvider value={ong}>{ui}</OngProvider>);
 }

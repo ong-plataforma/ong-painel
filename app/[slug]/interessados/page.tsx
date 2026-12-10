@@ -15,26 +15,31 @@ import { Select, Textarea } from "@/components/ui/input";
 import { errorText, useAction } from "@/lib/action";
 import { api } from "@/lib/api/client";
 import { useList } from "@/lib/api/list";
-import { envelope, pedidoSchema, type Pedido, type Situacao } from "@/lib/api/schemas";
+import {
+  adoptionRequestSchema,
+  envelope,
+  type AdoptionRequest,
+  type AdoptionRequestStatus,
+} from "@/lib/api/schemas";
 import { cn } from "@/lib/cn";
 import { formatDateTime, formatPhone } from "@/lib/format";
-import { SITUACAO } from "@/lib/labels";
+import { ADOPTION_REQUEST_STATUS } from "@/lib/labels";
 import { useOng } from "@/lib/session/ong";
 
-const FILTERS: [Situacao | "", string][] = [
+const FILTERS: [AdoptionRequestStatus | "", string][] = [
   ["", "Todos"],
-  ["novo", "Novos"],
-  ["conversa", "Em conversa"],
-  ["aprovado", "Aprovados"],
-  ["recusado", "Recusados"],
+  ["new", "Novos"],
+  ["contacted", "Em conversa"],
+  ["approved", "Aprovados"],
+  ["rejected", "Recusados"],
 ];
 
 export default function QueuePage() {
-  const { slug, perfil } = useOng();
-  const [situacao, setSituacao] = useState<Situacao | "">("");
+  const { slug, role } = useOng();
+  const [status, setStatus] = useState<AdoptionRequestStatus | "">("");
   const list = useList(
-    `/ongs/${slug}/adoption-requests${situacao ? `?situacao=${situacao}` : ""}`,
-    pedidoSchema,
+    `/ongs/${slug}/adoption-requests${status ? `?status=${status}` : ""}`,
+    adoptionRequestSchema,
   );
 
   return (
@@ -42,7 +47,7 @@ export default function QueuePage() {
       <PageHeader
         title="Interessados"
         actions={
-          perfil === "coordenacao" && (
+          role === "coordinator" && (
             <Link
               href={`/${slug}/interessados/titular`}
               className={buttonVariants({ variant: "secondary" })}
@@ -57,11 +62,12 @@ export default function QueuePage() {
           <button
             key={value}
             type="button"
-            aria-pressed={situacao === value}
-            onClick={() => setSituacao(value)}
+            aria-pressed={status === value}
+            onClick={() => setStatus(value)}
             className={cn(
-              "min-h-11 rounded-full border border-border-strong bg-surface px-4 text-sm",
-              situacao === value && "border-primary bg-primary text-primary-foreground",
+              "min-h-11 rounded-full border border-border-strong bg-surface px-4 text-sm text-foreground transition-colors duration-150 hover:bg-neutral-soft",
+              status === value &&
+                "border-primary bg-primary text-primary-foreground hover:bg-primary-hover",
             )}
           >
             {label}
@@ -74,7 +80,7 @@ export default function QueuePage() {
         errorTitle="Não foi possível carregar a fila."
         empty={
           <Card className="justify-items-center px-4 py-12 text-center">
-            {situacao ? (
+            {status ? (
               <p>Nenhum pedido com essa situação.</p>
             ) : (
               <>
@@ -87,30 +93,30 @@ export default function QueuePage() {
           </Card>
         }
       >
-        {(pedido) => <RequestCard pedido={pedido} slug={slug} onSaved={list.reload} />}
+        {(request) => <RequestCard request={request} slug={slug} onSaved={list.reload} />}
       </DataList>
     </>
   );
 }
 
 function RequestCard({
-  pedido,
+  request,
   slug,
   onSaved,
 }: {
-  pedido: Pedido;
+  request: AdoptionRequest;
   slug: string;
   onSaved: () => Promise<unknown>;
 }) {
   const action = useAction();
-  const [situacao, setSituacao] = useState(pedido.situacao);
-  const [anotacao, setAnotacao] = useState(pedido.anotacao ?? "");
-  const approving = situacao === "aprovado" && pedido.situacao !== "aprovado";
+  const [status, setStatus] = useState(request.status);
+  const [note, setNote] = useState(request.note ?? "");
+  const approving = status === "approved" && request.status !== "approved";
 
   async function save() {
-    await api(`/ongs/${slug}/adoption-requests/${pedido.id}`, envelope(pedidoSchema), {
+    await api(`/ongs/${slug}/adoption-requests/${request.id}`, envelope(adoptionRequestSchema), {
       method: "PATCH",
-      body: { situacao, anotacao: anotacao.trim() || null },
+      body: { status, note: note.trim() || null },
     });
     toast.success("Pedido salvo.");
     await onSaved();
@@ -123,7 +129,7 @@ function RequestCard({
       loading={action.busy && "Salvando…"}
       onClick={approving ? undefined : () => action.run(save)}
     >
-      Salvar<span className="sr-only"> pedido de {pedido.nome}</span>
+      Salvar<span className="sr-only"> pedido de {request.name}</span>
     </Button>
   );
 
@@ -131,13 +137,15 @@ function RequestCard({
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 break-words">
-          <h2 className="font-semibold">{pedido.nome}</h2>
+          <h2 className="font-semibold">{request.name}</h2>
           <div className="text-sm text-muted">
-            {formatPhone(pedido.telefone)} · quer adotar {pedido.animal_nome} ·{" "}
-            {formatDateTime(pedido.criado_em)}
+            {formatPhone(request.phone)} · quer adotar {request.animal_name} ·{" "}
+            {formatDateTime(request.created_at)}
           </div>
         </div>
-        <Badge tone={SITUACAO[pedido.situacao].tone}>{SITUACAO[pedido.situacao].label}</Badge>
+        <Badge tone={ADOPTION_REQUEST_STATUS[request.status].tone}>
+          {ADOPTION_REQUEST_STATUS[request.status].label}
+        </Badge>
       </div>
       {action.error && <Alert tone="danger" title={errorText(action.error)} />}
       <div className="grid gap-3 md:grid-cols-2">
@@ -145,11 +153,11 @@ function RequestCard({
           {(control) => (
             <Select
               {...control}
-              value={situacao}
-              onChange={(e) => setSituacao(e.target.value as Situacao)}
+              value={status}
+              onChange={(e) => setStatus(e.target.value as AdoptionRequestStatus)}
               className="self-start"
             >
-              {Object.entries(SITUACAO).map(([value, { label }]) => (
+              {Object.entries(ADOPTION_REQUEST_STATUS).map(([value, { label }]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
@@ -162,8 +170,8 @@ function RequestCard({
             <Textarea
               {...control}
               maxLength={1000}
-              value={anotacao}
-              onChange={(e) => setAnotacao(e.target.value)}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
             />
           )}
         </Field>
@@ -172,7 +180,7 @@ function RequestCard({
         <ConfirmDialog
           trigger={saveButton}
           title="Aprovar a adoção?"
-          description={`${pedido.animal_nome} passa a adotado e sai do catálogo. Os outros pedidos continuam na fila.`}
+          description={`${request.animal_name} passa a adotado e sai do catálogo. Os outros pedidos continuam na fila.`}
           confirmLabel="Aprovar adoção"
           loadingLabel="Aprovando…"
           onConfirm={save}

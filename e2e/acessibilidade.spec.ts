@@ -1,13 +1,13 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { campanha, membro, sessao } from "../tests/factories";
+import { campaign, member, session } from "../tests/factories";
 import { mockApi, shot } from "./mock";
 
 const base = "/ongs/ong-aurora";
-const rafa = membro({
+const rafa = member({
   id: "m2",
-  nome: "Rafa Exemplo",
+  name: "Rafa Exemplo",
   email: "rafa@exemplo.org",
-  perfil: "cuidado",
+  role: "care",
 });
 
 const overflow = (page: Page) =>
@@ -26,17 +26,17 @@ async function tabTo(page: Page, target: Locator): Promise<void> {
 }
 
 test("teclado: pular o menu, usar o diálogo e não perder o foco", async ({ page }) => {
-  let members = [membro(), rafa];
+  let members = [member(), rafa];
   await mockApi(page, {
-    "GET /auth/me": { body: { data: sessao() } },
+    "GET /auth/me": { body: { data: session() } },
     [`GET ${base}/members`]: () => ({ body: { data: members } }),
     [`GET ${base}/invitations`]: { body: { data: [] } },
     [`PATCH ${base}/members/m2`]: () => {
-      members = [membro(), { ...rafa, perfil: "financeiro" }];
+      members = [member(), { ...rafa, role: "finance" }];
       return { status: 204 };
     },
     [`DELETE ${base}/members/m2`]: () => {
-      members = [membro()];
+      members = [member()];
       return { status: 204 };
     },
   });
@@ -53,7 +53,7 @@ test("teclado: pular o menu, usar o diálogo e não perder o foco", async ({ pag
 
   const select = page.getByLabel("Perfil de Rafa Exemplo");
   await tabTo(page, select);
-  await select.selectOption("financeiro");
+  await select.selectOption("finance");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
   await expect(select).toBeFocused();
@@ -82,9 +82,9 @@ test("teclado: pular o menu, usar o diálogo e não perder o foco", async ({ pag
 test("teclado: o botão mantém o foco enquanto salva; texto ampliado sem rolagem", async ({
   page,
 }) => {
-  let current = campanha();
+  let current = campaign();
   await mockApi(page, {
-    "GET /auth/me": { body: { data: sessao() } },
+    "GET /auth/me": { body: { data: session() } },
     [`GET ${base}/campaigns`]: () => ({ body: { data: [current] } }),
     [`PATCH ${base}/campaigns/c1`]: (body) => {
       current = { ...current, ...(body as object) };

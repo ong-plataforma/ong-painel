@@ -14,11 +14,9 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { errorText, useAction } from "@/lib/action";
 import { api, ApiError, apiVoid } from "@/lib/api/client";
-import { conviteInfoSchema, envelope } from "@/lib/api/schemas";
-import { PERFIL_LABEL } from "@/lib/session/permissions";
+import { envelope, invitationInfoSchema, type InvitationInfo } from "@/lib/api/schemas";
+import { ROLE_LABEL } from "@/lib/session/permissions";
 import { useAuthActions } from "@/lib/session/session";
-
-type Info = ReturnType<typeof conviteInfoSchema.parse>;
 
 // O token vem no fragmento (nunca vai ao servidor) e sai da barra de endereço;
 // fica só em memória. Usado ou vencido, a API passa a responder 404.
@@ -37,8 +35,8 @@ export default function InvitationPage() {
     if (window.location.hash) window.history.replaceState(null, "", window.location.pathname);
   }, [token]);
 
-  const { data, error, mutate } = useSWR(token ? ["convite", token] : null, () =>
-    api("/auth/invitations/show", envelope(conviteInfoSchema), {
+  const { data, error, mutate } = useSWR(token ? ["invitation", token] : null, () =>
+    api("/auth/invitations/show", envelope(invitationInfoSchema), {
       method: "POST",
       body: { token },
     }),
@@ -78,27 +76,27 @@ export default function InvitationPage() {
   );
 }
 
-function Accept({ info, token }: { info: Info; token: string }) {
+function Accept({ info, token }: { info: InvitationInfo; token: string }) {
   const router = useRouter();
   const { login } = useAuthActions();
   const action = useAction();
-  const [errors, setErrors] = useState<{ nome?: string; password?: string }>({});
+  const [errors, setErrors] = useState<{ name?: string; password?: string }>({});
 
   async function accept(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
-    const nome = String(data.get("nome") ?? "").trim();
+    const name = String(data.get("name") ?? "").trim();
     const password = String(data.get("password") ?? "");
 
-    if (info.precisa_senha) {
+    if (info.needs_password) {
       const next = {
-        nome: nome ? undefined : "Informe o seu nome.",
+        name: name ? undefined : "Informe o seu nome.",
         password:
           password.length >= 10 ? undefined : "A senha precisa de pelo menos 10 caracteres.",
       };
       setErrors(next);
-      const first = next.nome ? "nome" : next.password ? "password" : null;
+      const first = next.name ? "name" : next.password ? "password" : null;
       if (first) {
         form.querySelector<HTMLInputElement>(`[name=${first}]`)?.focus();
         return;
@@ -108,9 +106,9 @@ function Accept({ info, token }: { info: Info; token: string }) {
     await action.run(async () => {
       await apiVoid("/auth/invitations/accept", {
         method: "POST",
-        body: info.precisa_senha ? { token, nome, password } : { token },
+        body: info.needs_password ? { token, name, password } : { token },
       });
-      if (info.precisa_senha) {
+      if (info.needs_password) {
         await login(info.email, password);
         router.replace("/");
       } else {
@@ -120,25 +118,25 @@ function Accept({ info, token }: { info: Info; token: string }) {
     });
   }
 
-  const nameError = errors.nome ?? action.error?.fieldError("nome");
+  const nameError = errors.name ?? action.error?.fieldError("name");
   const passwordError = errors.password ?? action.error?.fieldError("password");
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Convite para {info.ong_nome}</h1>
+      <h1 className="text-2xl font-semibold">Convite para {info.ong_name}</h1>
       <p className="break-words">
-        Você vai entrar como <strong>{PERFIL_LABEL[info.perfil]}</strong> com o e-mail{" "}
+        Você vai entrar como <strong>{ROLE_LABEL[info.role]}</strong> com o e-mail{" "}
         <strong>{info.email}</strong>.
       </p>
       {action.error && !nameError && !passwordError && (
         <Alert tone="danger" title={errorText(action.error)} />
       )}
       <form method="post" noValidate onSubmit={accept} className={cardClass}>
-        {info.precisa_senha ? (
+        {info.needs_password ? (
           <>
             <Field label="Seu nome" error={nameError}>
               {(control) => (
-                <Input {...control} name="nome" autoComplete="name" maxLength={120} required />
+                <Input {...control} name="name" autoComplete="name" maxLength={120} required />
               )}
             </Field>
             <Field label="Crie uma senha" help="Pelo menos 10 caracteres." error={passwordError}>
@@ -158,7 +156,7 @@ function Accept({ info, token }: { info: Info; token: string }) {
           <p>Você já tem conta. Aceite o convite e entre com a sua senha.</p>
         )}
         <Button type="submit" block loading={action.busy && "Aceitando…"}>
-          {info.precisa_senha ? "Criar conta e entrar" : "Aceitar convite"}
+          {info.needs_password ? "Criar conta e entrar" : "Aceitar convite"}
         </Button>
       </form>
     </>

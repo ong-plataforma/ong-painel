@@ -5,7 +5,7 @@ import { inPage, lastInviteToken, loginAs } from "./api";
 const A = "patas-do-vale";
 const stamp = Date.now().toString().slice(-6);
 const email = `convidado-${stamp}@exemplo.org`;
-const campanha = `Campanha fictícia ${stamp}`;
+const campaignName = `Campanha fictícia ${stamp}`;
 
 async function as(browser: Browser, login: string): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
@@ -14,10 +14,10 @@ async function as(browser: Browser, login: string): Promise<Page> {
 }
 
 type Ong = {
-  nome: string;
-  cor: string;
-  chave_pix: string | null;
-  tipo_chave_pix: string | null;
+  name: string;
+  color: string;
+  pix_key: string | null;
+  pix_key_type: string | null;
 };
 const readOng = async (page: Page) =>
   ((await inPage(page, "GET", `/ongs/${A}`)).body as { data: Ong }).data;
@@ -26,7 +26,7 @@ test("equipe real: convida, aceita pelo link, muda o perfil, remove e salva a ma
   browser,
 }) => {
   test.setTimeout(120_000);
-  const coord = await as(browser, `coordenacao@${A}.example`);
+  const coord = await as(browser, `coordinator@${A}.example`);
   // Convites fictícios deixados por uma rodada interrompida.
   const pending = (await inPage(coord, "GET", `/ongs/${A}/invitations`)).body as {
     data: { id: string; email: string }[];
@@ -52,7 +52,7 @@ test("equipe real: convida, aceita pelo link, muda o perfil, remove e salva a ma
 
   await coord.reload();
   const name = `Pessoa Convidada ${stamp}`;
-  await coord.getByLabel(`Perfil de ${name}`).selectOption("financeiro");
+  await coord.getByLabel(`Perfil de ${name}`).selectOption("finance");
   await coord.getByRole("button", { name: `Salvar perfil de ${name}` }).click();
   await expect(coord.getByRole("button", { name: `Salvar perfil de ${name}` })).toHaveCount(0);
   await coord.getByRole("button", { name: `Remover ${name}` }).click();
@@ -62,13 +62,13 @@ test("equipe real: convida, aceita pelo link, muda o perfil, remove e salva a ma
   const original = await readOng(coord);
   await coord.goto(`/${A}/marca`);
   try {
-    await coord.getByLabel("Nome da ONG").fill(`${original.nome} (teste)`);
+    await coord.getByLabel("Nome da ONG").fill(`${original.name} (teste)`);
     await coord.getByRole("button", { name: "Salvar marca" }).click();
     await expect(coord.getByText("Marca salva.")).toBeVisible();
     await expect(coord.getByRole("banner")).toContainText("(teste)");
     await check(coord, "real-12-marca");
   } finally {
-    const restored = await inPage(coord, "PATCH", `/ongs/${A}`, { nome: original.nome });
+    const restored = await inPage(coord, "PATCH", `/ongs/${A}`, { name: original.name });
     expect(restored.status).toBe(200);
   }
 });
@@ -77,15 +77,15 @@ test("doações reais: troca a chave Pix (e devolve) e cuida de uma campanha", a
   browser,
 }) => {
   test.setTimeout(120_000);
-  const finance = await as(browser, `financeiro@${A}.example`);
+  const finance = await as(browser, `finance@${A}.example`);
   const original = await readOng(finance);
   // Sem chave de origem não há como desfazer: a base de demonstração é compartilhada.
-  expect(original.chave_pix).not.toBeNull();
+  expect(original.pix_key).not.toBeNull();
 
   await finance.goto(`/${A}/pix`);
   const key = crypto.randomUUID();
   try {
-    await finance.getByLabel("Tipo de chave").selectOption("aleatoria");
+    await finance.getByLabel("Tipo de chave").selectOption("random");
     await finance.getByLabel("Chave Pix").fill(key);
     await finance.getByRole("button", { name: "Salvar chave" }).click();
     await finance.getByRole("alertdialog").getByRole("button", { name: "Trocar chave" }).click();
@@ -102,23 +102,23 @@ test("doações reais: troca a chave Pix (e devolve) e cuida de uma campanha", a
     await check(finance, "real-14-pix-recusado");
   } finally {
     const restored = await inPage(finance, "PUT", `/ongs/${A}/pix`, {
-      tipo_chave_pix: original.tipo_chave_pix,
-      chave_pix: original.chave_pix,
+      pix_key_type: original.pix_key_type,
+      pix_key: original.pix_key,
     });
     expect(restored.status).toBe(200);
   }
 
   await finance.goto(`/${A}/campanhas`);
   await finance.getByRole("button", { name: /^(Nova|Criar) campanha$/ }).click();
-  await finance.getByLabel("Título").fill(campanha);
+  await finance.getByLabel("Título").fill(campaignName);
   await finance.getByLabel("Meta (R$)").fill("1.000,00");
   await finance.getByRole("button", { name: "Criar campanha" }).click();
-  const card = finance.getByRole("listitem").filter({ hasText: campanha });
+  const card = finance.getByRole("listitem").filter({ hasText: campaignName });
   await card.getByLabel("Arrecadado até agora (R$)").fill("250,50");
-  await card.getByRole("button", { name: `Atualizar valor de ${campanha}` }).click();
+  await card.getByRole("button", { name: `Atualizar valor de ${campaignName}` }).click();
   await expect(card).toContainText("(25%)");
   await check(finance, "real-15-campanhas");
   // Não há como apagar campanha: fica encerrada, fora do catálogo.
-  await card.getByRole("button", { name: `Encerrar ${campanha}` }).click();
+  await card.getByRole("button", { name: `Encerrar ${campaignName}` }).click();
   await expect(card).toContainText("Encerrada");
 });

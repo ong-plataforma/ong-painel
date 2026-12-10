@@ -1,26 +1,39 @@
-/* Tokens do painel. Fonte documentada em ../../DESIGN.md. Na implementação, viram o tema do Tailwind em app/globals.css. */
+/* Tokens do painel (Figma aprovado + ADR-0008/0009). Na implementação, viram o tema do Tailwind em app/globals.css. */
 @import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap");
 
 :root {
-  --background: #fafaf9;
+  color-scheme: light dark;
+  --background: #fafafa;
   --surface: #ffffff;
-  --foreground: #1c1917;
-  --muted: #57534e;
-  --border: #e7e5e4;
-  --border-strong: #78716c;
-  --primary: #1c1917;
-  --primary-hover: #44403c;
-  --primary-foreground: #ffffff;
-  --accent: #0f766e; /* cor da ONG; só como preenchimento */
-  --accent-foreground: #ffffff; /* #000000 ou #FFFFFF, o de maior contraste */
+  --neutral-soft: #f4f4f5;
+  --foreground: #0a0a0a;
+  --muted: #52525b;
+  --border: #e4e4e7;
+  --border-strong: #71717a;
+  --accent: #18181b;
+  --accent-hover: #4b4b4d;
+  --accent-pressed: #626264;
+  --accent-soft: #e3e3e4;
+  --accent-border: #18181b;
+  --accent-text: #18181b;
+  --accent-foreground: #ffffff;
+  --focus-ring: #18181b;
+  --primary: var(--accent);
+  --primary-hover: var(--accent-hover);
+  --primary-pressed: var(--accent-pressed);
+  --primary-foreground: var(--accent-foreground);
   --success: #15803d;
   --success-soft: #f0fdf4;
-  --warning: #92400e;
-  --warning-soft: #fffbeb;
+  --warning: #a16207;
+  --warning-soft: #fefce8;
   --danger: #b91c1c;
+  --danger-hover: #991b1b;
+  --danger-pressed: #7f1d1d;
   --danger-soft: #fef2f2;
-  --neutral-soft: #f5f5f4;
-  --focus-ring: #1c1917;
+  --on-danger: #ffffff;
+  --info: #1d4ed8;
+  --info-soft: #eff6ff;
+  --overlay: rgb(10 10 10 / 0.5);
   --radius: 12px;
   --radius-full: 999px;
   --space-1: 4px;
@@ -31,6 +44,41 @@
   --space-8: 32px;
   --space-12: 48px;
   --space-16: 64px;
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --motion-slow: 300ms;
   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --surface: #111111;
+    --neutral-soft: #1a1a1a;
+    --foreground: #fafafa;
+    --muted: #a1a1aa;
+    --border: #27272a;
+    --border-strong: #71717a;
+    --accent: #fafafa;
+    --accent-hover: #c3c3c3;
+    --accent-pressed: #aaaaaa;
+    --accent-soft: #3b3b3b;
+    --accent-border: #fafafa;
+    --accent-text: #fafafa;
+    --accent-foreground: #0a0a0a;
+    --focus-ring: #fafafa;
+    --success: #4ade80;
+    --success-soft: #052e16;
+    --warning: #facc15;
+    --warning-soft: #422006;
+    --danger: #f87171;
+    --danger-hover: #fca5a5;
+    --danger-pressed: #fecaca;
+    --danger-soft: #450a0a;
+    --on-danger: #0a0a0a;
+    --info: #60a5fa;
+    --info-soft: #172554;
+    --overlay: rgb(0 0 0 / 0.7);
+  }
 }

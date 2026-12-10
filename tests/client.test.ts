@@ -5,7 +5,7 @@ import { api, ApiError, apiVoid, setUnauthorizedHandler } from "@/lib/api/client
 import { envelope } from "@/lib/api/schemas";
 import { csrf, problem, server, url } from "./server";
 
-const nome = envelope(z.object({ nome: z.string() }));
+const nameSchema = envelope(z.object({ name: z.string() }));
 
 describe("cliente da API", () => {
   it("busca o cookie CSRF e envia o token decodificado nas escritas", async () => {
@@ -52,11 +52,11 @@ describe("cliente da API", () => {
   });
 
   it("entrega os erros por campo do 422", async () => {
-    server.use(http.get(url("/x"), () => problem(422, { errors: { nome: ["Informe o nome."] } })));
+    server.use(http.get(url("/x"), () => problem(422, { errors: { name: ["Informe o nome."] } })));
 
-    const error = await api("/x", nome).catch((e: ApiError) => e);
+    const error = await api("/x", nameSchema).catch((e: ApiError) => e);
 
-    expect((error as ApiError).fieldError("nome")).toBe("Informe o nome.");
+    expect((error as ApiError).fieldError("name")).toBe("Informe o nome.");
   });
 
   it("avisa que a sessão expirou só depois de já ter havido uma", async () => {
@@ -64,18 +64,18 @@ describe("cliente da API", () => {
     setUnauthorizedHandler(handler);
     server.use(http.get(url("/x"), () => problem(401)));
 
-    await api("/x", nome).catch(() => {});
-    server.use(http.get(url("/y"), () => HttpResponse.json({ data: { nome: "ok" } })));
-    await api("/y", nome);
-    await api("/x", nome).catch(() => {});
+    await api("/x", nameSchema).catch(() => {});
+    server.use(http.get(url("/y"), () => HttpResponse.json({ data: { name: "ok" } })));
+    await api("/y", nameSchema);
+    await api("/x", nameSchema).catch(() => {});
 
     expect(handler.mock.calls).toEqual([[false], [true]]);
   });
 
   it("recusa resposta fora do contrato sem vazar o conteúdo", async () => {
-    server.use(http.get(url("/x"), () => HttpResponse.json({ data: { nome: 41999990000 } })));
+    server.use(http.get(url("/x"), () => HttpResponse.json({ data: { name: 41999990000 } })));
 
-    const error = await api("/x", nome).catch((e: ApiError) => e);
+    const error = await api("/x", nameSchema).catch((e: ApiError) => e);
 
     expect((error as ApiError).status).toBe(0);
     expect(String((error as ApiError).message)).not.toContain("41999990000");
@@ -84,6 +84,6 @@ describe("cliente da API", () => {
   it("trata falha de rede", async () => {
     server.use(http.get(url("/x"), () => HttpResponse.error()));
 
-    await expect(api("/x", nome)).rejects.toMatchObject({ status: 0 });
+    await expect(api("/x", nameSchema)).rejects.toMatchObject({ status: 0 });
   });
 });
