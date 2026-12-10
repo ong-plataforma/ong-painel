@@ -45,17 +45,18 @@ Status: provisório, pendente de revisão (2026-12-08).
 
 ## 5. Rastreabilidade
 
-| História | Critério de aceite (resumo)                                        | Teste                                                                  | Nível                     |
-| -------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------- |
-| US-01    | vê só as próprias ONGs; outra ONG pela URL mostra "não encontrado" | `e2e/entrar.spec.ts`                                                   | E2E                       |
-| US-02    | convite aceito dá o perfil; última coordenação não sai             | `e2e/equipe.spec.ts`, `tests/equipe.test.tsx`                          | E2E, integração           |
-| US-03    | marca salva; texto legível sobre a cor                             | `e2e/ong.spec.ts`, `tests/contraste.test.ts`                           | E2E, unitário             |
-| US-04    | rascunho enviado para análise; limites de foto                     | `e2e/publicacao.spec.ts`, `tests/animal-form.test.tsx`                 | E2E, integração           |
-| US-05    | publicar ou devolver com motivo visível                            | `e2e/publicacao.spec.ts`                                               | E2E                       |
-| US-08    | aprovar marca adotado; financeiro não vê a fila                    | `e2e/fila.spec.ts`                                                     | E2E                       |
-| US-09    | buscar, exportar e apagar sem telefone na URL                      | `e2e/titular.spec.ts`                                                  | E2E                       |
-| US-10    | só CNPJ ou aleatória; confirmação e histórico                      | `e2e/ong.spec.ts`, `tests/financeiro.test.tsx`                         | E2E, integração           |
-| US-11    | meta e arrecadado em reais, enviados em centavos                   | `e2e/ong.spec.ts`, `tests/financeiro.test.tsx`, `tests/format.test.ts` | E2E, integração, unitário |
+| História | Critério de aceite (resumo)                                                                                                              | Teste                                                                  | Nível                     |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------- |
+| US-01    | vê só as próprias ONGs; outra ONG pela URL mostra "não encontrado"                                                                       | `e2e/entrar.spec.ts`                                                   | E2E                       |
+| US-01    | menu só com as seções do perfil; trocar de ONG pelo menu (TC-UC003-01 e 03); gaveta abaixo de 1024 px, em 768, 390 e 320, claro e escuro | `e2e/menu.spec.ts`, `tests/menu.test.tsx`, `tests/session.test.ts`     | E2E, integração, unitário |
+| US-02    | convite aceito dá o perfil; última coordenação não sai                                                                                   | `e2e/equipe.spec.ts`, `tests/equipe.test.tsx`                          | E2E, integração           |
+| US-03    | marca salva; texto legível sobre a cor                                                                                                   | `e2e/ong.spec.ts`, `tests/contraste.test.ts`                           | E2E, unitário             |
+| US-04    | rascunho enviado para análise; limites de foto                                                                                           | `e2e/publicacao.spec.ts`, `tests/animal-form.test.tsx`                 | E2E, integração           |
+| US-05    | publicar ou devolver com motivo visível                                                                                                  | `e2e/publicacao.spec.ts`                                               | E2E                       |
+| US-08    | aprovar marca adotado; financeiro não vê a fila                                                                                          | `e2e/fila.spec.ts`                                                     | E2E                       |
+| US-09    | buscar, exportar e apagar sem telefone na URL                                                                                            | `e2e/titular.spec.ts`                                                  | E2E                       |
+| US-10    | só CNPJ ou aleatória; confirmação e histórico                                                                                            | `e2e/ong.spec.ts`, `tests/financeiro.test.tsx`                         | E2E, integração           |
+| US-11    | meta e arrecadado em reais, enviados em centavos                                                                                         | `e2e/ong.spec.ts`, `tests/financeiro.test.tsx`, `tests/format.test.ts` | E2E, integração, unitário |
 
 ## 6. Comandos
 

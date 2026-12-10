@@ -19,7 +19,7 @@ Mudança em token ou componente atualiza este arquivo no mesmo PR. Telas e prot�
 ## 2. Princípios de design
 
 1. Texto antes de ícone: toda ação tem rótulo escrito.
-2. Uma ONG por vez, sempre visível: o nome e a cor da ONG ficam no topo de toda tela dela.
+2. Uma ONG por vez, sempre visível: o nome e a cor da ONG ficam no topo de toda tela dela (do menu lateral no computador, da barra superior no tablet e no celular).
 3. Consequência antes da ação: o que sai do catálogo, avisa por e-mail ou apaga dado é dito antes de confirmar.
 4. Nunca esconder erro: diz o que houve e o que fazer.
 5. Funciona no celular com uma mão.
@@ -62,7 +62,7 @@ Tema claro por padrão e modo escuro automático pela preferência do sistema (`
 
 #### Cor da ONG (ADR-0008)
 
-- A cor-base informada pela ONG nunca é alterada; vale na faixa do topo, no selo com a inicial, nos botões primários e na barra de campanha.
+- A cor-base informada pela ONG nunca é alterada; vale no selo com a inicial, nos botões primários e na barra de campanha.
 - Todos os papéis derivados (`accent-hover`, `accent-pressed`, `accent-soft`, `accent-border`, `focus-ring`, `accent-text`, `accent-foreground`) são calculados por `lib/contraste.ts` para claro e escuro, e alternam via CSS (`.ong-brand`).
 - Antes de ir para `style`, o valor é validado com `^#[0-9a-fA-F]{6}$`; inválido cai no padrão (`#0f766e`).
 - `accent-foreground`: escolhe `#0a0a0a` ou `#ffffff` (o de maior contraste sobre a base; se ambos ficarem abaixo de 4,5:1 numa faixa intermediária, cai em `#000000`).
@@ -89,8 +89,8 @@ Medida de linha até 70 caracteres. Campos com 16 px, para o iOS não ampliar a 
 ### 3.3 Espaçamento e layout
 
 - Escala de 4 px: 4, 8, 12, 16, 24, 32, 48, 64.
-- Conteúdo com largura máxima de 1040 px; menu lateral de 224 px.
-- Breakpoint principal `md` 768 px, mobile-first. Abaixo dele o menu lateral vira o menu recolhível "Menu" e as grades viram uma coluna.
+- Conteúdo com largura máxima de 1040 px; menu lateral de 256 px.
+- Breakpoint principal `md` 768 px, mobile-first: abaixo dele as grades viram uma coluna. O menu lateral é fixo a partir de `lg` 1024 px; abaixo disso (tablet e celular) vira uma gaveta aberta pelo botão de três riscos.
 - Densidade confortável. Alvo de toque mínimo de 44 x 44 px.
 
 ### 3.4 Forma e elevação
@@ -106,7 +106,7 @@ Medida de linha até 70 caracteres. Campos com 16 px, para o iOS não ampliar a 
 
 ### 3.6 Iconografia e imagem
 
-- Ícones: lucide (padrão do shadcn/ui), 20 px, traço 2, sempre ao lado de texto ou com nome acessível. Os protótipos não usam ícones.
+- Ícones: lucide (`lucide-react`, padrão do shadcn/ui), 16 px, traço 2, na cor do rótulo, sempre ao lado de texto; só os botões de abrir e fechar o menu usam o ícone sozinho (20 px, com nome acessível). Menu: Animais `paw-print`, Análise `clipboard-check`, Interessados `heart`, Titulares `shield`, Pessoas `users`, Marca `palette`, Pix `qr-code`, Campanhas `megaphone`, Trocar de ONG `refresh-cw`, Sair `log-out`.
 - Fotos de animal em 1:1 com `object-fit: cover`; a primeira é a capa. Texto alternativo: "Foto N de <nome>".
 - Exemplos e testes usam ilustrações próprias, nunca imagem de terceiros.
 
@@ -114,22 +114,22 @@ Medida de linha até 70 caracteres. Campos com 16 px, para o iOS não ampliar a 
 
 Estados obrigatórios: padrão, hover, foco visível, pressionado, desabilitado, carregando, erro e vazio, quando fizer sentido. Base: shadcn/ui em `components/ui/`.
 
-| Componente                                          | Variantes                                   | Estados próprios                                                                          | Código previsto                                 | Teste                |
-| --------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------- | -------------------- |
-| Botão                                               | primário, secundário, destrutivo (contorno) | carregando troca o rótulo ("Salvando…"), ignora cliques e mantém o foco (`aria-disabled`) | `components/ui/button.tsx`                      | componente + a11y    |
-| Campo de texto, área de texto                       | com ajuda, com erro                         | erro ligado por `aria-describedby`                                                        | `components/ui/field.tsx`, `input.tsx`          | componente + a11y    |
-| Seleção (select, checkbox, seletor de cor, arquivo) | nativa onde bastar                          | desabilitado, erro                                                                        | `components/ui/`                                | componente + a11y    |
-| Cartão e linha de lista                             | cartão, linha                               |                                                                                           | `components/ui/card.tsx`                        | visual               |
-| Lista paginada                                      | com "Carregar mais"                         | vazio, filtro sem resultado, carregando, erro                                             | `components/data-list.tsx`                      | integração           |
-| Navegação                                           | lateral e "Menu" no celular                 | item ativo (negrito, fundo, marcador); pular menu                                         | `components/app-shell.tsx`                      | E2E                  |
-| Filtros                                             | seleção ou pílulas                          | ativo                                                                                     | nas telas (`Field` + `Select`; pílulas na fila) | integração           |
-| Diálogo de confirmação                              | neutro, destrutivo, com campo               | carregando, erro                                                                          | `components/ui/alert-dialog.tsx`                | componente + a11y    |
-| Aviso (inline) e toast                              | informação, sucesso, atenção, erro          |                                                                                           | `components/ui/alert.tsx`; toast com `sonner`   | componente           |
-| Selo                                                | neutro, sucesso, atenção, erro              |                                                                                           | `components/ui/badge.tsx`                       | visual               |
-| Esqueleto                                           | linha, bloco                                |                                                                                           | `components/ui/skeleton.tsx`                    | visual               |
-| Selo da ONG                                         | logo ou inicial                             | sem logo                                                                                  | `components/ong-mark.tsx`                       | unitário (contraste) |
-| Envio de fotos                                      | grade de até 6                              | enviando, erro por arquivo, limite atingido                                               | `components/photo-grid.tsx`                     | integração           |
-| Barra de campanha                                   |                                             | 0% a 100% (a barra não passa de 100%)                                                     | `components/campaign-progress.tsx`              | unitário             |
+| Componente                                          | Variantes                                                                              | Estados próprios                                                                                                                           | Código previsto                                 | Teste                |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- | -------------------- |
+| Botão                                               | primário, secundário, destrutivo (contorno), fantasma (sem borda, texto na cor da ONG) | carregando troca o rótulo ("Salvando…"), ignora cliques e mantém o foco (`aria-disabled`)                                                  | `components/ui/button.tsx`                      | componente + a11y    |
+| Campo de texto, área de texto                       | com ajuda, com erro                                                                    | erro ligado por `aria-describedby`                                                                                                         | `components/ui/field.tsx`, `input.tsx`          | componente + a11y    |
+| Seleção (select, checkbox, seletor de cor, arquivo) | nativa onde bastar                                                                     | desabilitado, erro                                                                                                                         | `components/ui/`                                | componente + a11y    |
+| Cartão e linha de lista                             | cartão, linha                                                                          |                                                                                                                                            | `components/ui/card.tsx`                        | visual               |
+| Lista paginada                                      | com "Carregar mais"                                                                    | vazio, filtro sem resultado, carregando, erro                                                                                              | `components/data-list.tsx`                      | integração           |
+| Navegação                                           | menu lateral; gaveta abaixo de 1024 px                                                 | item ativo (peso, fundo `accent-soft`, `aria-current`); rodapé com nome, perfil, "Trocar de ONG" (só com mais de uma) e "Sair"; pular menu | `components/app-shell.tsx`                      | integração + E2E     |
+| Filtros                                             | seleção ou pílulas                                                                     | ativo                                                                                                                                      | nas telas (`Field` + `Select`; pílulas na fila) | integração           |
+| Diálogo de confirmação                              | neutro, destrutivo, com campo                                                          | carregando, erro                                                                                                                           | `components/ui/alert-dialog.tsx`                | componente + a11y    |
+| Aviso (inline) e toast                              | informação, sucesso, atenção, erro                                                     |                                                                                                                                            | `components/ui/alert.tsx`; toast com `sonner`   | componente           |
+| Selo                                                | neutro, sucesso, atenção, erro                                                         |                                                                                                                                            | `components/ui/badge.tsx`                       | visual               |
+| Esqueleto                                           | linha, bloco                                                                           |                                                                                                                                            | `components/ui/skeleton.tsx`                    | visual               |
+| Selo da ONG                                         | logo ou inicial                                                                        | sem logo                                                                                                                                   | `components/ong-mark.tsx`                       | unitário (contraste) |
+| Envio de fotos                                      | grade de até 6                                                                         | enviando, erro por arquivo, limite atingido                                                                                                | `components/photo-grid.tsx`                     | integração           |
+| Barra de campanha                                   |                                                                                        | 0% a 100% (a barra não passa de 100%)                                                                                                      | `components/campaign-progress.tsx`              | unitário             |
 
 Selos de domínio: publicação (Rascunho neutro, Em análise atenção, Publicado sucesso); situação do pedido (Novo atenção, Em conversa neutro, Aprovado sucesso, Recusado erro); status do animal (neutro).
 
@@ -182,3 +182,4 @@ Selos de domínio: publicação (Rascunho neutro, Em análise atenção, Publica
 
 - 2026-12-08: primeira proposta de identidade, tokens, componentes e protótipos.
 - 2026-12-10: modo escuro por preferência do sistema, tokens alinhados ao Figma aprovado e derivação da cor da ONG nos dois temas (ADR-0001, ADR-0008, ADR-0009).
+- 2026-12-10: menu do Figma aprovado: ícones, rodapé com a pessoa e "Trocar de ONG", gaveta no tablet e no celular, itens por perfil com Titulares; saiu a faixa colorida do topo (#22).

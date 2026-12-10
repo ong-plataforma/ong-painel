@@ -92,7 +92,7 @@ Telas com axe e as três larguras: entrar, convite, escolher ONG, animais, formu
 2. Passada com leitor de tela real antes do primeiro uso por uma ONG.
 3. Decidir sobre o 2.4.5.
 4. Fotos dos animais usam descrição genérica ("Foto 1 de Nina"); o contrato não tem campo de texto alternativo.
-5. Em 320 px, o aviso temporário no topo cobre por alguns segundos o cabeçalho, inclusive o link "Trocar de ONG".
+5. Em 320 px, o aviso temporário no topo cobre por alguns segundos a barra superior, inclusive o botão que abre o menu.
 6. Cada erro de campo é um `alert`: um envio com vários campos inválidos gera vários anúncios. Conferir com leitor de tela se ajuda ou atrapalha.
 
 ## Contraste dos tokens
