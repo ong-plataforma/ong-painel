@@ -9,7 +9,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
 import { useAction } from "@/lib/action";
-import { apiVoid } from "@/lib/api/client";
+import { ApiError, apiVoid } from "@/lib/api/client";
 import { checkNewPassword, type NewPasswordErrors } from "@/lib/password";
 
 // Como no convite: o token vem no fragmento (nunca vai ao servidor), sai da barra
@@ -46,7 +46,13 @@ export default function NewPasswordPage() {
       return;
     }
     await action.run(async () => {
-      await apiVoid("/auth/password/reset", { method: "POST", body: { token, password } });
+      try {
+        await apiVoid("/auth/password/reset", { method: "POST", body: { token, password } });
+      } catch (error) {
+        // Token morto não fica na memória: voltar a esta tela mostra o link vencido.
+        if (error instanceof ApiError && error.status === 404) captured = "";
+        throw error;
+      }
       captured = "";
       setDone(true);
     });

@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { cleanup, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import NewPasswordPage from "@/app/nova-senha/page";
@@ -127,6 +127,11 @@ describe("nova senha", () => {
       "href",
       "/recuperar-senha",
     );
+
+    // De volta à tela sem o fragmento, o token morto não reaparece.
+    cleanup();
+    renderWithApi(<NewPasswordPage />);
+    expect(screen.getByRole("alert")).toHaveTextContent("Link vencido ou já usado");
   });
 
   it("no 422 mostra o erro no campo e o token continua valendo", async () => {
