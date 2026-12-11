@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { ChevronRight } from "lucide-react";
 import { LogoutButton } from "@/components/app-shell";
-import { OngMark } from "@/components/ong-mark";
 import { SessionWarning } from "@/components/session-warning";
-import { DocumentTitle, ErrorState, Standalone } from "@/components/states";
-import { buttonVariants } from "@/components/ui/button";
+import { DocumentTitle, ErrorState, PlatformMark } from "@/components/states";
 import { Card } from "@/components/ui/card";
 import { Loading } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
+import { ongInitials } from "@/lib/ong-initials";
 import { homeFor, ROLE_LABEL } from "@/lib/session/permissions";
 import { useSession } from "@/lib/session/session";
 
@@ -39,37 +39,47 @@ export default function ChooseOngPage() {
     }
     return (
       <>
-        <h1 className="text-2xl font-semibold">Qual ONG você vai acessar?</h1>
+        <div className="grid gap-1">
+          <h1 className="text-2xl font-semibold">Escolha a ONG</h1>
+          <p className="text-muted">Você faz parte destas ONGs. Escolha qual painel abrir.</p>
+        </div>
         <ul className="grid gap-2">
           {data.ongs.map((ong) => (
-            <li
-              key={ong.slug}
-              className="flex flex-wrap items-center gap-3 rounded-box border border-border bg-surface px-4 py-3"
-            >
-              <OngMark name={ong.name} color={ong.color} logoUrl={ong.logo_url} />
-              <div className="min-w-0 flex-1 break-words">
-                <strong>{ong.name}</strong>
-                <div className="text-sm text-muted">{ROLE_LABEL[ong.role]}</div>
-              </div>
+            <li key={ong.slug}>
               <Link
                 href={homeFor(ong.slug, ong.role)}
-                className={buttonVariants({ variant: "secondary" })}
+                className="flex items-center gap-3 rounded-box border border-border bg-surface px-4 py-3 transition-colors hover:bg-neutral-soft"
               >
-                Acessar<span className="sr-only"> {ong.name}</span>
+                <span
+                  aria-hidden="true"
+                  className="grid size-10 flex-none place-items-center rounded-md bg-neutral-soft text-sm font-semibold text-muted"
+                >
+                  {ongInitials(ong.name)}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium break-words text-foreground">{ong.name}</span>
+                  <span className="block text-sm text-muted">{ROLE_LABEL[ong.role]}</span>
+                </span>
+                <ChevronRight aria-hidden="true" size={16} className="flex-none text-muted" />
               </Link>
             </li>
           ))}
         </ul>
-        <LogoutButton className="justify-self-start text-sm" />
       </>
     );
   }
 
   return (
-    <Standalone>
+    <>
       <DocumentTitle title="Escolher ONG" />
-      {content()}
-      {data && <SessionWarning session={data} />}
-    </Standalone>
+      <header className="flex items-center justify-between border-b border-border bg-surface px-4 py-3">
+        <PlatformMark compact />
+        <LogoutButton />
+      </header>
+      <main className="mx-auto grid w-full max-w-100 grid-cols-1 gap-4 px-4 py-10">
+        {content()}
+        {data && <SessionWarning session={data} />}
+      </main>
+    </>
   );
 }

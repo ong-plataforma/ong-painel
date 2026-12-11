@@ -115,7 +115,7 @@ describe("marca: logo", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Imagem com dimensões não suportadas.",
     );
-    expect(screen.getByAltText("Logo atual da ONG")).toHaveAttribute("src", PIXEL);
+    expect(screen.getByText("Logo cadastrado no catálogo.")).toBeVisible();
   });
 
   it("desabilita Salvar enquanto o logo está sendo enviado", async () => {

@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 // 16 px nos campos para o iOS não ampliar a tela.
@@ -12,6 +13,16 @@ export function Textarea({ className, ...props }: React.ComponentProps<"textarea
   return <textarea className={cn(control, "min-h-24 resize-y", className)} {...props} />;
 }
 
+// Select nativo (teclado, leitor de tela e seletor do celular), desenhado como
+// a caixa do Figma: sem a seta do sistema e com um chevron à direita.
 export function Select({ className, ...props }: React.ComponentProps<"select">) {
-  return <select className={cn(control, className)} {...props} />;
+  return (
+    <div className="relative w-full">
+      <select className={cn(control, "appearance-none pr-9", className)} {...props} />
+      <ChevronDown
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted"
+      />
+    </div>
+  );
 }

@@ -20,10 +20,10 @@ describe("Pix", () => {
       server.use(...reads);
       const { user } = renderInOng(<PixPage />, { role: "finance" });
 
-      await user.type(await screen.findByLabelText("Chave Pix"), `${key}{Enter}`);
+      await user.type(await screen.findByLabelText("Nova chave"), `${key}{Enter}`);
 
       expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-      expect(screen.getByLabelText("Chave Pix")).toHaveAccessibleDescription(
+      expect(screen.getByLabelText("Nova chave")).toHaveAccessibleDescription(
         /Use um CNPJ ou uma chave aleatória\.$/,
       );
     },
@@ -40,13 +40,13 @@ describe("Pix", () => {
     );
     const { user } = renderInOng(<PixPage />, { role: "finance" });
 
-    await user.type(await screen.findByLabelText("Chave Pix"), "11.222.333/0001-00");
-    await user.click(screen.getByRole("button", { name: "Salvar chave" }));
+    await user.type(await screen.findByLabelText("Nova chave"), "11.222.333/0001-00");
+    await user.click(screen.getByRole("button", { name: "Trocar chave" }));
     expect(screen.getByRole("alertdialog")).toHaveTextContent("11.222.333/0001-00");
     await user.click(screen.getByRole("button", { name: "Trocar chave" }));
 
     await waitFor(() =>
-      expect(screen.getByLabelText("Chave Pix")).toHaveAccessibleDescription(
+      expect(screen.getByLabelText("Nova chave")).toHaveAccessibleDescription(
         /Informe um CNPJ válido\.$/,
       ),
     );

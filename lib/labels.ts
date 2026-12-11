@@ -35,7 +35,7 @@ export const ANIMAL_STATUS: Record<AnimalStatus, string> = {
 
 export const PUBLICATION: Record<PublicationStatus, { label: string; tone: Tone }> = {
   draft: { label: "Rascunho", tone: "neutral" },
-  review: { label: "Em análise", tone: "warning" },
+  review: { label: "Em análise", tone: "info" },
   published: { label: "Publicado", tone: "success" },
 };
 
@@ -57,7 +57,7 @@ export const ADOPTION_REQUEST_STATUS: Record<AdoptionRequestStatus, { label: str
     new: { label: "Novo", tone: "info" },
     contacted: { label: "Em conversa", tone: "warning" },
     approved: { label: "Aprovado", tone: "success" },
-    rejected: { label: "Recusado", tone: "danger" },
+    rejected: { label: "Recusado", tone: "neutral" },
   };
 
 /** "Cão · macho · porte médio · cerca de 2 anos" */

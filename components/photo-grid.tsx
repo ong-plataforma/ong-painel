@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Trash2 } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
@@ -155,7 +156,8 @@ export function PhotoGrid({
                   )}
                   <ConfirmDialog
                     trigger={
-                      <Button variant="destructive">
+                      <Button variant="secondary">
+                        <Trash2 aria-hidden="true" size={16} />
                         Remover<span className="sr-only"> foto {index + 1}</span>
                       </Button>
                     }

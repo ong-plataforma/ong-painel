@@ -17,7 +17,7 @@ export default function NewAnimalPage() {
 
   return (
     <>
-      <PageHeader title="Novo animal" back={{ href: list, label: "Voltar para animais" }}>
+      <PageHeader title="Novo animal" back={{ href: list, label: "Animais" }}>
         <p className="text-muted">Cadastre o animal. Ele fica como rascunho até a análise.</p>
       </PageHeader>
       <AnimalForm

@@ -170,12 +170,15 @@ describe("titular: o telefone buscado fica na tela", () => {
     );
   });
 
-  it("mostra o telefone no título e no diálogo de apagar", async () => {
+  it("mostra o telefone só no diálogo de apagar (o título dos pedidos não repete o número)", async () => {
     const { user } = renderInOng(<DataSubjectPage />);
     await user.type(screen.getByLabelText("Telefone do titular"), "00900000001");
     await user.click(screen.getByRole("button", { name: "Buscar" }));
 
-    expect(await screen.findByText("(00) 90000-0001")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "1 pedido deste telefone" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("(00) 90000-0001")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Apagar dados" }));
     expect(screen.getByRole("alertdialog")).toHaveTextContent("Titular (00) 90000-0001");
   });
@@ -192,11 +195,13 @@ describe("titular: o telefone buscado fica na tela", () => {
     const phone = screen.getByLabelText("Telefone do titular");
     await user.type(phone, "00900000001");
     await user.click(screen.getByRole("button", { name: "Buscar" }));
-    await screen.findByText("(00) 90000-0001");
+    await screen.findByRole("heading", { name: "1 pedido deste telefone" });
 
     await user.type(phone, "9");
 
-    expect(screen.queryByText("(00) 90000-0001")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "1 pedido deste telefone" }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Exportar" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Apagar dados" })).not.toBeInTheDocument();
     expect(exported).toEqual([]);

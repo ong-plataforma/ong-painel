@@ -10,7 +10,7 @@ export function DocumentTitle({ title }: { title: string }) {
   return <title>{`${title} · ${PRODUCT}`}</title>;
 }
 
-function PlatformMark({ compact }: { compact?: boolean }) {
+export function PlatformMark({ compact }: { compact?: boolean }) {
   return (
     <div className={compact ? "flex items-center gap-2" : "flex items-center gap-3"}>
       <span

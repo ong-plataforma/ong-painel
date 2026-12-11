@@ -51,10 +51,10 @@ test("US-01: entra, escolhe a ONG e não vê ONG sem vínculo", async ({ page })
   await page.goto("/entrar");
   await login(page);
 
-  await expect(page.getByRole("heading", { name: "Qual ONG você vai acessar?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Escolha a ONG" })).toBeVisible();
   await check(page, "escolher-ong");
 
-  await page.getByRole("link", { name: "Acessar ONG Exemplo Aurora" }).click();
+  await page.getByRole("link", { name: /ONG Exemplo Aurora/ }).click();
   await expect(page).toHaveURL("/ong-aurora/animais");
   await expect(page.getByRole("banner")).toContainText("ONG Exemplo Aurora");
   await expectAccessible(page);

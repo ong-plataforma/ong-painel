@@ -100,8 +100,8 @@ test("US-10: o financeiro troca a chave Pix com confirmação e vê o histórico
   await expect(page.getByRole("heading", { name: "Nenhuma chave cadastrada" })).toBeVisible();
   await check(page, "pix-vazio");
 
-  await page.getByLabel("Chave Pix").fill("11.222.333/0001-81");
-  await page.getByRole("button", { name: "Salvar chave" }).click();
+  await page.getByLabel("Nova chave").fill("11.222.333/0001-81");
+  await page.getByRole("button", { name: "Trocar chave" }).click();
   await check(page, "pix-confirmar");
   // O diálogo abre num portal e ainda assim usa a cor da ONG.
   await expect(

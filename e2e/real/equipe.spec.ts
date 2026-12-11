@@ -89,8 +89,8 @@ test("doações reais: troca a chave Pix (e devolve) e cuida de uma campanha", a
   const key = crypto.randomUUID();
   try {
     await finance.getByLabel("Tipo de chave").selectOption("random");
-    await finance.getByLabel("Chave Pix").fill(key);
-    await finance.getByRole("button", { name: "Salvar chave" }).click();
+    await finance.getByLabel("Nova chave").fill(key);
+    await finance.getByRole("button", { name: "Trocar chave" }).click();
     await finance.getByRole("alertdialog").getByRole("button", { name: "Trocar chave" }).click();
     await expect(finance.getByRole("alertdialog")).toHaveCount(0);
     await expect(finance.getByText(key, { exact: true }).first()).toBeVisible();
@@ -98,8 +98,8 @@ test("doações reais: troca a chave Pix (e devolve) e cuida de uma campanha", a
 
     // CNPJ com dígitos errados: a recusa vem da API.
     await finance.getByLabel("Tipo de chave").selectOption("cnpj");
-    await finance.getByLabel("Chave Pix").fill("11.111.111/1111-11");
-    await finance.getByRole("button", { name: "Salvar chave" }).click();
+    await finance.getByLabel("Nova chave").fill("11.111.111/1111-11");
+    await finance.getByRole("button", { name: "Trocar chave" }).click();
     await finance.getByRole("alertdialog").getByRole("button", { name: "Trocar chave" }).click();
     await expect(finance.getByText("Informe um CNPJ válido")).toBeVisible();
     await check(finance, "real-14-pix-recusado");

@@ -25,7 +25,7 @@ import {
   type Member,
   type Role,
 } from "@/lib/api/schemas";
-import { formatDate } from "@/lib/format";
+import { invitationSentAt, timeAgo } from "@/lib/format";
 import { useOng } from "@/lib/session/ong";
 import { ROLE_LABEL } from "@/lib/session/permissions";
 import { useSession } from "@/lib/session/session";
@@ -390,7 +390,7 @@ function InviteRow({
         <div className="min-w-0 flex-[1_1_12rem] break-words">
           <strong>{invite.email}</strong>
           <div className="text-sm text-muted">
-            {ROLE_LABEL[invite.role]} · vence em {formatDate(invite.expires_at)}
+            {ROLE_LABEL[invite.role]} · enviado {timeAgo(invitationSentAt(invite.expires_at))}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">

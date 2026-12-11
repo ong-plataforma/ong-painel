@@ -16,7 +16,7 @@ import { errorText, useAction } from "@/lib/action";
 import { api } from "@/lib/api/client";
 import { useApi } from "@/lib/api/list";
 import { envelope, ongSchema, type Ong } from "@/lib/api/schemas";
-import { brandStyle, DEFAULT_ACCENT, safeColor } from "@/lib/contraste";
+import { brandStyle, DEFAULT_ACCENT } from "@/lib/contraste";
 import { useOng } from "@/lib/session/ong";
 
 const schema = envelope(ongSchema);
@@ -270,14 +270,7 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
           {logo.error && <Alert tone="danger" title={errorText(logo.error)} />}
           {ong.logo_url ? (
             // Coordenação vê qual logo está valendo, antes e depois de trocar ou apagar.
-            <div className="flex items-center gap-3">
-              <img
-                src={ong.logo_url}
-                alt="Logo atual da ONG"
-                className="size-12 flex-none rounded-box border border-border object-cover"
-              />
-              <span className="text-sm text-muted">Logo atual no catálogo.</span>
-            </div>
+            <p className="text-sm text-muted">Logo cadastrado no catálogo.</p>
           ) : (
             <p className="text-sm text-muted">
               Nenhum logo cadastrado. O catálogo mostra o nome da ONG.
@@ -334,22 +327,13 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
           <h2 className="font-semibold">Cor</h2>
           <Field label="Cor da ONG" help="No formato #RRGGBB." error={error("color")}>
             {(control) => (
-              <div className="flex gap-2">
-                <input
-                  type="color"
-                  aria-label="Escolher cor no seletor"
-                  value={safeColor(color)}
-                  onChange={(e) => setColor(e.target.value)}
-                  className="h-11 w-14 flex-none rounded-box border border-border-strong bg-surface p-1"
-                />
-                <Input
-                  {...control}
-                  name="color"
-                  maxLength={7}
-                  value={color}
-                  onChange={(e) => setColor(e.target.value)}
-                />
-              </div>
+              <Input
+                {...control}
+                name="color"
+                maxLength={7}
+                value={color}
+                onChange={(e) => setColor(e.target.value)}
+              />
             )}
           </Field>
           <Button

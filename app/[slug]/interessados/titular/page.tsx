@@ -184,8 +184,7 @@ export default function DataSubjectPage() {
             <h2 id="pedidos-titulo" className="font-semibold">
               {items.length === 1
                 ? "1 pedido deste telefone"
-                : `${items.length} pedidos deste telefone`}{" "}
-              <span className="font-normal text-muted">{formatPhone(result!.phone)}</span>
+                : `${items.length} pedidos deste telefone`}
             </h2>
             <ul className="grid gap-2">
               {items.map((item) => (

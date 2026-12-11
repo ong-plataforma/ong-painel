@@ -42,12 +42,12 @@ test("UC003: menu fixo por perfil, com usuário no rodapé e troca de ONG", asyn
   await check(page, "menu-coordenacao");
 
   await page.getByRole("link", { name: "Trocar de ONG" }).click();
-  await page.getByRole("link", { name: "Acessar ONG Exemplo Poente" }).click();
+  await page.getByRole("link", { name: /ONG Exemplo Poente/ }).click();
   await expect(items(page)).toHaveText(["Animais", "Interessados"]);
   await shot(page, "menu-cuidado");
 
   await page.getByRole("link", { name: "Trocar de ONG" }).click();
-  await page.getByRole("link", { name: "Acessar ONG Exemplo Horizonte" }).click();
+  await page.getByRole("link", { name: /ONG Exemplo Horizonte/ }).click();
   await expect(items(page)).toHaveText(["Pix", "Campanhas"]);
   await shot(page, "menu-financeiro");
 });

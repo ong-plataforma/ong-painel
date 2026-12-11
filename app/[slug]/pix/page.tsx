@@ -77,7 +77,7 @@ export default function PixPage() {
       <KeyForm base={base} onChanged={() => Promise.all([ong.mutate(), changes.mutate()])} />
 
       {changes.data.length > 0 && (
-        <>
+        <Card>
           <h2 className="font-semibold">Histórico de trocas</h2>
           <ul className="grid gap-2">
             {changes.data.map((change) => (
@@ -97,7 +97,7 @@ export default function PixPage() {
               </li>
             ))}
           </ul>
-        </>
+        </Card>
       )}
     </>
   );
@@ -139,44 +139,38 @@ function KeyForm({ base, onChanged }: { base: string; onChanged: () => Promise<u
       }}
     >
       <h2 className="font-semibold">Trocar chave</h2>
-      <div className="grid gap-3 md:grid-cols-2">
-        <Field label="Tipo de chave" className="content-start">
-          {(control) => (
-            <Select
-              {...control}
-              value={keyType}
-              onChange={(e) => {
-                setKeyType(e.target.value as PixKeyType);
-                setError(undefined);
-              }}
-            >
-              {Object.entries(PIX_KEY_TYPE).map(([option, label]) => (
-                <option key={option} value={option}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field
-          label="Chave Pix"
-          help="Só CNPJ ou chave aleatória. CPF, telefone e e-mail não são aceitos."
-          error={error}
-        >
-          {(control) => (
-            <Input
-              {...control}
-              autoComplete="off"
-              value={value}
-              onChange={(e) => {
-                setValue(e.target.value);
-                setError(undefined);
-              }}
-              className="font-mono"
-            />
-          )}
-        </Field>
-      </div>
+      <Field label="Tipo de chave">
+        {(control) => (
+          <Select
+            {...control}
+            value={keyType}
+            onChange={(e) => {
+              setKeyType(e.target.value as PixKeyType);
+              setError(undefined);
+            }}
+          >
+            {Object.entries(PIX_KEY_TYPE).map(([option, label]) => (
+              <option key={option} value={option}>
+                {label}
+              </option>
+            ))}
+          </Select>
+        )}
+      </Field>
+      <Field label="Nova chave" help="A pontuação é removida sozinha." error={error}>
+        {(control) => (
+          <Input
+            {...control}
+            autoComplete="off"
+            value={value}
+            onChange={(e) => {
+              setValue(e.target.value);
+              setError(undefined);
+            }}
+            className="font-mono"
+          />
+        )}
+      </Field>
       <ConfirmDialog
         trigger={
           <Button
@@ -190,7 +184,7 @@ function KeyForm({ base, onChanged }: { base: string; onChanged: () => Promise<u
               }
             }}
           >
-            Salvar chave
+            Trocar chave
           </Button>
         }
         title="Trocar a chave Pix?"

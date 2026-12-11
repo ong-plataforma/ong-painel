@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter, useParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 import { AnimalForm, type AnimalChanges } from "@/components/animal-form";
@@ -8,11 +8,10 @@ import { AnimalPending } from "@/components/animal-pending";
 import { PageHeader } from "@/components/page-header";
 import { PhotoGrid } from "@/components/photo-grid";
 import { Alert } from "@/components/ui/alert";
-import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { errorText, useAction } from "@/lib/action";
-import { api, ApiError, apiVoid, isAnimalChanged } from "@/lib/api/client";
+import { api, ApiError, isAnimalChanged } from "@/lib/api/client";
 import { useApi } from "@/lib/api/list";
 import { animalSchema, envelope, type Animal } from "@/lib/api/schemas";
 import { PUBLICATION } from "@/lib/labels";
@@ -30,7 +29,7 @@ export default function AnimalPage() {
     return (
       <AnimalPending
         error={error}
-        back={{ href: `/${slug}/animais`, label: "Voltar para animais" }}
+        back={{ href: `/${slug}/animais`, label: "Animais" }}
         onRetry={() => mutate()}
       />
     );
@@ -64,7 +63,6 @@ function Editor({
   onChange: (animal: Animal) => void;
   onStale: () => Promise<unknown>;
 }) {
-  const router = useRouter();
   const submit = useAction();
   // Muda a cada conflito no envio: o formulário remonta com o que está gravado agora.
   const [reloads, setReloads] = useState(0);
@@ -94,27 +92,7 @@ function Editor({
 
   return (
     <>
-      <PageHeader
-        title="Editar animal"
-        back={{ href: list, label: "Voltar para animais" }}
-        actions={
-          draft && (
-            <ConfirmDialog
-              trigger={<Button variant="destructive">Apagar rascunho</Button>}
-              title={`Apagar o rascunho de ${animal.name}?`}
-              description="As fotos e os dados são apagados e não voltam."
-              confirmLabel="Apagar"
-              loadingLabel="Apagando…"
-              destructive
-              onConfirm={async () => {
-                await apiVoid(path, { method: "DELETE" });
-                toast.success("Rascunho apagado.");
-                router.replace(list);
-              }}
-            />
-          )
-        }
-      >
+      <PageHeader title="Editar animal" back={{ href: list, label: "Animais" }}>
         <p className="font-semibold break-words">{animal.name}</p>
         <div>
           <Badge tone={PUBLICATION[animal.publication].tone}>
