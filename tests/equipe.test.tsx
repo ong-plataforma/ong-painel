@@ -95,6 +95,41 @@ describe("reenviar convite", () => {
     expect(urls).toHaveLength(1);
     expect(urls[0]).not.toContain("lia");
   });
+
+  it.each(["convite novo", "convite cancelado", "perfil alterado"])(
+    "o aviso do reenvio sai depois de %s",
+    async (next) => {
+      server.use(
+        http.post(url("/ongs/ong-aurora/invitations/i1/resend"), () => problem(429)),
+        http.post(url("/ongs/ong-aurora/invitations"), () =>
+          HttpResponse.json({ data: invite }, { status: 201 }),
+        ),
+        http.delete(
+          url("/ongs/ong-aurora/invitations/i1"),
+          () => new HttpResponse(null, { status: 204 }),
+        ),
+        http.patch(
+          url("/ongs/ong-aurora/members/m1"),
+          () => new HttpResponse(null, { status: 204 }),
+        ),
+      );
+      const { user } = renderInOng(<TeamPage />);
+      await user.click(await screen.findByRole("button", { name: /Reenviar ?convite de lia/ }));
+      const notice = await screen.findByText("Muitos convites em pouco tempo");
+
+      if (next === "convite novo") {
+        await user.type(screen.getByLabelText("E-mail"), "rafa@exemplo.org");
+        await user.click(screen.getByRole("button", { name: "Enviar convite" }));
+      } else if (next === "convite cancelado") {
+        await user.click(screen.getByRole("button", { name: /Cancelar convite ?de lia/ }));
+      } else {
+        await user.selectOptions(screen.getByLabelText("Perfil de Marina Exemplo"), "care");
+        await user.click(screen.getByRole("button", { name: /Salvar ?perfil de Marina/ }));
+      }
+
+      await waitFor(() => expect(notice).not.toBeInTheDocument());
+    },
+  );
 });
 
 describe("convite", () => {

@@ -42,6 +42,8 @@ export default function DataSubjectPage() {
   const search = useAction();
   const exportAction = useAction();
   const retry = useAction();
+  // Trocar de titular no meio faria o arquivo ou a lista do anterior aparecer sobre o novo.
+  const working = exportAction.busy || retry.busy;
   const [format, setFormat] = useState<Format>("pdf");
   const [phone, setPhone] = useState("");
   const [invalid, setInvalid] = useState(false);
@@ -118,12 +120,18 @@ export default function DataSubjectPage() {
               type="tel"
               inputMode="tel"
               autoComplete="off"
+              disabled={working}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
             />
           )}
         </Field>
-        <Button type="submit" className="justify-self-start" loading={search.busy && "Buscando…"}>
+        <Button
+          type="submit"
+          className="justify-self-start"
+          disabled={working}
+          loading={search.busy && "Buscando…"}
+        >
           Buscar
         </Button>
       </form>
@@ -141,6 +149,7 @@ export default function DataSubjectPage() {
           <Button
             variant="destructive"
             loading={retry.busy && "Apagando…"}
+            disabled={exportAction.busy}
             onClick={() => retry.run(() => erase(items))}
           >
             Apagar o restante
@@ -176,7 +185,7 @@ export default function DataSubjectPage() {
                 </Badge>
                 <ConfirmDialog
                   trigger={
-                    <Button variant="destructive" disabled={exportAction.busy || retry.busy}>
+                    <Button variant="destructive" disabled={working}>
                       Apagar<span className="sr-only"> pedido sobre {item.animal_name}</span>
                     </Button>
                   }
@@ -197,7 +206,8 @@ export default function DataSubjectPage() {
             {exportAction.error && (
               <Alert tone="danger" title="Não foi possível exportar">
                 <p>
-                  {exportAction.error.status === 429
+                  {/* 4xx não se resolve repetindo: vale o motivo da API. */}
+                  {exportAction.error.status >= 400 && exportAction.error.status < 500
                     ? errorText(exportAction.error)
                     : "Tente de novo."}
                 </p>
@@ -231,7 +241,7 @@ export default function DataSubjectPage() {
               </Button>
               <ConfirmDialog
                 trigger={
-                  <Button variant="destructive" disabled={exportAction.busy || retry.busy}>
+                  <Button variant="destructive" disabled={working}>
                     Apagar dados
                   </Button>
                 }

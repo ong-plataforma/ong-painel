@@ -80,4 +80,84 @@ describe("titular: exportação", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível exportar");
     expect(saved).toEqual([]);
   });
+
+  it.each([
+    [403, "Só a coordenação exporta."],
+    [429, "Muitas exportações. Aguarde."],
+  ])("erro %i: mostra o motivo da API", async (status, detail) => {
+    server.use(http.post(url(`${base}/export`), () => problem(status, { detail })));
+    const { user } = await search();
+
+    await user.click(screen.getByRole("button", { name: "Exportar" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(detail);
+  });
+
+  /** Segura a resposta até o teste soltar. */
+  function gate() {
+    let release!: () => void;
+    const wait = new Promise<void>((resolve) => (release = resolve));
+    return { wait, release };
+  }
+
+  function expectSearchLocked(locked: boolean) {
+    for (const element of [
+      screen.getByLabelText("Telefone com DDD"),
+      screen.getByRole("button", { name: "Buscar" }),
+    ]) {
+      if (locked) expect(element).toBeDisabled();
+      else expect(element).toBeEnabled();
+    }
+  }
+
+  it("não deixa buscar outro titular enquanto exporta", async () => {
+    const { wait, release } = gate();
+    server.use(
+      http.post(url(`${base}/export`), async () => {
+        await wait;
+        return new HttpResponse("conteudo", { headers: { "Content-Type": "application/pdf" } });
+      }),
+    );
+    const { user } = await search();
+
+    await user.click(screen.getByRole("button", { name: "Exportar" }));
+    expectSearchLocked(true);
+
+    release();
+    await waitFor(() => expect(saved).toEqual(["dados-do-interessado.pdf"]));
+    await waitFor(() => expectSearchLocked(false));
+  });
+
+  it("trava a busca enquanto apaga o restante, e o botão enquanto exporta", async () => {
+    const retry = gate();
+    const exporting = gate();
+    let deletes = 0;
+    server.use(
+      http.delete(url(`${base}/:id`), async () => {
+        if (++deletes === 1) return problem(500);
+        await retry.wait;
+        return new HttpResponse(null, { status: 204 });
+      }),
+      http.post(url(`${base}/export`), async () => {
+        await exporting.wait;
+        return problem(500);
+      }),
+    );
+    const { user } = await search();
+    await user.click(screen.getByRole("button", { name: "Apagar dados" }));
+    await user.click(screen.getByRole("button", { name: "Apagar" }));
+    const again = await screen.findByRole("button", { name: "Apagar o restante" });
+
+    await user.click(screen.getByRole("button", { name: "Exportar" }));
+    expect(again).toBeDisabled();
+    exporting.release();
+    await waitFor(() => expect(again).toBeEnabled());
+
+    await user.click(again);
+    expectSearchLocked(true);
+
+    retry.release();
+    expect(await screen.findByText("Os dados deste interessado foram apagados.")).toBeVisible();
+    expectSearchLocked(false);
+  });
 });

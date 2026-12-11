@@ -93,6 +93,7 @@ export default function TeamPage() {
 
   // Mudar o próprio vínculo muda o menu e o acesso: a sessão é relida.
   async function changed(member: Member) {
+    setNotice(null);
     if (member.email === session.data?.email) await mutate("/auth/me");
     else await team.mutate();
   }
@@ -100,7 +101,13 @@ export default function TeamPage() {
   return (
     <>
       <PageHeader title="Pessoas" />
-      <InviteForm base={base} onInvited={() => pending.mutate()} />
+      <InviteForm
+        base={base}
+        onInvited={() => {
+          setNotice(null);
+          return pending.mutate();
+        }}
+      />
       {notice && (
         <Alert tone={notice.tone} title={notice.title}>
           <p>{notice.text}</p>
@@ -148,7 +155,10 @@ export default function TeamPage() {
               base={base}
               invite={invite}
               onResend={() => resend(invite.id)}
-              onRevoked={() => pending.mutate()}
+              onRevoked={() => {
+                setNotice(null);
+                return pending.mutate();
+              }}
             />
           ))}
         </ul>
