@@ -543,7 +543,7 @@ const states: State[] = [
     name: "T02-conta-existente",
     path: "/convite#token-ficticio",
     api: invite(false),
-    see: "Já existe uma conta com este e-mail",
+    see: "Você foi convidado para a equipe",
   },
   {
     name: "T02-senhas",

@@ -7,7 +7,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import { Pending } from "@/components/data-list";
-import { NewPasswordFields, PasswordInput } from "@/components/password-fields";
+import { NewPasswordFields } from "@/components/password-fields";
 import { DocumentTitle, SignedOut } from "@/components/states";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -81,7 +81,7 @@ export default function InvitationPage() {
 
 function Accept({ info, token }: { info: InvitationInfo; token: string }) {
   const router = useRouter();
-  const { login, renew } = useAuthActions();
+  const { login } = useAuthActions();
   const action = useAction();
   const [errors, setErrors] = useState<NewPasswordErrors & { name?: string }>({});
   const [password, setPassword] = useState("");
@@ -111,15 +111,6 @@ function Accept({ info, token }: { info: InvitationInfo; token: string }) {
       }
     }
 
-    const current = String(data.get("current") ?? "");
-    if (!info.needs_password) {
-      setErrors({ password: current ? undefined : "Erro: informe sua senha." });
-      if (!current) {
-        form.querySelector<HTMLInputElement>("[name=current]")?.focus();
-        return;
-      }
-    }
-
     await action.run(async () => {
       const accept = (body: Record<string, unknown>) =>
         apiVoid("/auth/invitations/accept", { method: "POST", body });
@@ -127,19 +118,11 @@ function Accept({ info, token }: { info: InvitationInfo; token: string }) {
         await accept({ token, name, password });
         await login(info.email, password);
       } else {
-        // Entra antes de aceitar: senha errada não gasta o convite.
-        await login(info.email, current);
-        try {
-          await accept({ token });
-        } catch {
-          // Já entrou: parar na tela de erro deixaria a pessoa logada sem saída.
-          toast.error(
-            "Você entrou, mas o convite não foi aceito. Ele pode ter vencido ou já ter sido usado.",
-          );
-          router.replace("/");
-          return;
-        }
-        await renew();
+        // Conta existente: o token basta; a pessoa entra com a senha que já tem.
+        await accept({ token });
+        toast.success("Convite aceito. Entre com sua conta.");
+        router.replace("/entrar");
+        return;
       }
       router.replace("/");
     });
@@ -186,29 +169,17 @@ function Accept({ info, token }: { info: InvitationInfo; token: string }) {
             />
           </>
         ) : (
-          <>
-            <Alert tone="info" title="Já existe uma conta com este e-mail">
-              <p>Entre com a senha atual para aceitar o convite.</p>
-            </Alert>
-            <Field label="E-mail">
-              {(control) => (
-                <Input {...control} type="email" value={info.email} disabled readOnly />
-              )}
-            </Field>
-            <Field label="Senha" error={errors.password}>
-              {(control) => (
-                <PasswordInput {...control} name="current" autoComplete="current-password" />
-              )}
-            </Field>
-          </>
+          <Field label="E-mail">
+            {(control) => <Input {...control} type="email" value={info.email} disabled readOnly />}
+          </Field>
         )}
         <Button
           type="submit"
           block
-          loading={action.busy && (info.needs_password ? "Criando conta…" : "Entrando…")}
+          loading={action.busy && (info.needs_password ? "Criando conta…" : "Aceitando…")}
         >
           <LogIn aria-hidden="true" size={16} />
-          {info.needs_password ? "Criar conta e entrar" : "Entrar e aceitar"}
+          {info.needs_password ? "Criar conta e entrar" : "Aceitar convite"}
         </Button>
       </form>
     </>
