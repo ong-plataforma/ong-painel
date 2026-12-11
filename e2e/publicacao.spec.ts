@@ -145,6 +145,9 @@ test("US-04 e US-05: cadastra, envia, devolve, reenvia e publica", async ({ page
   await page.getByRole("button", { name: "Tornar capa a foto 2" }).click();
   await expect.poll(() => sent.cover).toEqual({ is_cover: true });
   await page.getByLabel("Texto alternativo da foto 1").fill("Nuvem deitada no tapete");
+  await expect(page.getByRole("button", { name: "Enviar para análise" })).toBeDisabled();
+  await expect(page.getByText("Salve as mudanças antes de enviar.")).toBeVisible();
+  await check(page, "animal-mudanca-nao-salva");
   await page.getByRole("button", { name: "Salvar" }).click();
   await expect(page.getByText("Dados salvos.")).toBeVisible();
   expect(sent.alt).toEqual({ alt: "Nuvem deitada no tapete" });
