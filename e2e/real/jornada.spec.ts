@@ -68,7 +68,7 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
   await check(coord, "real-05-analise");
   await coord.getByLabel("Conferi os dados e as fotos").check();
   await coord.getByRole("button", { name: "Publicar" }).click();
-  await expect(coord.getByText("Animal publicado.")).toBeVisible();
+  await expect(coord.getByText("Animal publicado")).toBeVisible();
   await check(coord, "real-06-publicado");
 
   // O interesse chega pelo catálogo (aqui, pelo mesmo endpoint público).
@@ -113,9 +113,9 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
   await coord.getByRole("link", { name: "Titulares", exact: true }).click();
   await coord.getByLabel("Telefone do titular").fill(phone);
   await coord.getByRole("button", { name: "Buscar" }).click();
-  await expect(coord.getByText("Nenhum pedido com esse telefone nesta ONG.")).toBeVisible();
+  await expect(coord.getByText("Nenhum pedido para este telefone")).toBeVisible();
   await coord.goto(`/${B}/animais/${animalId}`);
-  await expect(coord.getByText("Animal não encontrado.")).toBeVisible();
+  await expect(coord.getByText("Animal não encontrado", { exact: true })).toBeVisible();
   await check(coord, "real-10-outra-ong-detalhe");
 
   // Quem é só da segunda ONG não alcança a primeira, nem pela API.
@@ -140,7 +140,7 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
   expect(download.suggestedFilename()).toBe("dados-do-interessado.pdf");
   await coord.getByRole("button", { name: "Apagar dados" }).click();
   await coord.getByRole("alertdialog").getByRole("button", { name: "Apagar", exact: true }).click();
-  await expect(coord.getByText("Os dados deste titular foram apagados.")).toBeVisible();
+  await expect(coord.getByText("Dados apagados", { exact: true })).toBeVisible();
 
   await coord.goto(`/${A}/animais/${animalId}`);
   await coord.getByLabel("Status").selectOption("adopted");
