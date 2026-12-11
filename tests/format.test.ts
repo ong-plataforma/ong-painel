@@ -12,7 +12,7 @@ describe("formatação", () => {
   });
 
   it("resume o animal sem a idade quando não há", () => {
-    expect(animalSummary(animal({ approximate_age: null }))).toBe("Cão · macho · porte médio");
+    expect(animalSummary(animal({ approximate_age: null }))).toBe("Cachorro · macho · porte médio");
   });
 });
 

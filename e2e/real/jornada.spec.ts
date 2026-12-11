@@ -32,20 +32,22 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
   const care = await as(browser, `care@${A}.example`);
   await expect(care).toHaveURL(`/${A}/animais`);
   await check(care, "real-01-animais");
-  await care.getByRole("link", { name: "Cadastrar animal" }).click();
-  await care.getByLabel("Nome").fill(animalName);
+  await care.getByRole("link", { name: "Novo animal" }).first().click();
+  await care.getByLabel("Nome (obrigatório)").fill(animalName);
+  await care.getByLabel("Espécie (obrigatório)").selectOption("dog");
   await care.getByLabel("Sexo").selectOption("female");
-  await care.getByLabel("História (opcional)").fill("Cadastro fictício do roteiro de teste.");
-  await care.getByRole("button", { name: "Salvar rascunho" }).click();
+  await care.getByLabel("Porte").selectOption("medium");
+  await care.getByLabel("História").fill("Cadastro fictício do roteiro de teste.");
+  await care.getByRole("button", { name: "Salvar" }).click();
   await care.waitForURL((url) => /\/animais\/(?!novo)[^/]+$/.test(url.pathname));
   const animalId = new URL(care.url()).pathname.split("/").pop()!;
 
   // Um PNG de verdade, sem arquivo no repositório.
   const photo = await care.screenshot({ clip: { x: 0, y: 0, width: 400, height: 300 } });
   await care
-    .getByLabel("Adicionar foto")
+    .getByLabel("Escolher fotos")
     .setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: photo });
-  await expect(care.getByRole("heading", { name: "Fotos (1 de 6)" })).toBeVisible();
+  await expect(care.getByText("1 de 10 fotos", { exact: false })).toBeVisible();
   const image = care.getByRole("img", { name: `Foto 1 de ${animalName}` });
   await expect
     .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
@@ -61,10 +63,12 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
   await check(coord, "real-04-escolher-ong");
   await coord.getByRole("link", { name: "Acessar Patas do Vale" }).click();
   await coord.getByRole("link", { name: "Análise", exact: true }).click();
+  await coord.getByRole("link", { name: new RegExp(animalName) }).click();
   await expect(coord.getByRole("heading", { name: animalName })).toBeVisible();
   await check(coord, "real-05-analise");
-  await coord.getByRole("button", { name: `Publicar ${animalName}` }).click();
-  await expect(coord.getByText(`${animalName} foi publicada`, { exact: false })).toBeVisible();
+  await coord.getByLabel("Conferi os dados e as fotos").check();
+  await coord.getByRole("button", { name: "Publicar" }).click();
+  await expect(coord.getByText("Animal publicado.")).toBeVisible();
   await check(coord, "real-06-publicado");
 
   // O interesse chega pelo catálogo (aqui, pelo mesmo endpoint público).
@@ -135,7 +139,7 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
   await expect(coord.getByText("Os dados deste interessado foram apagados.")).toBeVisible();
 
   await coord.goto(`/${A}/animais/${animalId}`);
-  await coord.getByLabel("Status do animal").selectOption("adopted");
-  await coord.getByRole("button", { name: "Atualizar status" }).click();
-  await expect(coord.getByText("Status atualizado.")).toBeVisible();
+  await coord.getByLabel("Status").selectOption("adopted");
+  await coord.getByRole("button", { name: "Salvar" }).click();
+  await expect(coord.getByText("Dados salvos.")).toBeVisible();
 });

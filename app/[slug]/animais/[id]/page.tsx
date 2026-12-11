@@ -1,26 +1,20 @@
 "use client";
 
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useParams } from "next/navigation";
 import { toast } from "sonner";
-import useSWR from "swr";
-import { AnimalForm } from "@/components/animal-form";
+import { AnimalForm, type AnimalChanges } from "@/components/animal-form";
+import { AnimalPending } from "@/components/animal-pending";
 import { PageHeader } from "@/components/page-header";
 import { PhotoGrid } from "@/components/photo-grid";
-import { DocumentTitle, ErrorState } from "@/components/states";
 import { Alert } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Field } from "@/components/ui/field";
-import { Select } from "@/components/ui/input";
-import { Loading } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 import { errorText, useAction } from "@/lib/action";
-import { api, ApiError, apiVoid } from "@/lib/api/client";
+import { api, ApiError, apiVoid, isAnimalChanged } from "@/lib/api/client";
+import { useApi } from "@/lib/api/list";
 import { animalSchema, envelope, type Animal } from "@/lib/api/schemas";
-import { ANIMAL_STATUS, PUBLICATION } from "@/lib/labels";
+import { PUBLICATION } from "@/lib/labels";
 import { useOng } from "@/lib/session/ong";
 
 const schema = envelope(animalSchema);
@@ -29,31 +23,15 @@ export default function AnimalPage() {
   const { id } = useParams<{ id: string }>();
   const { slug, role } = useOng();
   const path = `/ongs/${slug}/animals/${encodeURIComponent(id)}`;
-  const { data: animal, error, mutate } = useSWR(path, (key: string) => api(key, schema));
+  const { data: animal, error, mutate } = useApi(path, schema);
 
-  if (error instanceof ApiError && error.status === 404) {
+  if (!animal || (error instanceof ApiError && error.status === 404)) {
     return (
-      <>
-        <DocumentTitle title="Animal não encontrado" />
-        <Alert tone="danger" title="Animal não encontrado.">
-          <p>Ele pode ter sido apagado.</p>
-          <Link href={`/${slug}/animais`} className={buttonVariants({ variant: "secondary" })}>
-            Voltar para animais
-          </Link>
-        </Alert>
-      </>
-    );
-  }
-  if (!animal) {
-    return (
-      <>
-        <DocumentTitle title="Animal" />
-        {error ? (
-          <ErrorState title="Não foi possível carregar o animal." onRetry={() => mutate()} />
-        ) : (
-          <Loading label="Carregando o animal" />
-        )}
-      </>
+      <AnimalPending
+        error={error}
+        back={{ href: `/${slug}/animais`, label: "Voltar para animais" }}
+        onRetry={() => mutate()}
+      />
     );
   }
 
@@ -87,8 +65,8 @@ function Editor({
 }) {
   const router = useRouter();
   const submit = useAction();
-  const statusAction = useAction();
-  const [status, setStatus] = useState(animal.status);
+  const list = `/${slug}/animais`;
+  const draft = animal.publication === "draft";
 
   /** Escrita que devolve o animal atualizado. Em conflito, recarrega o estado atual. */
   async function write(suffix: string, options: Parameters<typeof api>[2]) {
@@ -100,117 +78,106 @@ function Editor({
     }
   }
 
-  const draft = animal.publication === "draft";
+  async function save({ input, status, alts }: AnimalChanges) {
+    await write("", { method: "PATCH", body: input });
+    if (status !== animal.status) await write("/status", { method: "PUT", body: { status } });
+    for (const { photoId, alt } of alts) {
+      await write(`/photos/${photoId}`, { method: "PATCH", body: { alt } });
+    }
+    toast.success("Dados salvos.");
+  }
 
   return (
     <>
       <PageHeader
-        title={animal.name}
-        back={{ href: `/${slug}/animais`, label: "Voltar para animais" }}
+        title="Editar animal"
+        back={{ href: list, label: "Voltar para animais" }}
         actions={
           draft && (
-            <>
-              <ConfirmDialog
-                trigger={<Button variant="destructive">Apagar rascunho</Button>}
-                title={`Apagar o rascunho de ${animal.name}?`}
-                description="As fotos e os dados são apagados e não voltam."
-                confirmLabel="Apagar"
-                loadingLabel="Apagando…"
-                destructive
-                onConfirm={async () => {
-                  await apiVoid(path, { method: "DELETE" });
-                  toast.success("Rascunho apagado.");
-                  router.replace(`/${slug}/animais`);
-                }}
-              />
-              <Button
-                loading={submit.busy && "Enviando…"}
-                onClick={() =>
-                  submit.run(async () => {
-                    await write("/submit", { method: "POST" });
-                    toast.success("Enviado para análise.");
-                  })
-                }
-              >
-                Enviar para análise
-              </Button>
-            </>
+            <ConfirmDialog
+              trigger={<Button variant="destructive">Apagar rascunho</Button>}
+              title={`Apagar o rascunho de ${animal.name}?`}
+              description="As fotos e os dados são apagados e não voltam."
+              confirmLabel="Apagar"
+              loadingLabel="Apagando…"
+              destructive
+              onConfirm={async () => {
+                await apiVoid(path, { method: "DELETE" });
+                toast.success("Rascunho apagado.");
+                router.replace(list);
+              }}
+            />
           )
         }
       >
+        <p className="font-semibold break-words">{animal.name}</p>
         <div>
           <Badge tone={PUBLICATION[animal.publication].tone}>
             {PUBLICATION[animal.publication].label}
           </Badge>
         </div>
+        <p className="text-muted">
+          Atualize os dados. Mudanças em animal publicado passam pela análise.
+        </p>
       </PageHeader>
 
-      {submit.error && <Alert tone="danger" title={errorText(submit.error)} />}
+      {isAnimalChanged(submit.error) ? (
+        <Alert tone="danger" title="Este animal mudou.">
+          <p>Outra pessoa alterou o cadastro. Confira os dados antes de enviar.</p>
+        </Alert>
+      ) : (
+        submit.error && <Alert tone="danger" title={errorText(submit.error)} />
+      )}
       {draft && animal.return_reason && (
         <Alert tone="warning" title="Devolvido pela coordenação">
           <p>Motivo: {animal.return_reason}</p>
         </Alert>
       )}
-      {animal.publication === "published" && !coordinator && (
-        <Alert tone="warning" title="Editar tira este animal do catálogo.">
-          <p>
-            Qualquer mudança em texto ou foto volta para análise, até a coordenação publicar de
-            novo.
-          </p>
-        </Alert>
-      )}
-
-      <PhotoGrid
-        animal={animal}
-        onUpload={(file) => {
-          const body = new FormData();
-          body.set("photo", file);
-          return write("/photos", { method: "POST", body });
-        }}
-        onRemove={(photoId) => write(`/photos/${photoId}`, { method: "DELETE" })}
-      />
 
       <AnimalForm
+        // Depois de um conflito, os campos mostram o que está gravado agora.
+        key={isAnimalChanged(submit.error) ? animal.version : "form"}
         animal={animal}
-        submitLabel="Salvar"
-        onSubmit={async (input) => {
-          await write("", { method: "PATCH", body: input });
-          toast.success("Dados salvos.");
-        }}
+        cancelHref={list}
+        onSubmit={save}
+        notice={
+          animal.publication === "published" &&
+          !coordinator && (
+            <Alert tone="warning" title="Salvar tira o animal do catálogo.">
+              <p>Ele volta a aparecer depois de uma nova análise.</p>
+            </Alert>
+          )
+        }
+        actions={
+          <Button
+            variant="secondary"
+            disabled={!draft}
+            loading={submit.busy && "Enviando…"}
+            onClick={() =>
+              submit.run(async () => {
+                await write("/submit", { method: "POST", body: { version: animal.version } });
+                toast.success("Enviado para análise.");
+              })
+            }
+          >
+            Enviar para análise
+          </Button>
+        }
+        photos={
+          <PhotoGrid
+            animal={animal}
+            onUpload={(file) => {
+              const body = new FormData();
+              body.set("photo", file);
+              return write("/photos", { method: "POST", body });
+            }}
+            onCover={(photoId) =>
+              write(`/photos/${photoId}`, { method: "PATCH", body: { is_cover: true } })
+            }
+            onRemove={(photoId) => write(`/photos/${photoId}`, { method: "DELETE" })}
+          />
+        }
       />
-
-      <Card>
-        <h2 className="font-semibold">Status</h2>
-        {statusAction.error && <Alert tone="danger" title={errorText(statusAction.error)} />}
-        <Field label="Status do animal">
-          {(control) => (
-            <Select
-              {...control}
-              value={status}
-              onChange={(e) => setStatus(e.target.value as Animal["status"])}
-            >
-              {Object.entries(ANIMAL_STATUS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Button
-          variant="secondary"
-          className="justify-self-start"
-          loading={statusAction.busy && "Atualizando…"}
-          onClick={() =>
-            statusAction.run(async () => {
-              await write("/status", { method: "PUT", body: { status } });
-              toast.success("Status atualizado.");
-            })
-          }
-        >
-          Atualizar status
-        </Button>
-      </Card>
     </>
   );
 }

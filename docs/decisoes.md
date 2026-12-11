@@ -54,11 +54,14 @@ O que foi escolhido sem estar decidido. Custo: baixo (horas), médio (dias).
 | 42  | Quando o elemento focado some depois de uma ação, o foco vai para o conteúdo                                                                                                                                                         | escolher o vizinho em cada lista                               | baixo                                      |
 | 43  | Erro de campo é `alert`, anunciado mesmo sem mudança de foco                                                                                                                                                                         | só `aria-describedby`                                          | baixo                                      |
 | 44  | Aviso de sessão pelo relógio do navegador, contado da última chamada aceita pela API (substitui a pendência sem aviso); instante e saída compartilhados entre abas por `BroadcastChannel`                                            | prazo separado por aba, ou `storage` no armazenamento local    | baixo                                      |
+| 45  | Foto acima dos limites da API (33 MP em JPEG, 25 MP nos outros, 10.000 px de lado ou 10 MB) é reduzida no navegador para JPEG com 4000 px no lado maior; se o navegador não conseguir, vai o original e a mensagem da API aparece    | recusar a foto, ou biblioteca de compressão                    | baixo                                      |
+| 46  | Castrado e Vacinado são caixas: desmarcada que nunca foi marcada continua "não informado", para salvar sem mudar nada não tirar o animal do catálogo                                                                                 | três opções (sim, não, não informado)                          | baixo                                      |
+| 47  | Um Salvar grava dados, depois status, depois textos alternativos; enviar, trocar a capa e remover foto valem na hora                                                                                                                 | um botão por bloco                                             | baixo                                      |
+| 48  | O filtro por publicação saiu da lista, como no Figma: o selo continua em cada linha e a análise tem tela própria                                                                                                                     | manter o terceiro filtro                                       | baixo                                      |
 
 ## Lacunas no contrato (para o `ong-api`)
 
-- Sem reenvio de convite, exclusão de campanha, exclusão em lote de interessado, busca de animal por nome ou escolha da foto de capa.
+- Sem reenvio de convite, exclusão de campanha ou exclusão em lote de interessado.
 - Só rascunho pode ser apagado: um animal publicado por engano fica na base.
 - O seed não tem pessoa vinculada a duas ONGs, o que obriga o roteiro real a criar o vínculo.
 - Não há como apagar o WhatsApp nem o logo da ONG depois de informados.
-- Foto de animal não tem campo de texto alternativo.

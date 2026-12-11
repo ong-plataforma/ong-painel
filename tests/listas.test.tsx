@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import AnimalsPage from "@/app/[slug]/animais/page";
@@ -27,7 +27,40 @@ describe("lista de animais", () => {
     expect(screen.getByRole("link", { name: /Abrir ?Biscoito/ })).toBeVisible();
 
     await user.selectOptions(screen.getByLabelText("Status"), "adopted");
-    expect(await screen.findByText("Nenhum animal com esses filtros.")).toBeVisible();
+    expect(await screen.findByText("Nenhum animal encontrado")).toBeVisible();
+  });
+
+  it("busca por nome junto com a espécie, na próxima página também, e limpa", async () => {
+    const queries: string[] = [];
+    server.use(
+      http.get(url("/ongs/ong-aurora/animals"), ({ request }) => {
+        const query = new URL(request.url).searchParams;
+        queries.push(query.toString());
+        if (query.get("search") === "zz") {
+          return HttpResponse.json({ data: [], next_cursor: null });
+        }
+        return query.get("cursor")
+          ? HttpResponse.json({ data: [animal({ id: "a2", name: "Nuvem" })], next_cursor: null })
+          : HttpResponse.json({ data: [animal()], next_cursor: "abc" });
+      }),
+    );
+    const { user } = renderInOng(<AnimalsPage />);
+
+    await user.selectOptions(screen.getByLabelText("Espécie"), "dog");
+    await user.type(screen.getByLabelText("Buscar por nome"), " bis ");
+    await waitFor(() => expect(queries).toContain("search=bis&species=dog"));
+    // Uma requisição por busca, não uma por tecla.
+    expect(queries.some((query) => query.startsWith("search=b&"))).toBe(false);
+
+    await user.click(await screen.findByRole("button", { name: "Carregar mais" }));
+    await waitFor(() => expect(queries).toContain("search=bis&species=dog&cursor=abc"));
+
+    await user.clear(screen.getByLabelText("Buscar por nome"));
+    await user.type(screen.getByLabelText("Buscar por nome"), "zz");
+    await user.click(await screen.findByRole("button", { name: "Limpar filtros" }));
+    expect(screen.getByLabelText("Buscar por nome")).toHaveValue("");
+    expect(screen.getByLabelText("Espécie")).toHaveValue("");
+    expect(await screen.findByRole("link", { name: /Abrir ?Biscoito/ })).toBeVisible();
   });
 
   it("oferece tentar de novo quando a lista falha", async () => {

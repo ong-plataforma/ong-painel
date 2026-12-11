@@ -3,6 +3,7 @@ import { z } from "zod";
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 const problemSchema = z.object({
+  type: z.string().optional(),
   title: z.string().optional(),
   detail: z.string().optional(),
   errors: z.record(z.string(), z.array(z.string())).optional(),
@@ -15,6 +16,8 @@ export class ApiError extends Error {
     message: string,
     readonly detail?: string,
     readonly errors: Record<string, string[]> = {},
+    /** Distingue dois erros com o mesmo status, ex.: `/problems/animal-changed`. */
+    readonly type?: string,
   ) {
     super(message);
     this.name = "ApiError";
@@ -132,11 +135,17 @@ async function request(path: string, { method = "GET", body }: Options): Promise
 
 async function fail(response: Response): Promise<never> {
   const problem = problemSchema.safeParse(await response.json().catch(() => null));
-  const { title, detail, errors } = problem.success ? problem.data : {};
+  const { type, title, detail, errors } = problem.success ? problem.data : {};
 
   if (response.status === 401 || response.status === 419) unauthorizedHandler?.(hadSession);
 
-  throw new ApiError(response.status, title ?? "Algo falhou. Tente de novo.", detail, errors);
+  const message = title ?? "Algo falhou. Tente de novo.";
+  throw new ApiError(response.status, message, detail, errors, type);
+}
+
+/** 409 de quem decidiu sobre uma versão do animal que já mudou. */
+export function isAnimalChanged(error: unknown): boolean {
+  return error instanceof ApiError && error.type === "/problems/animal-changed";
 }
 
 /** Chamada à API com o corpo da resposta validado pelo esquema. */

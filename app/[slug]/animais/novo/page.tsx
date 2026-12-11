@@ -8,28 +8,37 @@ import { api } from "@/lib/api/client";
 import { animalSchema, envelope } from "@/lib/api/schemas";
 import { useOng } from "@/lib/session/ong";
 
+const schema = envelope(animalSchema);
+
 export default function NewAnimalPage() {
   const router = useRouter();
   const { slug } = useOng();
+  const list = `/${slug}/animais`;
 
   return (
     <>
-      <PageHeader
-        title="Cadastrar animal"
-        back={{ href: `/${slug}/animais`, label: "Voltar para animais" }}
-      >
-        <p className="text-muted">Salve o rascunho para liberar as fotos.</p>
+      <PageHeader title="Novo animal" back={{ href: list, label: "Voltar para animais" }}>
+        <p className="text-muted">Cadastre o animal. Ele fica como rascunho até a análise.</p>
       </PageHeader>
       <AnimalForm
-        submitLabel="Salvar rascunho"
-        variant="primary"
-        onSubmit={async (input) => {
-          const animal = await api(`/ongs/${slug}/animals`, envelope(animalSchema), {
+        cancelHref={list}
+        photos={<p className="text-sm text-muted">Salve o animal para enviar as fotos.</p>}
+        onSubmit={async ({ input, status }) => {
+          const animal = await api(`/ongs/${slug}/animals`, schema, {
             method: "POST",
             body: input,
           });
-          toast.success("Rascunho salvo.");
-          router.replace(`/${slug}/animais/${animal.id}`);
+          // O cadastro já existe: uma falha aqui não pode levar a cadastrar de novo.
+          let statusSaved = true;
+          if (status !== animal.status) {
+            await api(`/ongs/${slug}/animals/${animal.id}/status`, schema, {
+              method: "PUT",
+              body: { status },
+            }).catch(() => (statusSaved = false));
+          }
+          if (statusSaved) toast.success("Rascunho salvo.");
+          else toast.error("Rascunho salvo, mas o status não mudou. Salve de novo.");
+          router.replace(`${list}/${animal.id}`);
         }}
       />
     </>

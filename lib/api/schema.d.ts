@@ -1964,7 +1964,7 @@ export interface components {
     };
     PublicOng: {
       /** @description WhatsApp da ONG para o rodapé; null quando apagado */
-      whatsapp?: string | null;
+      whatsapp: string | null;
       slug: string;
       name: string;
       color: string;

@@ -76,7 +76,7 @@ test("US-19: avisa antes de expirar; Continuar mantém a tela e o texto", async 
     "POST /auth/logout": { status: 204 },
   });
   await page.goto("/ong-aurora/animais/novo");
-  const name = page.getByLabel("Nome", { exact: true });
+  const name = page.getByLabel("Nome (obrigatório)");
   await name.fill("Biscoito");
   const dialog = page.getByRole("alertdialog", { name: "Sua sessão vai expirar" });
   await expect(dialog).toBeHidden();
@@ -105,7 +105,7 @@ test("US-19: passado o prazo, os dados saem da tela", async ({ page }) => {
     "GET /ongs/ong-aurora/animals": { body: { data: [], next_cursor: null } },
   });
   await page.goto("/ong-aurora/animais/novo");
-  await expect(page.getByLabel("Nome", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Nome (obrigatório)")).toBeVisible();
 
   await page.clock.fastForward("11:00");
 
@@ -122,7 +122,7 @@ test("US-19: Sair numa aba leva a outra à entrada", async ({ context, page }) =
       "POST /auth/logout": { status: 204 },
     });
     await tab.goto("/ong-aurora/animais/novo");
-    await expect(tab.getByLabel("Nome", { exact: true })).toBeVisible();
+    await expect(tab.getByLabel("Nome (obrigatório)")).toBeVisible();
   }
 
   await page.getByRole("button", { name: "Sair" }).click();
