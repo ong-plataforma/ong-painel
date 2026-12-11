@@ -16,10 +16,27 @@ test("US-09: busca, exporta e apaga sem o telefone na URL nem no console", async
     adoptionRequest(),
     adoptionRequest({ id: "p2", animal_name: "Farofa", status: "rejected" }),
   ];
+  const types: Record<string, string> = {
+    pdf: "application/pdf",
+    json: "application/json",
+    csv: "text/csv; charset=UTF-8",
+    xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  };
+  let broken = true;
   await mockApi(page, {
     "GET /auth/me": { body: { data: session() } },
     [`POST ${base}/search`]: { body: { data: items } },
-    [`POST ${base}/export`]: { body: { controller: "ONG Exemplo Aurora", data: items } },
+    [`POST ${base}/export`]: (body) => {
+      if (broken) return { status: 500, body: { title: "Erro", status: 500 } };
+      const { format } = body as { format: string };
+      return {
+        file: {
+          contentType: types[format],
+          name: `dados-do-interessado.${format}`,
+          content: `arquivo ${format}`,
+        },
+      };
+    },
     [`DELETE ${base}/p1`]: { status: 204 },
     [`DELETE ${base}/p2`]: { status: 204 },
   });
@@ -31,22 +48,30 @@ test("US-09: busca, exporta e apaga sem o telefone na URL nem no console", async
   await expect(page.getByRole("heading", { name: "2 pedidos encontrados" })).toBeVisible();
   await check(page, "titular-resultado");
 
-  const [download] = await Promise.all([
-    page.waitForEvent("download"),
-    page.getByRole("button", { name: "Exportar dados (JSON)" }).click(),
-  ]);
-  expect(download.suggestedFilename()).toMatch(/^interessado-\d{4}-\d{2}-\d{2}\.json$/);
-  const exported = JSON.parse(await readFile(await download.path(), "utf8"));
-  expect(exported.controller).toBe("ONG Exemplo Aurora");
-  expect(exported.data).toHaveLength(2);
+  await page.getByRole("button", { name: "Exportar" }).click();
+  await expect(page.getByText("Não foi possível exportar")).toBeVisible();
+  await check(page, "titular-erro-exportar");
+  broken = false;
 
-  await page.getByRole("button", { name: "Apagar todos" }).click();
+  for (const format of Object.keys(types)) {
+    await page.getByLabel("Formato").selectOption(format);
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "Exportar" }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe(`dados-do-interessado.${format}`);
+    expect(await readFile(await download.path(), "utf8")).toBe(`arquivo ${format}`);
+  }
+
+  await page.getByRole("button", { name: "Apagar dados" }).click();
   await check(page, "titular-confirmar");
-  await page.getByRole("button", { name: "Apagar 2 pedidos" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Apagar" }).click();
   await expect(page.getByText("Os dados deste interessado foram apagados.")).toBeVisible();
   await check(page, "titular-apagado");
 
   expect(urls.filter((url) => url.includes(phone))).toEqual([]);
   expect(logs.filter((line) => line.includes(phone))).toEqual([]);
   expect(page.url()).not.toContain(phone);
+  const stored = await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]));
+  expect(stored).not.toContain(phone);
 });

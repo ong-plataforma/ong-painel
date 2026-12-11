@@ -7,13 +7,14 @@ import { CampaignProgress } from "@/components/campaign-progress";
 import { Pending } from "@/components/data-list";
 import { PageHeader } from "@/components/page-header";
 import { Alert } from "@/components/ui/alert";
+import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, cardClass } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
 import { errorText, useAction } from "@/lib/action";
-import { api } from "@/lib/api/client";
+import { api, apiVoid } from "@/lib/api/client";
 import { useApi } from "@/lib/api/list";
 import { campaignSchema, envelope, type Campaign } from "@/lib/api/schemas";
 import { focusContentIfLost } from "@/lib/focus";
@@ -196,6 +197,23 @@ function CampaignCard({
             {campaign.active ? "Encerrar" : "Reativar"}
             <span className="sr-only"> {campaign.title}</span>
           </Button>
+          <ConfirmDialog
+            trigger={
+              <Button variant="destructive" disabled={action.busy || toggle.busy}>
+                Excluir<span className="sr-only"> {campaign.title}</span>
+              </Button>
+            }
+            title="Excluir a campanha?"
+            description="Ela some do painel e do catálogo."
+            confirmLabel="Excluir"
+            loadingLabel="Excluindo…"
+            destructive
+            onConfirm={async () => {
+              await apiVoid(path, { method: "DELETE" });
+              toast.success("Campanha excluída.");
+              await reload();
+            }}
+          />
         </div>
       </form>
     </Card>

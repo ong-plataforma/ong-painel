@@ -13,7 +13,7 @@ import { Card, cardClass } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Input, Select } from "@/components/ui/input";
 import { errorText, useAction } from "@/lib/action";
-import { api, apiVoid } from "@/lib/api/client";
+import { api, ApiError, apiVoid } from "@/lib/api/client";
 import { useApi } from "@/lib/api/list";
 import {
   envelope,
@@ -32,6 +32,37 @@ const members = envelope(z.array(memberSchema));
 const invitations = envelope(z.array(invitationSchema));
 const LAST_ADMIN = "Dê o perfil de coordenação a outra pessoa antes de mudar ou remover esta.";
 
+type Notice = { tone: "success" | "warning" | "danger"; title: string; text: string };
+
+const RESENT: Notice = {
+  tone: "success",
+  title: "Convite reenviado",
+  text: "O link anterior deixou de valer.",
+};
+
+function resendFailure(error: unknown): Notice {
+  const status = error instanceof ApiError ? error.status : 0;
+  if (status === 404) {
+    return {
+      tone: "danger",
+      title: "Pessoa ou convite não encontrado",
+      text: "A lista foi atualizada.",
+    };
+  }
+  if (status === 429) {
+    return {
+      tone: "warning",
+      title: "Muitos convites em pouco tempo",
+      text: "Aguarde 1 minuto para enviar outro.",
+    };
+  }
+  return {
+    tone: "danger",
+    title: "Não foi possível reenviar",
+    text: error instanceof ApiError ? errorText(error) : "Tente de novo.",
+  };
+}
+
 const roleOptions = Object.entries(ROLE_LABEL).map(([value, label]) => (
   <option key={value} value={value}>
     {label}
@@ -45,9 +76,24 @@ export default function TeamPage() {
   const pending = useApi(`${base}/invitations`, invitations);
   const session = useSession();
   const { mutate } = useSWRConfig();
+  const [notice, setNotice] = useState<Notice | null>(null);
+
+  // O aviso fica na página: o reenvio troca o convite por outro e a linha antiga some.
+  async function resend(id: string) {
+    setNotice(null);
+    let next = RESENT;
+    try {
+      await api(`${base}/invitations/${id}/resend`, envelope(invitationSchema), { method: "POST" });
+    } catch (error) {
+      next = resendFailure(error);
+    }
+    await pending.mutate();
+    setNotice(next);
+  }
 
   // Mudar o próprio vínculo muda o menu e o acesso: a sessão é relida.
   async function changed(member: Member) {
+    setNotice(null);
     if (member.email === session.data?.email) await mutate("/auth/me");
     else await team.mutate();
   }
@@ -55,7 +101,18 @@ export default function TeamPage() {
   return (
     <>
       <PageHeader title="Pessoas" />
-      <InviteForm base={base} onInvited={() => pending.mutate()} />
+      <InviteForm
+        base={base}
+        onInvited={() => {
+          setNotice(null);
+          return pending.mutate();
+        }}
+      />
+      {notice && (
+        <Alert tone={notice.tone} title={notice.title}>
+          <p>{notice.text}</p>
+        </Alert>
+      )}
 
       {team.data ? (
         <ul className="grid gap-2">
@@ -97,7 +154,11 @@ export default function TeamPage() {
               key={invite.id}
               base={base}
               invite={invite}
-              onRevoked={() => pending.mutate()}
+              onResend={() => resend(invite.id)}
+              onRevoked={() => {
+                setNotice(null);
+                return pending.mutate();
+              }}
             />
           ))}
         </ul>
@@ -248,13 +309,16 @@ function MemberRow({
 function InviteRow({
   base,
   invite,
+  onResend,
   onRevoked,
 }: {
   base: string;
   invite: Invitation;
+  onResend: () => Promise<unknown>;
   onRevoked: () => Promise<unknown>;
 }) {
   const action = useAction();
+  const resend = useAction();
 
   return (
     <li className={rowClass}>
@@ -267,6 +331,15 @@ function InviteRow({
       </div>
       <Button
         variant="secondary"
+        loading={resend.busy && "Reenviando…"}
+        disabled={action.busy}
+        onClick={() => resend.run(onResend)}
+      >
+        Reenviar<span className="sr-only"> convite de {invite.email}</span>
+      </Button>
+      <Button
+        variant="secondary"
+        disabled={resend.busy}
         loading={action.busy && "Cancelando…"}
         onClick={() =>
           action.run(async () => {

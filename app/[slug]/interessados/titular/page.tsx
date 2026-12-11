@@ -9,31 +9,31 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, cardClass } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { Input, Select } from "@/components/ui/input";
 import { errorText, useAction } from "@/lib/action";
-import { api, apiVoid } from "@/lib/api/client";
+import { api, apiFile, apiVoid } from "@/lib/api/client";
+import type { components } from "@/lib/api/schema";
 import { adoptionRequestSchema, envelope, type AdoptionRequest } from "@/lib/api/schemas";
 import { digits, formatDate, formatPhone } from "@/lib/format";
 import { ADOPTION_REQUEST_STATUS } from "@/lib/labels";
 import { useOng } from "@/lib/session/ong";
 
-// A exportação é a cópia do titular: guarda tudo o que a API devolver, inclusive
-// quem é a controladora.
-const exportSchema = z.looseObject({
-  controller: z.string(),
-  data: z.array(z.looseObject({ id: z.string() })),
-});
+const FORMATS = {
+  pdf: "application/pdf",
+  json: "application/json",
+  csv: "text/csv",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+} satisfies Record<components["schemas"]["ExportFormat"], string>;
+type Format = keyof typeof FORMATS;
 
-function download(data: unknown) {
-  const url = URL.createObjectURL(
-    new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
-  );
+function download(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  // Sem telefone nem nome no arquivo.
-  link.download = `interessado-${new Date().toLocaleDateString("sv-SE")}.json`;
+  link.download = filename;
   link.click();
-  URL.revokeObjectURL(url);
+  // Solta o arquivo da memória; na volta seguinte, para o navegador já ter começado a baixar.
+  setTimeout(() => URL.revokeObjectURL(url));
 }
 
 export default function DataSubjectPage() {
@@ -41,6 +41,10 @@ export default function DataSubjectPage() {
   const base = `/ongs/${slug}/adoption-requests`;
   const search = useAction();
   const exportAction = useAction();
+  const retry = useAction();
+  // Trocar de titular no meio faria o arquivo ou a lista do anterior aparecer sobre o novo.
+  const working = exportAction.busy || retry.busy;
+  const [format, setFormat] = useState<Format>("pdf");
   const [phone, setPhone] = useState("");
   const [invalid, setInvalid] = useState(false);
   // Só em memória, fora do cache: é dado pessoal buscado para um atendimento.
@@ -55,6 +59,7 @@ export default function DataSubjectPage() {
     setInvalid(!valid);
     setNotice(null);
     setResult(null);
+    exportAction.reset();
     if (!valid) return;
     await search.run(async () => {
       const items = await api(`${base}/search`, envelope(z.array(adoptionRequestSchema)), {
@@ -82,6 +87,16 @@ export default function DataSubjectPage() {
     });
   }
 
+  const exportData = (subject: string) =>
+    exportAction.run(async () => {
+      const file = await apiFile(`${base}/export`, FORMATS[format], {
+        method: "POST",
+        body: { phone: subject, format },
+      });
+      // Sem telefone nem nome no arquivo.
+      download(file.blob, file.filename ?? `dados-do-interessado.${format}`);
+    });
+
   const fieldError = invalid ? "Informe DDD e número." : search.error?.fieldError("phone");
   const items = result?.items ?? [];
   const count = (n: number) => (n === 1 ? "1 pedido" : `${n} pedidos`);
@@ -105,12 +120,18 @@ export default function DataSubjectPage() {
               type="tel"
               inputMode="tel"
               autoComplete="off"
+              disabled={working}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
             />
           )}
         </Field>
-        <Button type="submit" className="justify-self-start" loading={search.busy && "Buscando…"}>
+        <Button
+          type="submit"
+          className="justify-self-start"
+          disabled={working}
+          loading={search.busy && "Buscando…"}
+        >
           Buscar
         </Button>
       </form>
@@ -125,7 +146,12 @@ export default function DataSubjectPage() {
           title={`${notice.total - notice.failed} de ${count(notice.total)} apagados.`}
         >
           <p>O restante continua. Tente apagar de novo.</p>
-          <Button variant="destructive" onClick={() => erase(items)}>
+          <Button
+            variant="destructive"
+            loading={retry.busy && "Apagando…"}
+            disabled={exportAction.busy}
+            onClick={() => retry.run(() => erase(items))}
+          >
             Apagar o restante
           </Button>
         </Alert>
@@ -159,7 +185,7 @@ export default function DataSubjectPage() {
                 </Badge>
                 <ConfirmDialog
                   trigger={
-                    <Button variant="destructive">
+                    <Button variant="destructive" disabled={working}>
                       Apagar<span className="sr-only"> pedido sobre {item.animal_name}</span>
                     </Button>
                   }
@@ -173,36 +199,61 @@ export default function DataSubjectPage() {
               </li>
             ))}
           </ul>
-          {exportAction.error && <Alert tone="danger" title={errorText(exportAction.error)} />}
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="secondary"
-              loading={exportAction.busy && "Exportando…"}
-              onClick={() =>
-                exportAction.run(async () => {
-                  download(
-                    await api(`${base}/export`, exportSchema, {
-                      method: "POST",
-                      body: { phone: result!.phone },
-                    }),
-                  );
-                })
-              }
-            >
-              Exportar dados (JSON)
-            </Button>
-            {items.length > 1 && (
+          <section aria-labelledby="exportar-titulo" className={cardClass}>
+            <h2 id="exportar-titulo" className="font-semibold">
+              Exportar ou apagar
+            </h2>
+            {exportAction.error && (
+              <Alert tone="danger" title="Não foi possível exportar">
+                <p>
+                  {/* 4xx não se resolve repetindo: vale o motivo da API. */}
+                  {exportAction.error.status >= 400 && exportAction.error.status < 500
+                    ? errorText(exportAction.error)
+                    : "Tente de novo."}
+                </p>
+              </Alert>
+            )}
+            <Field label="Formato" className="md:max-w-xs">
+              {(control) => (
+                <Select
+                  {...control}
+                  value={format}
+                  disabled={exportAction.busy}
+                  onChange={(e) => {
+                    setFormat(e.target.value as Format);
+                    exportAction.reset();
+                  }}
+                >
+                  {Object.keys(FORMATS).map((value) => (
+                    <option key={value} value={value}>
+                      {value.toUpperCase()}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                loading={exportAction.busy && "Exportando…"}
+                onClick={() => exportData(result!.phone)}
+              >
+                Exportar
+              </Button>
               <ConfirmDialog
-                trigger={<Button variant="destructive">Apagar todos</Button>}
-                title={`Apagar os ${count(items.length)}?`}
-                description="Nome, telefone e anotações são apagados e não voltam. Exporte antes, se o titular pediu uma cópia."
-                confirmLabel={`Apagar ${count(items.length)}`}
+                trigger={
+                  <Button variant="destructive" disabled={working}>
+                    Apagar dados
+                  </Button>
+                }
+                title="Apagar os dados deste titular?"
+                description={`${items.length === 1 ? "1 pedido será apagado" : `${items.length} pedidos serão apagados`}. Não dá para desfazer.`}
+                confirmLabel="Apagar"
                 loadingLabel="Apagando…"
                 destructive
                 onConfirm={() => erase(items)}
               />
-            )}
-          </div>
+            </div>
+          </section>
         </>
       )}
     </>

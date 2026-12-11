@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import { useSWRConfig } from "swr";
 import { Pending } from "@/components/data-list";
 import { OngMark } from "@/components/ong-mark";
 import { PageHeader } from "@/components/page-header";
 import { Alert } from "@/components/ui/alert";
+import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
@@ -93,12 +95,21 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
   const [name, setName] = useState(ong.name);
   const [color, setColor] = useState(ong.color);
   const [errors, setErrors] = useState<Errors>({});
+  // Controlado: depois de apagar, o número antigo não pode ficar no campo e voltar no próximo Salvar.
+  const [phone, setPhone] = useState(ong.whatsapp ?? "");
+
+  /** Apagar vale na hora, sem levar junto o que ainda não foi salvo no formulário. */
+  async function erased(next: Ong, message: string) {
+    setSaved(false);
+    await onSaved(next);
+    toast.success(message);
+  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
-    const whatsapp = String(data.get("whatsapp")).trim();
+    const whatsapp = phone.trim();
     const email = String(data.get("privacy_email")).trim();
     const file = (form.elements.namedItem("logo") as HTMLInputElement).files?.[0];
 
@@ -109,8 +120,11 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
         !file || (TYPES.includes(file.type) && file.size <= 5 * 1024 * 1024)
           ? undefined
           : "Use JPG, PNG ou WebP de até 5 MB.",
-      whatsapp:
-        !whatsapp || /^\d{12,13}$/.test(whatsapp)
+      whatsapp: !whatsapp
+        ? ong.whatsapp
+          ? "Para tirar o número, use Apagar WhatsApp."
+          : undefined
+        : /^\d{12,13}$/.test(whatsapp)
           ? undefined
           : "Use de 12 a 13 números, com 55 e DDD.",
       privacy_email: /^\S+@\S+$/.test(email) ? undefined : "Informe o e-mail de privacidade.",
@@ -126,7 +140,7 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
     await action.run(async () => {
       let updated = await api(`/ongs/${ong.slug}`, schema, {
         method: "PATCH",
-        // A API não aceita WhatsApp vazio: sem valor, o campo não vai.
+        // Sem número, o campo não vai: apagar é só pelo botão, com confirmação.
         body: {
           name: name.trim(),
           color,
@@ -217,6 +231,31 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
         <Field label="Logo" help="JPG, PNG ou WebP de até 5 MB." error={error("logo")}>
           {(control) => <Input {...control} name="logo" type="file" accept={TYPES.join(",")} />}
         </Field>
+        {ong.logo_url ? (
+          <ConfirmDialog
+            trigger={
+              <Button variant="destructive" className="justify-self-start" disabled={action.busy}>
+                Apagar logo
+              </Button>
+            }
+            title="Apagar o logo?"
+            description="O catálogo passa a mostrar só o nome."
+            confirmLabel="Apagar"
+            loadingLabel="Apagando…"
+            destructive
+            onConfirm={async () => {
+              await erased(
+                await api(`/ongs/${ong.slug}/logo`, schema, { method: "DELETE" }),
+                "Logo apagado.",
+              );
+              await mutate("/auth/me");
+            }}
+          />
+        ) : (
+          <Alert title="Nenhum logo cadastrado">
+            <p>O catálogo mostra o nome da ONG.</p>
+          </Alert>
+        )}
         <Field label="WhatsApp" help="Só números, com 55 e DDD." error={error("whatsapp")}>
           {(control) => (
             <Input
@@ -224,10 +263,34 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
               name="whatsapp"
               inputMode="numeric"
               maxLength={13}
-              defaultValue={ong.whatsapp ?? ""}
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
             />
           )}
         </Field>
+        {ong.whatsapp && (
+          <ConfirmDialog
+            trigger={
+              <Button variant="destructive" className="justify-self-start" disabled={action.busy}>
+                Apagar WhatsApp
+              </Button>
+            }
+            title="Apagar o WhatsApp?"
+            description="O botão de WhatsApp some do catálogo."
+            confirmLabel="Apagar"
+            loadingLabel="Apagando…"
+            destructive
+            onConfirm={async () => {
+              const next = await api(`/ongs/${ong.slug}`, schema, {
+                method: "PATCH",
+                body: { whatsapp: null },
+              });
+              setPhone("");
+              setErrors((current) => ({ ...current, whatsapp: undefined }));
+              await erased(next, "WhatsApp apagado.");
+            }}
+          />
+        )}
         <Field
           label="E-mail de privacidade"
           help="Obrigatório: aparece no aviso de privacidade do catálogo."

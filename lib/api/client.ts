@@ -143,6 +143,8 @@ async function fail(response: Response): Promise<never> {
   throw new ApiError(response.status, message, detail, errors, type);
 }
 
+const UNEXPECTED = "O servidor respondeu de um jeito inesperado.";
+
 /** 409 de quem decidiu sobre uma versão do animal que já mudou. */
 export function isAnimalChanged(error: unknown): boolean {
   return error instanceof ApiError && error.type === "/problems/animal-changed";
@@ -159,7 +161,7 @@ export async function api<T>(
 
   const parsed = schema.safeParse(await response.json().catch(() => null));
   // Sem registrar o conteúdo: a resposta pode ter dado pessoal.
-  if (!parsed.success) throw new ApiError(0, "O servidor respondeu de um jeito inesperado.");
+  if (!parsed.success) throw new ApiError(0, UNEXPECTED);
 
   hadSession = true;
   return parsed.data;
@@ -169,4 +171,22 @@ export async function api<T>(
 export async function apiVoid(path: string, options: Options): Promise<void> {
   const response = await request(path, options);
   if (!response.ok) await fail(response);
+}
+
+/** Download: o arquivo e o nome que a API deu (`Content-Disposition`), se der. */
+export async function apiFile(
+  path: string,
+  contentType: string,
+  options: Options,
+): Promise<{ blob: Blob; filename: string | undefined }> {
+  const response = await request(path, options);
+  if (!response.ok) return fail(response);
+  // O conteúdo é do titular e não é lido aqui; o tipo tem de ser o que foi pedido.
+  if (!response.headers.get("Content-Type")?.startsWith(contentType)) {
+    throw new ApiError(0, UNEXPECTED);
+  }
+
+  hadSession = true;
+  const filename = response.headers.get("Content-Disposition")?.match(/filename="?([^";]+)/)?.[1];
+  return { blob: await response.blob(), filename };
 }

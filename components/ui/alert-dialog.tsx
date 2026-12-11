@@ -48,6 +48,8 @@ export function ConfirmDialog({
     <AlertDialog.Root
       open={open}
       onOpenChange={(next) => {
+        // Com a ação em andamento não dá para desistir: o pedido já saiu.
+        if (action.busy) return;
         setOpen(next);
         action.reset();
       }}
@@ -72,7 +74,9 @@ export function ConfirmDialog({
               {confirmLabel}
             </Button>
             <AlertDialog.Cancel asChild>
-              <Button variant="secondary">Cancelar</Button>
+              <Button variant="secondary" disabled={action.busy}>
+                Cancelar
+              </Button>
             </AlertDialog.Cancel>
           </div>
         </AlertDialog.Content>
