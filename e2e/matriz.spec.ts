@@ -1088,6 +1088,26 @@ const states: State[] = [
     { see: "Senha trocada", act: newPassword },
     { "POST /auth/password/reset": { status: 204 } },
   ),
+  { name: "T03-carregando", path: "/", api: auth, hang: "/auth/me", see: "Escolha a ONG" },
+  {
+    name: "T03-erro",
+    path: "/",
+    api: { "GET /auth/me": fail(500) },
+    see: "Não foi possível carregar suas ONGs",
+  },
+  from("T11", "T11-aleatoria", {
+    see: "Erro: chave aleatória inválida",
+    act: async (page) => {
+      await page.getByLabel("Tipo").selectOption({ label: "Chave aleatória" });
+      await page.getByLabel("Nova chave").fill("1234-abcd");
+      await click(page, "Trocar chave");
+    },
+  }),
+  from("T06a", "T06-carregando", { hang: `${base}/animals`, see: "Análise" }),
+  from("T07a", "T07-carregando", { hang: request, see: "Interessados" }),
+  from("T10", "T10-carregando", { hang: base, see: "Marca" }),
+  from("T11", "T11-carregando", { hang: base, see: "Pix" }),
+  from("T12", "T12-carregando", { hang: `${base}/campaigns`, see: "Campanhas" }),
 ];
 
 for (const colorScheme of ["light", "dark"] as const) {
