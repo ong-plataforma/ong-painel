@@ -31,9 +31,9 @@ describe("pessoas", () => {
     await user.selectOptions(select, "care");
     await user.click(screen.getByRole("button", { name: /Salvar ?perfil de Marina/ }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "A ONG precisa de pelo menos uma pessoa na coordenação.",
-    );
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("A ONG precisa de uma coordenação");
+    expect(alert).toHaveTextContent("Dê o perfil Coordenação a outra pessoa antes.");
   });
 
   it("mostra no campo o 422 de quem já é da equipe", async () => {
@@ -116,7 +116,7 @@ describe("reenviar convite", () => {
       );
       const { user } = renderInOng(<TeamPage />);
       await user.click(await screen.findByRole("button", { name: /Reenviar ?convite de lia/ }));
-      const notice = await screen.findByText("Muitos convites em pouco tempo");
+      await screen.findByText("Muitos convites em pouco tempo");
 
       if (next === "convite novo") {
         await user.click(screen.getByRole("button", { name: "Convidar" }));
@@ -129,7 +129,9 @@ describe("reenviar convite", () => {
         await user.click(screen.getByRole("button", { name: /Salvar ?perfil de Marina/ }));
       }
 
-      await waitFor(() => expect(notice).not.toBeInTheDocument());
+      await waitFor(() =>
+        expect(screen.queryByText("Muitos convites em pouco tempo")).not.toBeInTheDocument(),
+      );
     },
   );
 });
@@ -188,18 +190,46 @@ describe("convite", () => {
     });
   });
 
-  it("para conta existente, só aceita e leva ao login", async () => {
+  it("para conta existente, entra com a senha atual antes de aceitar", async () => {
     window.location.hash = "#outro-token";
+    const calls: string[] = [];
     server.use(
       csrf,
+      http.get(url("/auth/me"), () => HttpResponse.json({ data: session() })),
       http.post(url("/auth/invitations/show"), () => HttpResponse.json(info(false))),
-      http.post(url("/auth/invitations/accept"), () => new HttpResponse(null, { status: 204 })),
+      http.post(url("/auth/login"), () => {
+        calls.push("login");
+        return HttpResponse.json({ data: session() });
+      }),
+      http.post(url("/auth/invitations/accept"), async ({ request }) => {
+        calls.push(`accept ${JSON.stringify(await request.json())}`);
+        return new HttpResponse(null, { status: 204 });
+      }),
     );
     const { user } = renderWithApi(<InvitationPage />);
 
-    await user.click(await screen.findByRole("button", { name: "Aceitar convite" }));
+    await user.type(await screen.findByLabelText("Senha"), "senha-ficticia-1");
+    await user.click(screen.getByRole("button", { name: "Entrar e aceitar" }));
 
-    await waitFor(() => expect(navigation.router.replace).toHaveBeenCalledWith("/entrar"));
+    await waitFor(() => expect(navigation.router.replace).toHaveBeenCalledWith("/"));
+    expect(calls).toEqual(["login", 'accept {"token":"outro-token"}']);
+  });
+
+  it("senha errada não gasta o convite", async () => {
+    window.location.hash = "#outro-token";
+    // Sem handler de aceite: chamar falharia o teste.
+    server.use(
+      csrf,
+      http.post(url("/auth/invitations/show"), () => HttpResponse.json(info(false))),
+      http.post(url("/auth/login"), () => problem(422, { detail: "E-mail ou senha incorretos." })),
+    );
+    const { user } = renderWithApi(<InvitationPage />);
+
+    await user.type(await screen.findByLabelText("Senha"), "errada");
+    await user.click(screen.getByRole("button", { name: "Entrar e aceitar" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("E-mail ou senha incorretos.");
+    expect(navigation.router.replace).not.toHaveBeenCalled();
   });
 
   it("diz quando o convite não vale mais", async () => {

@@ -47,7 +47,7 @@ export default function QueuePage() {
         )}
       </Field>
       {Boolean(list.error) && (
-        <ErrorState title="Não foi possível carregar os pedidos." onRetry={list.reload} />
+        <ErrorState title="Não foi possível carregar os pedidos" onRetry={list.reload} />
       )}
       {!items ? (
         !list.error && <Loading label="Carregando os pedidos" rows={5} />

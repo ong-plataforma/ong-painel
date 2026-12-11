@@ -110,6 +110,7 @@ test("US-04 e US-05: cadastra, envia, devolve, reenvia e publica", async ({ page
       return_reason: "A foto está escura.",
     }),
     [`POST ${base}/a1/publish`]: record("publish", { publication: "published" }),
+    [`PUT ${base}/a1/status`]: record("status", { status: "treatment" }),
   });
 
   await page.goto("/ong-aurora/animais");
@@ -120,7 +121,7 @@ test("US-04 e US-05: cadastra, envia, devolve, reenvia e publica", async ({ page
   await expect(page.getByRole("heading", { name: "Novo animal" })).toBeVisible();
   await check(page, "animal-novo");
   await page.getByRole("button", { name: "Salvar" }).click();
-  await expect(page.getByText("Corrija os campos destacados.")).toBeVisible();
+  await expect(page.getByText("Corrija os campos destacados")).toBeVisible();
   await check(page, "animal-novo-erro");
   await page.getByLabel("Nome (obrigatório)").fill("Nuvem");
   await page.getByLabel("Espécie (obrigatório)").selectOption("dog");
@@ -135,7 +136,7 @@ test("US-04 e US-05: cadastra, envia, devolve, reenvia e publica", async ({ page
     neutered: null,
     temperament: "Calma e curiosa.",
   });
-  await expect(page.getByText("Nenhuma foto ainda.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Até 10 fotos, 10 MB cada", { exact: false })).toBeVisible();
   await check(page, "animal-sem-foto");
 
   expect(await sendLargePhoto(page)).toEqual(["image/jpeg", 4000, 3000]);
@@ -178,16 +179,16 @@ test("US-04 e US-05: cadastra, envia, devolve, reenvia e publica", async ({ page
   await check(page, "analise-detalhe");
 
   await page.getByRole("button", { name: "Devolver" }).click();
-  await expect(page.getByText("Escreva o motivo da devolução.")).toBeVisible();
+  await expect(page.getByText("Erro: escreva o motivo da devolução")).toBeVisible();
   await check(page, "analise-devolver-sem-motivo");
   await page.getByLabel("Motivo da devolução").fill("A foto está escura.");
   await page.getByRole("button", { name: "Devolver" }).click();
-  await expect(page.getByText("Animal devolvido.")).toBeVisible();
+  await expect(page.getByText("Animal devolvido", { exact: true })).toBeVisible();
   expect(sent.return).toEqual({ reason: "A foto está escura." });
 
   await page.getByRole("link", { name: "Animais", exact: true }).click();
   await page.getByRole("table").getByRole("link", { name: "Nuvem" }).click();
-  await expect(page.getByText("Motivo: A foto está escura.")).toBeVisible();
+  await expect(page.getByText("A foto está escura.", { exact: true })).toBeVisible();
   await shot(page, "animal-devolvido");
   await page.getByRole("button", { name: "Enviar para análise" }).click();
   await expect(page.getByText("Em análise", { exact: true })).toBeVisible();
@@ -196,7 +197,7 @@ test("US-04 e US-05: cadastra, envia, devolve, reenvia e publica", async ({ page
   await page.getByRole("link", { name: /Nuvem/ }).click();
   await page.getByLabel("Conferi os dados e as fotos").check();
   await page.getByRole("button", { name: "Publicar" }).click();
-  await expect(page.getByText("Animal publicado.")).toBeVisible();
+  await expect(page.getByText("Animal publicado", { exact: true })).toBeVisible();
   expect(sent.publish).toEqual({ review_checked: true, version: "v1" });
   await check(page, "analise-publicado");
 
@@ -229,7 +230,7 @@ test("US-05: o animal mudou, a análise recarrega e pede nova conferência", asy
   await page.getByLabel("Conferi os dados e as fotos").check();
   await page.getByRole("button", { name: "Publicar" }).click();
 
-  await expect(page.getByText("O animal mudou.")).toBeVisible();
+  await expect(page.getByText("O animal mudou", { exact: true })).toBeVisible();
   await expect(page.getByText("História: Texto novo.")).toBeVisible();
   await expect(page.getByLabel("Conferi os dados e as fotos")).not.toBeChecked();
   await expect(page.getByRole("button", { name: "Publicar" })).toBeDisabled();
@@ -251,7 +252,7 @@ test("US-05: outra pessoa já decidiu", async ({ page }) => {
   await page.getByLabel("Conferi os dados e as fotos").check();
   await page.getByRole("button", { name: "Publicar" }).click();
 
-  await expect(page.getByText("Este animal já não está em análise.")).toBeVisible();
+  await expect(page.getByText("Este animal já não está em análise")).toBeVisible();
   await expect(page.getByRole("button", { name: "Publicar" })).toHaveCount(0);
   await check(page, "analise-ja-decidido");
 });

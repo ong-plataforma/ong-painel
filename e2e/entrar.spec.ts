@@ -66,9 +66,7 @@ test("US-01: entra, escolhe a ONG e não vê ONG sem vínculo", async ({ page })
 
   // O financeiro não abre a fila nem pela URL.
   await page.goto("/ong-horizonte/interessados");
-  await expect(
-    page.getByRole("heading", { name: "Seu perfil não permite esta área" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Acesso negado" })).toBeVisible();
   await check(page, "sem-permissao");
 });
 

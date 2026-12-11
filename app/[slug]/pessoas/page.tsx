@@ -11,9 +11,10 @@ import { Alert } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, cardClass } from "@/components/ui/card";
+import { cardClass } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Input, Select } from "@/components/ui/input";
+import { Loading } from "@/components/ui/skeleton";
 import { errorText, useAction } from "@/lib/action";
 import { api, ApiError, apiVoid } from "@/lib/api/client";
 import { useApi } from "@/lib/api/list";
@@ -32,9 +33,13 @@ import { useSession } from "@/lib/session/session";
 
 const members = envelope(z.array(memberSchema));
 const invitations = envelope(z.array(invitationSchema));
-const LAST_ADMIN = "Dê o perfil de coordenação a outra pessoa antes de mudar ou remover esta.";
-
 type Notice = { tone: "success" | "warning" | "danger"; title: string; text: string };
+
+const LAST_ADMIN: Notice = {
+  tone: "danger",
+  title: "A ONG precisa de uma coordenação",
+  text: "Dê o perfil Coordenação a outra pessoa antes.",
+};
 
 const RESENT: Notice = {
   tone: "success",
@@ -48,7 +53,7 @@ function resendFailure(error: unknown): Notice {
     return {
       tone: "danger",
       title: "Pessoa ou convite não encontrado",
-      text: "A lista foi atualizada.",
+      text: "Recarregue a lista.",
     };
   }
   if (status === 429) {
@@ -107,8 +112,12 @@ export default function TeamPage() {
         actions={
           <InviteDialog
             base={base}
-            onInvited={() => {
-              setNotice(null);
+            onInvited={(email) => {
+              setNotice({
+                tone: "success",
+                title: "Convite enviado",
+                text: `${email} recebe o link por e-mail.`,
+              });
               return pending.mutate();
             }}
           />
@@ -122,64 +131,73 @@ export default function TeamPage() {
         </Alert>
       )}
 
-      <section aria-labelledby="equipe-titulo" className={cardClass}>
-        <h2 id="equipe-titulo" className="text-lg font-semibold">
-          Equipe
-        </h2>
-        {team.data ? (
-          <ul className="grid gap-4">
-            {team.data.map((member) => (
-              <MemberRow
-                key={member.id}
-                base={base}
-                member={member}
-                you={member.email === session.data?.email}
-                onChanged={() => changed(member)}
+      {!team.data && !pending.data && !team.error && !pending.error ? (
+        <Loading label="Carregando pessoas" />
+      ) : (
+        <>
+          <section aria-labelledby="equipe-titulo" className={cardClass}>
+            <h2 id="equipe-titulo" className="text-lg font-semibold">
+              Equipe
+            </h2>
+            {team.data ? (
+              <ul className="grid gap-4">
+                {team.data.map((member) => (
+                  <MemberRow
+                    key={member.id}
+                    base={base}
+                    member={member}
+                    you={member.email === session.data?.email}
+                    onChanged={() => changed(member)}
+                    onRefused={() => setNotice(LAST_ADMIN)}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <Pending
+                error={team.error}
+                loadingLabel="Carregando pessoas"
+                errorTitle="Não foi possível carregar as pessoas"
+                onRetry={() => team.mutate()}
               />
-            ))}
-          </ul>
-        ) : (
-          <Pending
-            error={team.error}
-            loadingLabel="Carregando pessoas"
-            errorTitle="Não foi possível carregar as pessoas."
-            onRetry={() => team.mutate()}
-          />
-        )}
-      </section>
+            )}
+          </section>
 
-      <section aria-labelledby="convites-titulo" className={cardClass}>
-        <h2 id="convites-titulo" className="text-lg font-semibold">
-          Convites pendentes
-        </h2>
-        {!pending.data ? (
-          <Pending
-            error={pending.error}
-            loadingLabel="Carregando convites"
-            errorTitle="Não foi possível carregar os convites."
-            onRetry={() => pending.mutate()}
-          />
-        ) : pending.data.length === 0 ? (
-          <Card className="justify-items-center px-4 py-8 text-center">
-            <p className="text-muted">Nenhum convite esperando resposta.</p>
-          </Card>
-        ) : (
-          <ul className="grid gap-4">
-            {pending.data.map((invite) => (
-              <InviteRow
-                key={invite.id}
-                base={base}
-                invite={invite}
-                onResend={() => resend(invite.id)}
-                onRevoked={() => {
-                  setNotice(null);
-                  return pending.mutate();
-                }}
-              />
-            ))}
-          </ul>
-        )}
-      </section>
+          {pending.data?.length === 0 ? (
+            <Alert title="Nenhum convite pendente">
+              <p>Use Convidar para chamar alguém.</p>
+            </Alert>
+          ) : (
+            <section aria-labelledby="convites-titulo" className={cardClass}>
+              <h2 id="convites-titulo" className="text-lg font-semibold">
+                Convites pendentes
+              </h2>
+              {!pending.data ? (
+                <Pending
+                  error={pending.error}
+                  loadingLabel="Carregando convites"
+                  errorTitle="Não foi possível carregar os convites"
+                  onRetry={() => pending.mutate()}
+                />
+              ) : (
+                <ul className="grid gap-4">
+                  {pending.data.map((invite) => (
+                    <InviteRow
+                      key={invite.id}
+                      base={base}
+                      invite={invite}
+                      onResend={() => resend(invite.id)}
+                      onRevoked={() => {
+                        setNotice(null);
+                        return pending.mutate();
+                      }}
+                    />
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+        </>
+      )}
     </>
   );
 }
@@ -187,7 +205,13 @@ export default function TeamPage() {
 const rowClass = "flex flex-wrap items-center justify-between gap-3";
 
 /** Convite num diálogo: o botão Enviar convite só fecha o diálogo se a API aceitar. */
-function InviteDialog({ base, onInvited }: { base: string; onInvited: () => unknown }) {
+function InviteDialog({
+  base,
+  onInvited,
+}: {
+  base: string;
+  onInvited: (email: string) => unknown;
+}) {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("care");
   const [missing, setMissing] = useState(false);
@@ -228,6 +252,7 @@ function InviteDialog({ base, onInvited }: { base: string; onInvited: () => unkn
       confirmIcon={<Send aria-hidden="true" size={16} />}
       loadingLabel="Enviando…"
       validate={validate}
+      confirmDisabled={!email.trim()}
       form
       initialFocus={field}
       hideError
@@ -247,18 +272,23 @@ function InviteDialog({ base, onInvited }: { base: string; onInvited: () => unkn
             );
           throw error;
         }
+        const sent = email.trim();
         reset();
-        toast.success("Convite enviado.");
-        await onInvited();
+        await onInvited(sent);
       }}
     >
       {general && <Alert tone="danger" title={general} />}
-      <Field label="E-mail" error={missing ? "Informe um e-mail válido." : apiEmail}>
+      <Field
+        label="E-mail"
+        help="O convite vale por 7 dias."
+        error={missing ? "Erro: informe um e-mail válido" : apiEmail}
+      >
         {(control) => (
           <Input
             {...control}
             ref={field}
             type="email"
+            placeholder="nome@ong.org"
             autoComplete="off"
             value={email}
             onChange={(e) => {
@@ -284,11 +314,14 @@ function MemberRow({
   member,
   you,
   onChanged,
+  onRefused,
 }: {
   base: string;
   member: Member;
   you: boolean;
   onChanged: () => Promise<unknown>;
+  /** A API recusou deixar a ONG sem coordenação (409). */
+  onRefused: () => void;
 }) {
   const action = useAction();
   const [role, setRole] = useState<Role>(member.role);
@@ -329,7 +362,13 @@ function MemberRow({
               loading={action.busy && "Salvando…"}
               onClick={() =>
                 action.run(async () => {
-                  await apiVoid(path, { method: "PATCH", body: { role } });
+                  try {
+                    await apiVoid(path, { method: "PATCH", body: { role } });
+                  } catch (error) {
+                    if (!(error instanceof ApiError && error.status === 409)) throw error;
+                    onRefused();
+                    return;
+                  }
                   toast.success("Perfil alterado.");
                   await onChanged();
                   // O botão "Salvar" some: o foco volta para o campo da mesma pessoa.
@@ -351,23 +390,26 @@ function MemberRow({
                 </Button>
               }
               title={`Remover ${member.name}?`}
-              description={`${member.name} perde o acesso a esta ONG. A conta e o acesso a outras ONGs continuam.`}
+              description={`${member.name.split(" ")[0]} perde o acesso a esta ONG.`}
               confirmLabel="Remover"
               loadingLabel="Removendo…"
               destructive
               onConfirm={async () => {
-                await apiVoid(path, { method: "DELETE" });
+                try {
+                  await apiVoid(path, { method: "DELETE" });
+                } catch (error) {
+                  if (!(error instanceof ApiError && error.status === 409)) throw error;
+                  // O diálogo fecha e a explicação fica na página.
+                  onRefused();
+                  return;
+                }
                 await onChanged();
               }}
             />
           )}
         </div>
       </div>
-      {action.error && (
-        <Alert tone="danger" title={errorText(action.error)}>
-          {action.error.status === 409 && <p>{LAST_ADMIN}</p>}
-        </Alert>
-      )}
+      {action.error && <Alert tone="danger" title={errorText(action.error)} />}
     </li>
   );
 }

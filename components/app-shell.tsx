@@ -4,11 +4,8 @@ import {
   ClipboardCheck,
   Heart,
   LogOut,
-  Megaphone,
   Menu as MenuIcon,
-  Palette,
   PawPrint,
-  QrCode,
   RefreshCw,
   Shield,
   Users,
@@ -19,6 +16,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Dialog } from "radix-ui";
 import { useEffect, useState } from "react";
+import { Megaphone, Palette, QrCode } from "@/components/icons";
 import { OngMark } from "@/components/ong-mark";
 import { SessionWarning } from "@/components/session-warning";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -158,7 +156,7 @@ function Drawer({ session, ong }: { session: Session; ong: Membership }) {
               aria-label="Fechar menu"
               className="absolute top-3 left-full ml-3 size-11 bg-neutral-soft px-0 text-foreground"
             >
-              <X aria-hidden="true" size={20} />
+              <X aria-hidden="true" size={16} strokeWidth={3} />
             </Button>
           </Dialog.Close>
         </Dialog.Content>
@@ -172,7 +170,7 @@ export function LogoutButton({
   variant = "ghost",
 }: {
   className?: string;
-  variant?: "ghost" | "outline";
+  variant?: "ghost" | "outline" | "secondary";
 }) {
   const router = useRouter();
   const { logout } = useAuthActions();

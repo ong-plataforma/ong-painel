@@ -66,7 +66,7 @@ test("US-09: busca, exporta e apaga sem o telefone na URL nem no console", async
   await page.getByRole("button", { name: "Apagar dados" }).click();
   await check(page, "titular-confirmar");
   await page.getByRole("alertdialog").getByRole("button", { name: "Apagar" }).click();
-  await expect(page.getByText("Os dados deste titular foram apagados.")).toBeVisible();
+  await expect(page.getByText("Dados apagados")).toBeVisible();
   await check(page, "titular-apagado");
 
   expect(urls.filter((url) => url.includes(phone))).toEqual([]);

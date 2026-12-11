@@ -50,7 +50,7 @@ test("US-02: convida, cancela, muda perfil e remove", async ({ page }) => {
   });
 
   await page.goto("/ong-aurora/pessoas");
-  await expect(page.getByText("Nenhum convite esperando resposta.")).toBeVisible();
+  await expect(page.getByText("Nenhum convite pendente")).toBeVisible();
   await check(page, "pessoas");
 
   await page.getByRole("button", { name: "Convidar" }).click();
@@ -62,11 +62,11 @@ test("US-02: convida, cancela, muda perfil e remove", async ({ page }) => {
   await expect(page.getByText("O link anterior deixou de valer.")).toBeVisible();
   await check(page, "pessoas-convite-reenviado");
   await page.getByRole("button", { name: "Cancelar convite de lia@exemplo.org" }).click();
-  await expect(page.getByText("Nenhum convite esperando resposta.")).toBeVisible();
+  await expect(page.getByText("Nenhum convite pendente")).toBeVisible();
 
   await page.getByLabel("Perfil de Marina Exemplo").selectOption("finance");
   await page.getByRole("button", { name: "Salvar perfil de Marina Exemplo" }).click();
-  await expect(page.getByText("Dê o perfil de coordenação a outra pessoa")).toBeVisible();
+  await expect(page.getByText("Dê o perfil Coordenação a outra pessoa")).toBeVisible();
   await check(page, "pessoas-ultima-coordenacao");
 
   await page.getByRole("button", { name: "Remover Rafa Exemplo" }).click();

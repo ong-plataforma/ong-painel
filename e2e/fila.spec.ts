@@ -75,9 +75,7 @@ test("US-08: o financeiro não vê a fila", async ({ page }) => {
 
   await page.goto("/ong-aurora/interessados");
 
-  await expect(
-    page.getByRole("heading", { name: "Seu perfil não permite esta área" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Acesso negado" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Interessados" })).toHaveCount(0);
 });
 
@@ -89,8 +87,6 @@ test("US-08: o financeiro não abre um pedido pelo link direto", async ({ page }
 
   await page.goto("/ong-aurora/interessados/p1");
 
-  await expect(
-    page.getByRole("heading", { name: "Seu perfil não permite esta área" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Acesso negado" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Joana Fictícia" })).toHaveCount(0);
 });

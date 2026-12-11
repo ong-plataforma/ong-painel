@@ -10,7 +10,12 @@ export function Input({ className, ...props }: React.ComponentProps<"input">) {
 }
 
 export function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
-  return <textarea className={cn(control, "min-h-28 resize-y", className)} {...props} />;
+  return (
+    <textarea
+      className={cn(control, "field-sizing-content min-h-28 resize-none", className)}
+      {...props}
+    />
+  );
 }
 
 // Select nativo (teclado, leitor de tela e seletor do celular), desenhado como

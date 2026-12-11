@@ -41,7 +41,7 @@ export default function BrandPage() {
         <Pending
           error={error}
           loadingLabel="Carregando a marca"
-          errorTitle="Não foi possível carregar os dados da ONG."
+          errorTitle="Não foi possível carregar os dados da ONG"
           onRetry={() => mutate()}
         />
       )}
@@ -105,6 +105,12 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
   const logoInput = useRef<HTMLInputElement>(null);
   // Controlado: depois de apagar, o número antigo não pode ficar no campo e voltar no próximo Salvar.
   const [phone, setPhone] = useState(ong.whatsapp ?? "");
+  const [privacyEmail, setPrivacyEmail] = useState(ong.privacy_email ?? "");
+  const changed =
+    name !== ong.name ||
+    color.toLowerCase() !== ong.color.toLowerCase() ||
+    phone !== (ong.whatsapp ?? "") ||
+    privacyEmail !== (ong.privacy_email ?? "");
 
   /** Apagar vale na hora, sem levar junto o que ainda não foi salvo no formulário. */
   async function erased(next: Ong, message: string) {
@@ -119,7 +125,9 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
     event.target.value = "";
     if (!file) return;
     if (!TYPES.includes(file.type) || file.size > 5 * 1024 * 1024) {
-      setLogoError("Use JPG, PNG ou WebP de até 5 MB.");
+      setLogoError(
+        TYPES.includes(file.type) ? "Envie uma imagem de até 5 MB." : "Envie uma imagem.",
+      );
       return;
     }
     setLogoError(null);
@@ -136,21 +144,20 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
-    const data = new FormData(form);
     const whatsapp = phone.trim();
-    const email = String(data.get("privacy_email")).trim();
+    const email = privacyEmail.trim();
 
     const next: Errors = {
-      name: name.trim() ? undefined : "Informe o nome da ONG.",
-      color: /^#[0-9a-fA-F]{6}$/.test(color) ? undefined : "Use o formato #RRGGBB.",
+      name: name.trim() ? undefined : "Erro: informe o nome da ONG",
+      color: /^#[0-9a-fA-F]{6}$/.test(color) ? undefined : "Erro: use o formato #RRGGBB",
       whatsapp: !whatsapp
         ? ong.whatsapp
-          ? "Para tirar o número, use Apagar WhatsApp."
+          ? "Erro: para tirar o número, use Apagar WhatsApp"
           : undefined
         : /^\d{12,13}$/.test(whatsapp)
           ? undefined
-          : "Use de 12 a 13 números, com 55 e DDD.",
-      privacy_email: /^\S+@\S+$/.test(email) ? undefined : "Informe o e-mail de privacidade.",
+          : "Erro: use 12 ou 13 dígitos",
+      privacy_email: /^\S+@\S+$/.test(email) ? undefined : "Erro: informe o e-mail de privacidade",
     };
     setErrors(next);
     setSaved(false);
@@ -179,16 +186,24 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
   }
 
   const error = (field: keyof Errors) => errors[field] ?? action.error?.fieldError(field);
-  const invalid = Object.values(errors).some(Boolean) || action.error?.status === 422;
+  const refusedLogo = logoError ?? (logo.error?.status === 422 ? errorText(logo.error) : null);
 
   return (
     <>
-      {saved && <Alert tone="success" title="Marca salva. O catálogo já usa os novos dados." />}
-      {invalid ? (
-        <Alert tone="danger" title="Confira os campos marcados." />
-      ) : (
-        action.error && <Alert tone="danger" title={errorText(action.error)} />
+      {saved && (
+        <Alert tone="success" title="Marca salva">
+          <p>O catálogo já usa os novos dados.</p>
+        </Alert>
       )}
+      {action.error && action.error.status !== 422 && (
+        <Alert tone="danger" title={errorText(action.error)} />
+      )}
+      {refusedLogo && (
+        <Alert tone="danger" title="Esse arquivo não serve como logo">
+          <p>{refusedLogo} O logo atual foi mantido.</p>
+        </Alert>
+      )}
+      {logo.error && !refusedLogo && <Alert tone="danger" title={errorText(logo.error)} />}
       <form method="post" noValidate onSubmit={submit} className="grid gap-6">
         <Card>
           <h2 className="text-lg font-semibold">Dados da ONG</h2>
@@ -215,7 +230,8 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
                 name="privacy_email"
                 type="email"
                 required
-                defaultValue={ong.privacy_email ?? ""}
+                value={privacyEmail}
+                onChange={(e) => setPrivacyEmail(e.target.value)}
               />
             )}
           </Field>
@@ -263,16 +279,10 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
 
         <Card>
           <h2 className="text-lg font-semibold">Logo</h2>
-          {logoError && (
-            <Alert tone="danger" title="Logo não trocado.">
-              <p>{logoError}</p>
-            </Alert>
-          )}
-          {logo.error && <Alert tone="danger" title={errorText(logo.error)} />}
           {!ong.logo_url && (
-            <p className="text-sm text-muted">
-              Nenhum logo cadastrado. O catálogo mostra o nome da ONG.
-            </p>
+            <Alert title="Nenhum logo cadastrado">
+              <p>O catálogo mostra o nome da ONG.</p>
+            </Alert>
           )}
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-2">
             <input
@@ -291,7 +301,7 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
               onClick={() => logoInput.current?.click()}
             >
               <ImageIcon aria-hidden="true" size={16} />
-              Trocar logo
+              {ong.logo_url ? "Trocar logo" : "Enviar logo"}
             </Button>
             {ong.logo_url && (
               <ConfirmDialog
@@ -364,7 +374,7 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
         <Button
           type="submit"
           className="sm:justify-self-start"
-          disabled={logo.busy}
+          disabled={logo.busy || !changed}
           loading={action.busy && "Salvando…"}
         >
           <Check aria-hidden="true" size={16} />

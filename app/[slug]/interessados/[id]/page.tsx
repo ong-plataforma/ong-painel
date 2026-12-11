@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Select, Textarea } from "@/components/ui/input";
-import { errorText, useAction } from "@/lib/action";
+import { failureText, useAction } from "@/lib/action";
 import { ApiError, api } from "@/lib/api/client";
 import {
   adoptionRequestSchema,
@@ -62,7 +62,7 @@ export default function RequestPage() {
         <Pending
           error={error}
           loadingLabel="Carregando o pedido"
-          errorTitle="Não foi possível carregar o pedido."
+          errorTitle="Não foi possível carregar o pedido"
           onRetry={() => mutate()}
         />
       )}
@@ -128,7 +128,7 @@ function Request({
         action.error &&
         !noteError && (
           <Alert tone="danger" title="Não foi possível salvar">
-            <p>{errorText(action.error)}</p>
+            <p>{failureText(action.error, "Verifique a conexão e tente de novo.")}</p>
           </Alert>
         )
       )}

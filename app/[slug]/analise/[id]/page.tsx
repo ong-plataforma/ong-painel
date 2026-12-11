@@ -115,22 +115,22 @@ function Review({
       </PageHeader>
 
       {decided === "published" && (
-        <Alert tone="success" title="Animal publicado.">
+        <Alert tone="success" title="Animal publicado">
           {animal.status !== "adopted" && <p>Ele já aparece no catálogo.</p>}
         </Alert>
       )}
       {decided === "returned" && (
-        <Alert tone="success" title="Animal devolvido.">
+        <Alert tone="success" title="Animal devolvido">
           <p>Voltou para rascunho, com o motivo.</p>
         </Alert>
       )}
       {open && (changed || outdated) && (
-        <Alert tone="warning" title="O animal mudou.">
+        <Alert tone="warning" title="O animal mudou">
           <p>Confira de novo antes de publicar.</p>
         </Alert>
       )}
       {!open && !decided && (
-        <Alert tone="danger" title="Este animal já não está em análise.">
+        <Alert tone="danger" title="Este animal já não está em análise">
           <p>Outra pessoa publicou ou devolveu antes.</p>
         </Alert>
       )}
@@ -187,7 +187,9 @@ function Review({
               label="Motivo da devolução"
               help="Quem edita o animal vê este texto."
               error={
-                missing ? "Escreva o motivo da devolução." : sendBack.error?.fieldError("reason")
+                missing
+                  ? "Erro: escreva o motivo da devolução"
+                  : sendBack.error?.fieldError("reason")
               }
             >
               {(control) => (

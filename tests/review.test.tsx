@@ -37,7 +37,7 @@ describe("análise do animal", () => {
     await user.click(await checkbox());
     await user.click(publishButton());
 
-    expect(await screen.findByText("Animal publicado.")).toBeVisible();
+    expect(await screen.findByText("Animal publicado")).toBeVisible();
     expect(body).toEqual({ review_checked: true, version: "v1" });
   });
 
@@ -54,7 +54,7 @@ describe("análise do animal", () => {
     await user.click(await checkbox());
     await user.click(publishButton());
 
-    expect(await screen.findByText("O animal mudou.")).toBeVisible();
+    expect(await screen.findByText("O animal mudou")).toBeVisible();
     expect(await screen.findByText("História: Texto novo.")).toBeVisible();
     expect(await checkbox()).not.toBeChecked();
     expect(publishButton()).toBeDisabled();
@@ -73,7 +73,7 @@ describe("análise do animal", () => {
     await user.click(await checkbox());
     await user.click(publishButton());
 
-    expect(await screen.findByText("Este animal já não está em análise.")).toBeVisible();
+    expect(await screen.findByText("Este animal já não está em análise")).toBeVisible();
     expect(screen.queryByRole("button", { name: "Publicar" })).not.toBeInTheDocument();
   });
 
@@ -89,12 +89,12 @@ describe("análise do animal", () => {
 
     await user.click(await screen.findByRole("button", { name: "Devolver" }));
     const reason = screen.getByLabelText("Motivo da devolução");
-    expect(reason).toHaveAccessibleDescription(/Escreva o motivo da devolução\./);
+    expect(reason).toHaveAccessibleDescription(/Erro: escreva o motivo da devolução/);
 
     await user.type(reason, "A foto está escura.");
     await user.click(screen.getByRole("button", { name: "Devolver" }));
 
     await waitFor(() => expect(body).toEqual({ reason: "A foto está escura." }));
-    expect(await screen.findByText("Animal devolvido.")).toBeVisible();
+    expect(await screen.findByText("Animal devolvido")).toBeVisible();
   });
 });

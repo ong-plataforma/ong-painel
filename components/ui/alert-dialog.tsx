@@ -26,6 +26,7 @@ export function ConfirmDialog({
   form,
   initialFocus,
   hideError,
+  confirmDisabled,
   onClose,
   children,
 }: {
@@ -46,6 +47,7 @@ export function ConfirmDialog({
   initialFocus?: React.RefObject<HTMLElement | null>;
   /** Quando o próprio conteúdo mostra o erro (ex.: 422 no campo), oculta o alerta padrão. */
   hideError?: boolean;
+  confirmDisabled?: boolean;
   /** Chamado ao fechar, para o conteúdo do diálogo zerar seu estado. */
   onClose?: () => void;
   children?: React.ReactNode;
@@ -63,7 +65,9 @@ export function ConfirmDialog({
   const body = (
     <>
       <AlertDialog.Title className="text-2xl font-semibold">{title}</AlertDialog.Title>
-      <AlertDialog.Description className="text-muted">{description}</AlertDialog.Description>
+      <AlertDialog.Description className="wrap-anywhere text-muted">
+        {description}
+      </AlertDialog.Description>
       {!hideError && action.error && <Alert tone="danger" title={errorText(action.error)} />}
       {children}
       {/* Cancelar à esquerda e a ação à direita, como no Figma (Modal "Excluir este animal?"). */}
@@ -77,6 +81,7 @@ export function ConfirmDialog({
         <Button
           type={form ? "submit" : "button"}
           variant={destructive ? "destructive" : "primary"}
+          disabled={confirmDisabled}
           loading={action.busy && loadingLabel}
           onClick={form ? undefined : confirm}
         >

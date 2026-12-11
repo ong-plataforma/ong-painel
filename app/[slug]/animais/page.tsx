@@ -101,7 +101,7 @@ export default function AnimalsPage() {
         {select("Espécie", "species", "Todas", SPECIES)}
       </div>
       {Boolean(list.error) && (
-        <ErrorState title="Não foi possível carregar os animais." onRetry={list.reload} />
+        <ErrorState title="Não foi possível carregar os animais" onRetry={list.reload} />
       )}
       {!animals ? (
         !list.error && <Loading label="Carregando animais" rows={5} />

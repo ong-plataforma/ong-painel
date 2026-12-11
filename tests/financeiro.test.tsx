@@ -23,11 +23,21 @@ describe("Pix", () => {
       await user.type(await screen.findByLabelText("Nova chave"), `${key}{Enter}`);
 
       expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-      expect(screen.getByLabelText("Nova chave")).toHaveAccessibleDescription(
-        /Use um CNPJ ou uma chave aleatória\.$/,
-      );
+      expect(screen.getByRole("alert")).toHaveTextContent("Esse tipo de chave não é aceito");
     },
   );
+
+  it("diz no campo quando o CNPJ está incompleto", async () => {
+    server.use(...reads);
+    const { user } = renderInOng(<PixPage />, { role: "finance" });
+
+    await user.type(await screen.findByLabelText("Nova chave"), "11222333{Enter}");
+
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Nova chave")).toHaveAccessibleDescription(
+      "Erro: o CNPJ tem 14 números",
+    );
+  });
 
   it("confirma, envia só os dígitos e mostra no campo a recusa da API", async () => {
     let body: unknown;
@@ -43,7 +53,7 @@ describe("Pix", () => {
     await user.type(await screen.findByLabelText("Nova chave"), "11.222.333/0001-00");
     await user.click(screen.getByRole("button", { name: "Trocar chave" }));
     expect(screen.getByRole("alertdialog")).toHaveTextContent("11.222.333/0001-00");
-    await user.click(screen.getByRole("button", { name: "Trocar chave" }));
+    await user.click(screen.getByRole("button", { name: "Confirmar troca" }));
 
     await waitFor(() =>
       expect(screen.getByLabelText("Nova chave")).toHaveAccessibleDescription(
@@ -138,7 +148,7 @@ describe("campanhas", () => {
     await user.click(screen.getByRole("button", { name: "Salvar campanha" }));
 
     expect(screen.getByLabelText("Meta (R$)")).toHaveAccessibleDescription(
-      /Erro: use um valor maior que zero, como 1\.250,00$/,
+      /Erro: use o formato 1\.250,00$/,
     );
   });
 

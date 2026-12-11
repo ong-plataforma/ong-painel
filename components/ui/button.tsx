@@ -1,8 +1,9 @@
 import { cva, type VariantProps } from "class-variance-authority";
+import { LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export const buttonVariants = cva(
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:border-border disabled:bg-neutral-soft disabled:text-muted disabled:opacity-60 aria-disabled:cursor-progress aria-disabled:border-border aria-disabled:bg-neutral-soft aria-disabled:text-muted",
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:border-border disabled:bg-neutral-soft disabled:text-muted disabled:opacity-60 aria-disabled:cursor-progress",
   {
     variants: {
       variant: {
@@ -54,7 +55,18 @@ export function Button({
       // `preventDefault` também barra o envio do formulário, inclusive por Enter.
       onClick={loading ? (event) => event.preventDefault() : onClick}
     >
-      {loading || children}
+      {loading ? (
+        <>
+          <LoaderCircle
+            aria-hidden="true"
+            size={20}
+            className="animate-spin motion-reduce:animate-none"
+          />
+          {loading}
+        </>
+      ) : (
+        children
+      )}
     </button>
   );
 }

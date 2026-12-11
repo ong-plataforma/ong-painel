@@ -47,7 +47,7 @@ describe("aviso de sessão", () => {
 
     await user.click(screen.getByRole("button", { name: "Continuar" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível continuar.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível continuar");
   });
 
   it("com a sessão já vencida, o 401 leva à entrada", async () => {

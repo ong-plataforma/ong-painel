@@ -78,7 +78,7 @@ export function SessionWarning({ session, color }: { session: Session; color?: s
             perder o que está fazendo.
           </AlertDialog.Description>
           {action.error && (
-            <Alert tone="danger" title="Não foi possível continuar.">
+            <Alert tone="danger" title="Não foi possível continuar">
               <p>Confira a conexão e tente de novo.</p>
             </Alert>
           )}

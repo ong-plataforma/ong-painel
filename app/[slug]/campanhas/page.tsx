@@ -78,7 +78,7 @@ export default function CampaignsPage() {
         <Pending
           error={error}
           loadingLabel="Carregando campanhas"
-          errorTitle="Não foi possível carregar as campanhas."
+          errorTitle="Não foi possível carregar as campanhas"
           onRetry={() => mutate()}
         />
       ) : data.length === 0 ? (
@@ -197,7 +197,7 @@ function CampaignForm({
     const raised = typedRaised ? parseMoney(typedRaised) : campaign ? campaign.raised_cents : 0;
     const next = {
       title: name ? undefined : "Erro: informe o título",
-      goal_cents: goal ? undefined : "Erro: use um valor maior que zero, como 1.250,00",
+      goal_cents: goal ? undefined : "Erro: use o formato 1.250,00",
       raised_cents: raised === null ? "Erro: use o formato 1.250,00" : undefined,
     };
     setErrors(next);
@@ -220,16 +220,17 @@ function CampaignForm({
 
   return (
     <form method="post" noValidate onSubmit={submit} className="grid grid-cols-1 gap-4">
-      {action.error &&
-        (action.error.status === 422 ? (
-          <Alert tone="danger" title="A campanha não foi salva">
-            <p>Confira os campos marcados.</p>
-          </Alert>
-        ) : (
+      {Object.values(errors).some(Boolean) || action.error?.status === 422 ? (
+        <Alert tone="danger" title="A campanha não foi salva">
+          <p>Confira os campos marcados.</p>
+        </Alert>
+      ) : (
+        action.error && (
           <Alert tone="danger" title="Não deu para salvar">
             <p>Os dados continuam aqui. Tente de novo.</p>
           </Alert>
-        ))}
+        )
+      )}
       <Card className="gap-4 p-6">
         <h2 className="text-lg font-semibold">Dados da campanha</h2>
         <Field label="Título" help="Aparece no catálogo." error={error("title")}>
@@ -284,7 +285,7 @@ function CampaignForm({
             <Check aria-hidden="true" size={16} />
             Salvar campanha
           </Button>
-          <Button variant="secondary" onClick={onCancel}>
+          <Button variant="outline" onClick={onCancel}>
             <X aria-hidden="true" size={16} />
             Cancelar
           </Button>

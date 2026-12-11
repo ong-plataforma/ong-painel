@@ -17,7 +17,7 @@ export default function OngLayout({ children }: { children: React.ReactNode }) {
   if (error && !(error instanceof ApiError && error.status === 401)) {
     return (
       <Standalone>
-        <ErrorState title="Não foi possível carregar o painel." onRetry={() => mutate()} />
+        <ErrorState title="Não foi possível carregar o painel" onRetry={() => mutate()} />
       </Standalone>
     );
   }

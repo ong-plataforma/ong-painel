@@ -16,6 +16,7 @@ import { fitPhoto, MAX_BYTES } from "@/lib/image";
 
 export const MAX_PHOTOS = 10;
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
+const REFUSED = "Use JPG, PNG ou WebP de até 10 MB, no máximo 10 fotos.";
 
 /**
  * Fotos de um animal já salvo. Enviar, trocar a capa e remover valem na hora; o
@@ -45,27 +46,28 @@ export function PhotoGrid({
 
     setSending(true);
     setFailures([]);
-    const failed = files
-      .slice(room)
-      .map((file) => `${file.name}: cada animal aceita até ${MAX_PHOTOS} fotos.`);
+    // Arquivo recusado (tipo, tamanho ou quantidade) vira uma linha só, como no quadro.
+    const failed = new Set(files.length > room ? [REFUSED] : []);
     // Uma por requisição, na ordem escolhida; a primeira vira a capa.
     for (const original of files.slice(0, room)) {
       const file = TYPES.includes(original.type) ? await fitPhoto(original) : original;
       if (!TYPES.includes(file.type) || file.size > MAX_BYTES) {
-        failed.push(`${original.name}: use JPG, PNG ou WebP de até 10 MB.`);
+        failed.add(REFUSED);
         continue;
       }
       try {
         await onUpload(file);
       } catch (error) {
-        const reason =
-          error instanceof ApiError
-            ? (error.fieldError("photo") ?? errorText(error))
-            : "Algo falhou. Tente de novo.";
-        failed.push(`${original.name}: ${reason}`);
+        failed.add(
+          !(error instanceof ApiError)
+            ? "Algo falhou. Tente de novo."
+            : error.status === 422
+              ? (error.fieldError("photo") ?? REFUSED)
+              : errorText(error),
+        );
       }
     }
-    setFailures(failed);
+    setFailures([...failed]);
     setSending(false);
   }
 
@@ -96,12 +98,9 @@ export function PhotoGrid({
         {sending ? "Enviando fotos" : ""}
       </p>
       {failures.length > 0 && (
-        <Alert tone="danger" title="Foto não enviada.">
-          {failures.map((failure, index) => (
-            // Dois arquivos de mesmo nome dão a mesma linha.
-            <p key={index} className="break-all">
-              {failure}
-            </p>
+        <Alert tone="danger" title="Foto não enviada">
+          {failures.map((failure) => (
+            <p key={failure}>{failure}</p>
           ))}
         </Alert>
       )}
@@ -109,7 +108,7 @@ export function PhotoGrid({
 
       {animal.photos.length === 0 ? (
         <div className="grid justify-items-center gap-3 rounded-box border-2 border-dashed border-border-strong p-6 text-center">
-          <p className="text-sm text-muted">Nenhuma foto ainda. A primeira vira a capa.</p>
+          <p className="text-sm text-muted">Até 10 fotos, 10 MB cada (JPG, PNG ou WebP)</p>
           {picker("Escolher fotos")}
         </div>
       ) : (
@@ -169,9 +168,9 @@ export function PhotoGrid({
                         Remover<span className="sr-only"> foto {index + 1}</span>
                       </Button>
                     }
-                    title={`Remover a foto ${index + 1}?`}
-                    description="A foto é apagada e não volta."
-                    confirmLabel="Remover foto"
+                    title="Remover esta foto?"
+                    description="A foto sai do cadastro do animal."
+                    confirmLabel="Remover"
                     loadingLabel="Removendo…"
                     destructive
                     onConfirm={() => onRemove(photo.id)}

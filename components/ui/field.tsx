@@ -24,7 +24,9 @@ export function Field({
   children: (control: ControlProps) => React.ReactNode;
 }) {
   const id = useId();
-  const describedBy = [help && `${id}-help`, error && `${id}-error`].filter(Boolean).join(" ");
+  // Como nos quadros: o erro toma o lugar da ajuda.
+  const hint = error ? null : help;
+  const describedBy = error ? `${id}-error` : hint ? `${id}-help` : undefined;
 
   return (
     <div className={cn("group grid min-w-0 gap-1", className)}>
@@ -34,11 +36,11 @@ export function Field({
       {children({
         id,
         "aria-invalid": error ? true : undefined,
-        "aria-describedby": describedBy || undefined,
+        "aria-describedby": describedBy,
       })}
-      {help && (
+      {hint && (
         <p id={`${id}-help`} className="text-xs text-muted">
-          {help}
+          {hint}
         </p>
       )}
       {/* `alert`: o erro é anunciado mesmo quando o foco não muda de lugar. */}

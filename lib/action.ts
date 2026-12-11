@@ -10,6 +10,11 @@ export function errorText(error: ApiError): string {
   return error.detail ?? error.message;
 }
 
+/** Sem resposta útil (rede ou 5xx), vale o texto da tela; nos demais, o motivo da API. */
+export function failureText(error: ApiError, offline: string): string {
+  return error.status === 0 || error.status >= 500 ? offline : errorText(error);
+}
+
 /** Uma ação de escrita: ocupado, erro e nada repetido sozinho. */
 export function useAction() {
   const [busy, setBusy] = useState(false);

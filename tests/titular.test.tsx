@@ -133,8 +133,14 @@ describe("titular: exportação", () => {
     const exporting = gate();
     let deletes = 0;
     server.use(
+      // Dois pedidos: um falha e o outro sai, para haver "o restante".
+      http.post(url(`${base}/search`), () =>
+        HttpResponse.json({ data: [adoptionRequest(), adoptionRequest({ id: "p2" })] }),
+      ),
       http.delete(url(`${base}/:id`), async () => {
-        if (++deletes === 1) return problem(500);
+        deletes += 1;
+        if (deletes === 1) return problem(500);
+        if (deletes === 2) return new HttpResponse(null, { status: 204 });
         await retry.wait;
         return new HttpResponse(null, { status: 204 });
       }),
@@ -157,7 +163,7 @@ describe("titular: exportação", () => {
     expectSearchLocked(true);
 
     retry.release();
-    expect(await screen.findByText("Os dados deste titular foram apagados.")).toBeVisible();
+    expect(await screen.findByText("Dados apagados")).toBeVisible();
     expectSearchLocked(false);
   });
 });
@@ -170,7 +176,7 @@ describe("titular: o telefone buscado fica na tela", () => {
     );
   });
 
-  it("mostra o telefone só no diálogo de apagar (o título dos pedidos não repete o número)", async () => {
+  it("não repete o número buscado, nem no diálogo de apagar", async () => {
     const { user } = renderInOng(<DataSubjectPage />);
     await user.type(screen.getByLabelText("Telefone do titular"), "00900000001");
     await user.click(screen.getByRole("button", { name: "Buscar" }));
@@ -180,7 +186,9 @@ describe("titular: o telefone buscado fica na tela", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText("(00) 90000-0001")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Apagar dados" }));
-    expect(screen.getByRole("alertdialog")).toHaveTextContent("Titular (00) 90000-0001");
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(
+      "1 pedido será apagado. Não dá para desfazer.",
+    );
   });
 
   it("trocar o telefone limpa o resultado: nada da busca anterior pode ser exportado ou apagado", async () => {

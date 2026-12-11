@@ -79,8 +79,8 @@ describe("cadastro de animal", () => {
     const name = screen.getByLabelText("Nome (obrigatório)");
 
     await user.click(screen.getByRole("button", { name: "Salvar" }));
-    expect(name).toHaveAccessibleDescription("Informe o nome.");
-    expect(screen.getByLabelText("Porte")).toHaveAccessibleDescription("Escolha o porte.");
+    expect(name).toHaveAccessibleDescription("Erro: informe o nome");
+    expect(screen.getByLabelText("Porte")).toHaveAccessibleDescription("Erro: escolha o porte");
     expect(name).toHaveFocus();
 
     await user.type(name, "Biscoito");
@@ -154,7 +154,9 @@ describe("cadastro de animal", () => {
     await waitFor(() => expect(patch).toEqual({ is_cover: true }));
 
     await user.click(await screen.findByRole("button", { name: /Remover ?foto 2/ }));
-    await user.click(screen.getByRole("button", { name: "Remover foto" }));
+    await user.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: "Remover" }),
+    );
     await waitFor(() =>
       expect(screen.queryByLabelText("Texto alternativo da foto 2")).not.toBeInTheDocument(),
     );
@@ -173,8 +175,8 @@ describe("cadastro de animal", () => {
     fireEvent.change(input, { target: { files: [file] } });
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Foto não enviada.");
-    expect(alert).toHaveTextContent(name);
+    expect(alert).toHaveTextContent("Foto não enviada");
+    expect(alert).toHaveTextContent("Use JPG, PNG ou WebP de até 10 MB, no máximo 10 fotos.");
   });
 
   it("mostra o motivo da API quando ela recusa a foto", async () => {
@@ -191,9 +193,7 @@ describe("cadastro de animal", () => {
       target: { files: [file] },
     });
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "grande.jpg: A imagem tem pixels demais.",
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("A imagem tem pixels demais.");
   });
 
   it("não oferece a décima primeira foto", async () => {
@@ -230,7 +230,7 @@ describe("cadastro de animal", () => {
     expect(send).not.toHaveAttribute("aria-describedby");
   });
 
-  it("envia só o que cabe e lista cada arquivo que sobrou", async () => {
+  it("envia só o que cabe e avisa o limite uma vez só", async () => {
     let uploads = 0;
     const photos = Array.from({ length: 8 }, (_, i) => ({
       ...animal().photos[0],
@@ -245,7 +245,7 @@ describe("cadastro de animal", () => {
       }),
     );
     open(animal({ photos }));
-    // Mesmo nome de propósito: as duas linhas de erro precisam aparecer.
+    // Duas sobram: o aviso é um só.
     const files = Array.from(
       { length: 4 },
       () => new File(["x"], "IMG.jpg", { type: "image/jpeg" }),
@@ -253,7 +253,9 @@ describe("cadastro de animal", () => {
 
     fireEvent.change(await screen.findByLabelText("Adicionar mais fotos"), { target: { files } });
 
-    expect(await screen.findAllByText("IMG.jpg: cada animal aceita até 10 fotos.")).toHaveLength(2);
+    expect(
+      await screen.findByText("Use JPG, PNG ou WebP de até 10 MB, no máximo 10 fotos."),
+    ).toBeVisible();
     expect(uploads).toBe(2);
     // Escolher foto não conta como mudança não salva.
     expect(screen.getByRole("button", { name: "Enviar para análise" })).toBeEnabled();
@@ -262,7 +264,7 @@ describe("cadastro de animal", () => {
   it("avisa quem não é coordenação que editar um publicado o tira do catálogo", async () => {
     open(animal({ publication: "published" }));
 
-    expect(await screen.findByText("Salvar tira o animal do catálogo.")).toBeVisible();
+    expect(await screen.findByText("Salvar tira o animal do catálogo")).toBeVisible();
     expect(screen.getByRole("button", { name: "Enviar para análise" })).toBeDisabled();
   });
 
@@ -270,7 +272,7 @@ describe("cadastro de animal", () => {
     open(animal({ publication: "published" }), "coordinator");
 
     await screen.findByRole("heading", { name: "Editar animal" });
-    expect(screen.queryByText("Salvar tira o animal do catálogo.")).not.toBeInTheDocument();
+    expect(screen.queryByText("Salvar tira o animal do catálogo")).not.toBeInTheDocument();
   });
 
   it("mostra o motivo da devolução e envia a versão vista para análise", async () => {
@@ -283,7 +285,7 @@ describe("cadastro de animal", () => {
       }),
     );
     const { user } = open(animal({ return_reason: "A foto está escura." }));
-    expect(await screen.findByText("Motivo: A foto está escura.")).toBeVisible();
+    expect(await screen.findByText("A foto está escura.")).toBeVisible();
 
     await user.click(screen.getByRole("button", { name: "Enviar para análise" }));
 
@@ -305,7 +307,7 @@ describe("cadastro de animal", () => {
 
     await user.click(await screen.findByRole("button", { name: "Enviar para análise" }));
 
-    expect(await screen.findByText("Este animal mudou.")).toBeVisible();
+    expect(await screen.findByText("Este animal mudou")).toBeVisible();
     await waitFor(() => expect(screen.getByLabelText("Nome (obrigatório)")).toHaveValue("Paçoca"));
   });
 
@@ -343,7 +345,7 @@ describe("cadastro de animal", () => {
     server.use(http.get(path, () => problem(404)));
     renderInOng(<AnimalPage />, {}, { id: "a1" });
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Animal não encontrado.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Animal não encontrado");
     // Regressão: a tela ficava sem título de documento (axe, no roteiro real).
     expect(document.title).toContain("Animal não encontrado");
   });

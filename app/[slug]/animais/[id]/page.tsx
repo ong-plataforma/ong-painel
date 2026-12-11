@@ -127,15 +127,17 @@ function Editor({
       </PageHeader>
 
       {isAnimalChanged(submit.error) ? (
-        <Alert tone="danger" title="Este animal mudou.">
+        <Alert tone="danger" title="Este animal mudou" className="max-w-220">
           <p>Outra pessoa alterou o cadastro. Confira os dados antes de enviar.</p>
         </Alert>
       ) : (
-        submit.error && <Alert tone="danger" title={errorText(submit.error)} />
+        submit.error && (
+          <Alert tone="danger" title={errorText(submit.error)} className="max-w-220" />
+        )
       )}
       {draft && animal.return_reason && (
-        <Alert tone="warning" title="Devolvido pela coordenação">
-          <p>Motivo: {animal.return_reason}</p>
+        <Alert tone="warning" title="Devolvido pela coordenação" className="max-w-220">
+          <p>{animal.return_reason}</p>
         </Alert>
       )}
 
@@ -147,7 +149,7 @@ function Editor({
         notice={
           animal.publication === "published" &&
           !coordinator && (
-            <Alert tone="warning" title="Salvar tira o animal do catálogo.">
+            <Alert tone="warning" title="Salvar tira o animal do catálogo">
               <p>Ele volta a aparecer depois de uma nova análise.</p>
             </Alert>
           )

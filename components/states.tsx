@@ -1,3 +1,4 @@
+import { House, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -82,12 +83,15 @@ export function SignedOut({ brand, children }: { brand?: string; children: React
 
 export function ErrorState({ title, onRetry }: { title: string; onRetry: () => void }) {
   return (
-    <Alert tone="danger" title={title}>
-      <p>Confira a conexão e tente de novo.</p>
-      <Button variant="secondary" onClick={onRetry}>
+    <div className="grid grid-cols-1 gap-6">
+      <Alert tone="danger" title={title}>
+        <p>Verifique a conexão e tente de novo.</p>
+      </Alert>
+      <Button block onClick={onRetry}>
+        <RefreshCw aria-hidden="true" size={16} />
         Tentar de novo
       </Button>
-    </Alert>
+    </div>
   );
 }
 
@@ -95,9 +99,10 @@ function Message({ title, text, href }: { title: string; text: string; href: str
   return (
     <Card className="justify-items-center px-4 py-12 text-center">
       <DocumentTitle title={title} />
-      <h1 className="text-2xl font-semibold">{title}</h1>
+      <h1 className="text-xl font-semibold">{title}</h1>
       <p className="text-muted">{text}</p>
       <Link href={href} className={buttonVariants({ variant: "secondary" })}>
+        <House aria-hidden="true" size={16} />
         Voltar ao início
       </Link>
     </Card>
@@ -106,20 +111,10 @@ function Message({ title, text, href }: { title: string; text: string; href: str
 
 export function NotFoundState({ href = "/" }: { href?: string }) {
   return (
-    <Message
-      title="Não encontrado"
-      text="Este endereço não existe ou não pertence a uma ONG sua."
-      href={href}
-    />
+    <Message title="Não encontrado" text="Esta página não existe ou saiu do ar." href={href} />
   );
 }
 
 export function ForbiddenState({ href }: { href: string }) {
-  return (
-    <Message
-      title="Seu perfil não permite esta área"
-      text="Fale com a coordenação da ONG se precisar de acesso."
-      href={href}
-    />
-  );
+  return <Message title="Acesso negado" text="Seu perfil não permite esta ação." href={href} />;
 }

@@ -16,7 +16,7 @@ export function Checkbox({
         <Check
           aria-hidden="true"
           size={14}
-          strokeWidth={3}
+          strokeWidth={2}
           className="pointer-events-none absolute inset-0 m-auto hidden text-primary-foreground peer-checked:block"
         />
       </span>

@@ -23,7 +23,7 @@ export default function ReviewListPage() {
       <DataList
         list={list}
         loadingLabel="Carregando animais em análise"
-        errorTitle="Não foi possível carregar a análise."
+        errorTitle="Não foi possível carregar a análise"
         empty={
           <Card className="justify-items-center px-4 py-12 text-center">
             <h2 className="text-xl font-semibold">Nenhum animal em análise</h2>
