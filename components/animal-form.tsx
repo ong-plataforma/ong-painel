@@ -212,7 +212,7 @@ export function AnimalForm({
           </Field>
           <Field label="Status">
             {(control) => (
-              <Select {...control} name="status" defaultValue={animal?.status ?? "treatment"}>
+              <Select {...control} name="status" defaultValue={animal?.status ?? "available"}>
                 {options(ANIMAL_STATUS)}
               </Select>
             )}
@@ -254,7 +254,7 @@ export function AnimalForm({
             />
           )}
         </Field>
-        <Field label="História" error={error("story")}>
+        <Field label="História" help="Até 3000 caracteres." error={error("story")}>
           {(control) => (
             <Textarea
               {...control}

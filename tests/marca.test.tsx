@@ -74,6 +74,13 @@ describe("marca: apagar", () => {
 });
 
 describe("marca: logo", () => {
+  it("mostra a miniatura do logo atual (UC007 passo 1)", async () => {
+    api({ logo_url: PIXEL });
+    renderInOng(<BrandPage />);
+
+    expect(await screen.findByAltText("Logo atual da ONG")).toHaveAttribute("src", PIXEL);
+  });
+
   function logoInput() {
     return screen.getByLabelText("Logo");
   }

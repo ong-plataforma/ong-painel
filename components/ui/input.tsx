@@ -1,9 +1,9 @@
 import { cn } from "@/lib/cn";
 
-// 14 px como no Figma. Abaixo de 16 px o iOS Safari amplia a tela ao focar o
-// campo; trocar para `text-base sm:text-sm` se isso pesar mais que o desenho.
+// 14 px como no Figma a partir de `sm`; no telefone 16 px, porque abaixo disso o
+// iOS Safari amplia a tela ao focar o campo.
 const control =
-  "min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm text-foreground disabled:bg-neutral-soft disabled:text-muted disabled:opacity-60 aria-invalid:border-2 aria-invalid:border-danger";
+  "min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3 py-2 text-base text-foreground sm:text-sm disabled:bg-neutral-soft disabled:text-muted disabled:opacity-60 aria-invalid:border-2 aria-invalid:border-danger";
 
 export function Input({ className, ...props }: React.ComponentProps<"input">) {
   return <input className={cn(control, className)} {...props} />;
@@ -12,7 +12,7 @@ export function Input({ className, ...props }: React.ComponentProps<"input">) {
 export function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
   return (
     <textarea
-      className={cn(control, "field-sizing-content min-h-28 resize-none", className)}
+      className={cn(control, "field-sizing-content min-h-28 resize-y", className)}
       {...props}
     />
   );

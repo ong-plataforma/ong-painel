@@ -1,14 +1,12 @@
 import { cn } from "@/lib/cn";
 import { brandStyle } from "@/lib/contraste";
 
-/** Logo da ONG ou, sem logo, a inicial sobre a cor dela. Decorativo: o nome vem ao lado. */
+/** Logo da ONG ou, sem logo, um quadrado liso na cor dela (como no catálogo). Decorativo: o nome vem ao lado. */
 export function OngMark({
-  name,
   color,
   logoUrl,
   className,
 }: {
-  name: string;
   color: string;
   logoUrl: string | null;
   className?: string;
@@ -27,15 +25,7 @@ export function OngMark({
     <span
       aria-hidden="true"
       style={brandStyle(color)}
-      className={cn(
-        "ong-brand grid size-10 flex-none place-items-center rounded-md bg-accent font-bold text-accent-foreground",
-        className,
-      )}
-    >
-      {name
-        .replace(/^ONG\s+/i, "")
-        .charAt(0)
-        .toUpperCase()}
-    </span>
+      className={cn("ong-brand size-10 flex-none rounded-md bg-accent", className)}
+    />
   );
 }

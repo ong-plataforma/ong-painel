@@ -108,7 +108,13 @@ function Editor({
               loadingLabel="Apagando…"
               destructive
               onConfirm={async () => {
-                await apiVoid(path, { method: "DELETE" });
+                try {
+                  await apiVoid(path, { method: "DELETE" });
+                } catch (error) {
+                  // Outra pessoa já enviou para análise: recarrega o estado atual.
+                  if (error instanceof ApiError && error.status === 409) await onStale();
+                  throw error;
+                }
                 toast.success("Rascunho apagado.");
                 router.replace(list);
               }}

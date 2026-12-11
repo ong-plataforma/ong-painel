@@ -46,28 +46,27 @@ export function PhotoGrid({
 
     setSending(true);
     setFailures([]);
-    // Arquivo recusado (tipo, tamanho ou quantidade) vira uma linha só, como no quadro.
-    const failed = new Set(files.length > room ? [REFUSED] : []);
+    // Cada falha leva o nome do arquivo: com vários, a pessoa precisa saber qual.
+    const failed = files.slice(room).map((file) => `${file.name}: ${REFUSED}`);
     // Uma por requisição, na ordem escolhida; a primeira vira a capa.
     for (const original of files.slice(0, room)) {
       const file = TYPES.includes(original.type) ? await fitPhoto(original) : original;
       if (!TYPES.includes(file.type) || file.size > MAX_BYTES) {
-        failed.add(REFUSED);
+        failed.push(`${original.name}: ${REFUSED}`);
         continue;
       }
       try {
         await onUpload(file);
       } catch (error) {
-        failed.add(
-          !(error instanceof ApiError)
-            ? "Algo falhou. Tente de novo."
-            : error.status === 422
-              ? (error.fieldError("photo") ?? REFUSED)
-              : errorText(error),
-        );
+        const reason = !(error instanceof ApiError)
+          ? "Algo falhou. Tente de novo."
+          : error.status === 422
+            ? (error.fieldError("photo") ?? REFUSED)
+            : errorText(error);
+        failed.push(`${original.name}: ${reason}`);
       }
     }
-    setFailures([...failed]);
+    setFailures(failed);
     setSending(false);
   }
 
@@ -75,6 +74,7 @@ export function PhotoGrid({
     <label
       className={cn(
         buttonVariants({ variant: "secondary" }),
+        sending && "cursor-progress border-border bg-neutral-soft text-muted opacity-60",
         "cursor-pointer justify-self-start focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring",
       )}
     >
@@ -94,13 +94,20 @@ export function PhotoGrid({
 
   return (
     <>
+      <p className="text-sm text-muted">
+        {animal.photos.length > 0 && `${animal.photos.length} de ${MAX_PHOTOS} fotos. `}A
+        localização e outros metadados são removidos no envio.
+      </p>
       <p role="status" className="sr-only">
         {sending ? "Enviando fotos" : ""}
       </p>
       {failures.length > 0 && (
         <Alert tone="danger" title="Foto não enviada">
-          {failures.map((failure) => (
-            <p key={failure}>{failure}</p>
+          {failures.map((failure, index) => (
+            // Dois arquivos de mesmo nome dão a mesma linha.
+            <p key={index} className="break-all">
+              {failure}
+            </p>
           ))}
         </Alert>
       )}
@@ -133,7 +140,7 @@ export function PhotoGrid({
                     <Textarea
                       {...control}
                       rows={1}
-                      className="field-sizing-content min-h-11 resize-none py-2.75"
+                      className="field-sizing-content min-h-11 resize-y py-2.75"
                       onKeyDown={(event) => {
                         // Enter envia o formulário, como num campo de uma linha.
                         if (event.key !== "Enter") return;

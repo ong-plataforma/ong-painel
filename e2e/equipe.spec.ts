@@ -87,6 +87,8 @@ test("US-02: o convite abre pelo fragmento, que sai da barra e não vai a lugar 
       body: {
         data: {
           ong_name: "ONG Exemplo Aurora",
+          color: "#0F766E",
+          logo_url: null,
           email: "rafa@exemplo.org",
           role: "care",
           needs_password: true,

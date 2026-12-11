@@ -252,7 +252,6 @@ function InviteDialog({
       confirmIcon={<Send aria-hidden="true" size={16} />}
       loadingLabel="Enviando…"
       validate={validate}
-      confirmDisabled={!email.trim()}
       form
       initialFocus={field}
       hideError

@@ -162,12 +162,17 @@ function Review({
         ) : (
           <ul className="flex flex-wrap gap-3">
             {animal.photos.map((photo, index) => (
-              <li key={photo.id}>
+              <li key={photo.id} className="grid w-28 min-w-0 content-start gap-1">
                 <img
                   src={photo.url}
                   alt={photo.alt ?? `Foto ${index + 1} de ${animal.name}`}
-                  className="h-15 w-20 rounded-lg object-cover"
+                  className="aspect-4/3 w-full rounded-lg object-cover"
                 />
+                {/* UC012 passo 2: a coordenação confere o texto alternativo e a capa. */}
+                <p className="text-xs break-words text-muted">
+                  {photo.is_cover && "Capa · "}
+                  {photo.alt ?? "Sem texto alternativo"}
+                </p>
               </li>
             ))}
           </ul>

@@ -3,7 +3,7 @@ import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import ReviewPage from "@/app/[slug]/analise/[id]/page";
 import type { Animal } from "@/lib/api/schemas";
-import { animal } from "./factories";
+import { animal, PIXEL } from "./factories";
 import { renderInOng } from "./ong";
 import { csrf, problem, server, url } from "./server";
 
@@ -39,6 +39,26 @@ describe("análise do animal", () => {
 
     expect(await screen.findByText("Animal publicado")).toBeVisible();
     expect(body).toEqual({ review_checked: true, version: "v1" });
+  });
+
+  it("mostra o texto alternativo e a capa de cada foto, para quem confere (UC012)", async () => {
+    open(() =>
+      inReview({
+        photos: [
+          {
+            id: "f1",
+            url: PIXEL,
+            thumbnail_url: PIXEL,
+            alt: "Cão caramelo deitado",
+            is_cover: true,
+          },
+          { id: "f2", url: PIXEL, thumbnail_url: PIXEL, alt: null, is_cover: false },
+        ],
+      }),
+    );
+
+    expect(await screen.findByText("Capa · Cão caramelo deitado")).toBeVisible();
+    expect(screen.getByText("Sem texto alternativo")).toBeVisible();
   });
 
   it("quando o animal mudou, recarrega e pede nova conferência", async () => {

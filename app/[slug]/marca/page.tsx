@@ -279,7 +279,17 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
 
         <Card>
           <h2 className="text-lg font-semibold">Logo</h2>
-          {!ong.logo_url && (
+          {ong.logo_url ? (
+            // UC007 passo 1: mostra os dados atuais; a coordenação vê qual logo vale.
+            <div className="flex items-center gap-3">
+              <img
+                src={ong.logo_url}
+                alt="Logo atual da ONG"
+                className="size-12 flex-none rounded-lg border border-border object-cover"
+              />
+              <span className="text-sm text-muted">Logo atual no catálogo.</span>
+            </div>
+          ) : (
             <Alert title="Nenhum logo cadastrado">
               <p>O catálogo mostra o nome da ONG.</p>
             </Alert>

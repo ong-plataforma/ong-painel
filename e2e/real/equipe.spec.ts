@@ -91,7 +91,7 @@ test("doações reais: troca a chave Pix (e devolve) e cuida de uma campanha", a
     await finance.getByLabel("Tipo").selectOption("random");
     await finance.getByLabel("Nova chave").fill(key);
     await finance.getByRole("button", { name: "Trocar chave" }).click();
-    await finance.getByRole("alertdialog").getByRole("button", { name: "Trocar chave" }).click();
+    await finance.getByRole("alertdialog").getByRole("button", { name: "Confirmar troca" }).click();
     await expect(finance.getByRole("alertdialog")).toHaveCount(0);
     await expect(finance.getByText(key, { exact: true }).first()).toBeVisible();
     await check(finance, "real-13-pix");
@@ -100,7 +100,7 @@ test("doações reais: troca a chave Pix (e devolve) e cuida de uma campanha", a
     await finance.getByLabel("Tipo").selectOption("cnpj");
     await finance.getByLabel("Nova chave").fill("11.111.111/1111-11");
     await finance.getByRole("button", { name: "Trocar chave" }).click();
-    await finance.getByRole("alertdialog").getByRole("button", { name: "Trocar chave" }).click();
+    await finance.getByRole("alertdialog").getByRole("button", { name: "Confirmar troca" }).click();
     await expect(finance.getByText("Informe um CNPJ válido")).toBeVisible();
     await check(finance, "real-14-pix-recusado");
   } finally {

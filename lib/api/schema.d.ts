@@ -307,6 +307,10 @@ export interface paths {
             "application/json": {
               data: {
                 ong_name: string;
+                /** @description Cor da marca da ONG, como em PublicOng */
+                color: string;
+                /** @description Logo da ONG, como em PublicOng; null sem logo */
+                logo_url: string | null;
                 email: string;
                 role: components["schemas"]["Role"];
                 needs_password: boolean;

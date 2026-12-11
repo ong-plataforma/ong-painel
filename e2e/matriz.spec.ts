@@ -127,6 +127,8 @@ const screens: Screen[] = [
         body: {
           data: {
             ong_name: "Patas do Vale",
+            color: "#18181b",
+            logo_url: null,
             email: "convidada@ong.org",
             role: "care",
             needs_password: true,
@@ -473,6 +475,8 @@ const invite = (needs_password: boolean): Handlers => ({
     body: {
       data: {
         ong_name: "Patas do Vale",
+        color: "#18181b",
+        logo_url: null,
         email: "convidada@ong.org",
         role: "care",
         needs_password,

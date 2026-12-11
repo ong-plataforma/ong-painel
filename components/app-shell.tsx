@@ -44,12 +44,7 @@ const DESKTOP = "(min-width: 64rem)";
 function OngName({ ong }: { ong: Membership }) {
   return (
     <>
-      <OngMark
-        name={ong.name}
-        color={ong.color}
-        logoUrl={ong.logo_url}
-        className="size-6 text-xs"
-      />
+      <OngMark color={ong.color} logoUrl={ong.logo_url} className="size-6" />
       <strong className="min-w-0 text-sm font-medium break-words">{ong.name}</strong>
     </>
   );

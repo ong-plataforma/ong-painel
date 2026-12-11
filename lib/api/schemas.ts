@@ -110,6 +110,8 @@ export const invitationSchema = z.object({
 /** Resposta de `invitations/show` (descrita só na rota do contrato). */
 export const invitationInfoSchema = z.object({
   ong_name: z.string(),
+  color: z.string(),
+  logo_url: z.string().nullable(),
   email: z.string(),
   role: roleSchema,
   needs_password: z.boolean(),

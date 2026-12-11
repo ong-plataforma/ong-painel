@@ -4,6 +4,7 @@ import { LogIn } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { toast } from "sonner";
 import useSWR from "swr";
 import { Pending } from "@/components/data-list";
 import { NewPasswordFields, PasswordInput } from "@/components/password-fields";
@@ -45,7 +46,7 @@ export default function InvitationPage() {
   const invalid = token === "" || (error instanceof ApiError && [404, 422].includes(error.status));
 
   return (
-    <SignedOut brand={data?.ong_name}>
+    <SignedOut brand={data}>
       <DocumentTitle title="Convite" />
       {invalid ? (
         <>
@@ -128,7 +129,16 @@ function Accept({ info, token }: { info: InvitationInfo; token: string }) {
       } else {
         // Entra antes de aceitar: senha errada não gasta o convite.
         await login(info.email, current);
-        await accept({ token });
+        try {
+          await accept({ token });
+        } catch {
+          // Já entrou: parar na tela de erro deixaria a pessoa logada sem saída.
+          toast.error(
+            "Você entrou, mas o convite não foi aceito. Ele pode ter vencido ou já ter sido usado.",
+          );
+          router.replace("/");
+          return;
+        }
         await renew();
       }
       router.replace("/");

@@ -1,7 +1,8 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const OFF = "aria-disabled:cursor-not-allowed";
+const OFF =
+  "aria-disabled:cursor-not-allowed aria-disabled:border-border aria-disabled:bg-neutral-soft aria-disabled:text-muted aria-disabled:opacity-60";
 
 /** Resumo da página e os botões Anterior e Próxima. */
 export function Pagination({

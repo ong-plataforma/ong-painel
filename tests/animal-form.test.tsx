@@ -68,6 +68,31 @@ describe("cadastro de animal", () => {
     expect(status).toEqual({ status: "treatment" });
   });
 
+  it("cadastra como Disponível, o padrão da API, sem gravar o status à parte", async () => {
+    let puts = 0;
+    server.use(
+      csrf,
+      http.post(url("/ongs/ong-aurora/animals"), () =>
+        HttpResponse.json({ data: animal({ id: "novo", status: "available" }) }, { status: 201 }),
+      ),
+      http.put(url("/ongs/ong-aurora/animals/novo/status"), () => {
+        puts += 1;
+        return HttpResponse.json({ data: animal({ id: "novo" }) });
+      }),
+    );
+    const { user } = renderInOng(<NewAnimalPage />);
+
+    expect(screen.getByLabelText("Status")).toHaveValue("available");
+    await user.type(screen.getByLabelText("Nome (obrigatório)"), "Biscoito");
+    await fillRequired(user);
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
+
+    await waitFor(() =>
+      expect(navigation.router.replace).toHaveBeenCalledWith("/ong-aurora/animais/novo"),
+    );
+    expect(puts).toBe(0);
+  });
+
   it("pede os obrigatórios sem chamar a API e mostra o 422 no campo", async () => {
     server.use(
       csrf,
@@ -176,6 +201,7 @@ describe("cadastro de animal", () => {
 
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Foto não enviada");
+    expect(alert).toHaveTextContent(name);
     expect(alert).toHaveTextContent("Use JPG, PNG ou WebP de até 10 MB, no máximo 10 fotos.");
   });
 
@@ -193,7 +219,9 @@ describe("cadastro de animal", () => {
       target: { files: [file] },
     });
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("A imagem tem pixels demais.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "grande.jpg: A imagem tem pixels demais.",
+    );
   });
 
   it("não oferece a décima primeira foto", async () => {
@@ -204,7 +232,8 @@ describe("cadastro de animal", () => {
     }));
     open(animal({ photos }));
 
-    expect(await screen.findAllByLabelText(/^Texto alternativo da foto \d+$/)).toHaveLength(10);
+    expect(await screen.findByText(/^10 de 10 fotos\./)).toBeVisible();
+    expect(screen.getByText(/localização e outros metadados são removidos/)).toBeVisible();
     expect(screen.queryByLabelText("Adicionar mais fotos")).not.toBeInTheDocument();
   });
 
@@ -230,7 +259,7 @@ describe("cadastro de animal", () => {
     expect(send).not.toHaveAttribute("aria-describedby");
   });
 
-  it("envia só o que cabe e avisa o limite uma vez só", async () => {
+  it("envia só o que cabe e avisa o limite de cada arquivo que sobrou", async () => {
     let uploads = 0;
     const photos = Array.from({ length: 8 }, (_, i) => ({
       ...animal().photos[0],
@@ -245,7 +274,7 @@ describe("cadastro de animal", () => {
       }),
     );
     open(animal({ photos }));
-    // Duas sobram: o aviso é um só.
+    // Duas sobram: cada uma aparece com o nome do arquivo.
     const files = Array.from(
       { length: 4 },
       () => new File(["x"], "IMG.jpg", { type: "image/jpeg" }),
@@ -254,8 +283,8 @@ describe("cadastro de animal", () => {
     fireEvent.change(await screen.findByLabelText("Adicionar mais fotos"), { target: { files } });
 
     expect(
-      await screen.findByText("Use JPG, PNG ou WebP de até 10 MB, no máximo 10 fotos."),
-    ).toBeVisible();
+      await screen.findAllByText("IMG.jpg: Use JPG, PNG ou WebP de até 10 MB, no máximo 10 fotos."),
+    ).toHaveLength(2);
     expect(uploads).toBe(2);
     // Escolher foto não conta como mudança não salva.
     expect(screen.getByRole("button", { name: "Enviar para análise" })).toBeEnabled();
@@ -332,6 +361,33 @@ describe("cadastro de animal", () => {
       expect(navigation.router.replace).toHaveBeenCalledWith("/ong-aurora/animais"),
     );
     expect(deleted).toBe(true);
+  });
+
+  it("recarrega o animal quando outra pessoa já o enviou para análise (409)", async () => {
+    let sent = false;
+    server.use(
+      csrf,
+      http.get(path, () =>
+        HttpResponse.json({
+          data: animal({ publication: sent ? "review" : "draft" }),
+        }),
+      ),
+      http.delete(path, () => {
+        sent = true;
+        return problem(409);
+      }),
+    );
+    const { user } = renderInOng(<AnimalPage />, { role: "care" }, { id: "a1" });
+
+    await user.click(await screen.findByRole("button", { name: "Apagar rascunho" }));
+    await user.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: "Apagar" }),
+    );
+
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Apagar rascunho" })).not.toBeInTheDocument(),
+    );
+    expect(navigation.router.replace).not.toHaveBeenCalled();
   });
 
   it("não oferece apagar depois que o animal foi publicado", async () => {

@@ -53,4 +53,17 @@ describe("entrar", () => {
 
     expect(await screen.findByRole(role)).toHaveTextContent(message);
   });
+
+  it("depois do 429 o Entrar segue ativo, como no quadro", async () => {
+    server.use(
+      csrf,
+      http.post(url("/auth/login"), () => problem(429)),
+    );
+    const { user } = renderWithApi(<LoginPage />);
+
+    await fill(user);
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Muitas tentativas");
+    expect(screen.getByRole("button", { name: "Entrar" })).toBeEnabled();
+  });
 });

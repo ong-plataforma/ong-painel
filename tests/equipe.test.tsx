@@ -3,7 +3,7 @@ import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 import TeamPage from "@/app/[slug]/pessoas/page";
 import InvitationPage from "@/app/convite/page";
-import { member, session } from "./factories";
+import { member, PIXEL, session } from "./factories";
 import { navigation } from "./navigation";
 import { renderInOng } from "./ong";
 import { renderWithApi } from "./render";
@@ -137,9 +137,11 @@ describe("reenviar convite", () => {
 });
 
 describe("convite", () => {
-  const info = (needs_password: boolean) => ({
+  const info = (needs_password: boolean, logo_url: string | null = null) => ({
     data: {
       ong_name: "ONG Exemplo Aurora",
+      color: "#0F766E",
+      logo_url,
       email: "rafa@exemplo.org",
       role: "care",
       needs_password,
@@ -213,6 +215,43 @@ describe("convite", () => {
 
     await waitFor(() => expect(navigation.router.replace).toHaveBeenCalledWith("/"));
     expect(calls).toEqual(["login", 'accept {"token":"outro-token"}']);
+  });
+
+  it("desenha a cor e o logo da ONG; sem logo, o quadrado liso sem inicial", async () => {
+    window.location.hash = "#marca";
+    server.use(
+      csrf,
+      http.post(url("/auth/invitations/show"), () => HttpResponse.json(info(true, PIXEL))),
+    );
+    const first = renderWithApi(<InvitationPage />);
+    await first.user.type(await screen.findByLabelText("Nome"), "x");
+    expect(document.querySelector("img[src='" + PIXEL + "']")).not.toBeNull();
+    first.unmount();
+
+    server.use(http.post(url("/auth/invitations/show"), () => HttpResponse.json(info(true))));
+    window.location.hash = "#marca";
+    renderWithApi(<InvitationPage />);
+    await screen.findByLabelText("Nome");
+    const square = document.querySelector<HTMLElement>(".ong-brand");
+    expect(square).not.toBeNull();
+    expect(square).toHaveTextContent("");
+    expect(square?.style.getPropertyValue("--brand-accent")).not.toBe("");
+  });
+
+  it("entrou e o aceite falhou: vai para a raiz, não fica parado no erro", async () => {
+    window.location.hash = "#vencido-depois";
+    server.use(
+      csrf,
+      http.post(url("/auth/invitations/show"), () => HttpResponse.json(info(false))),
+      http.post(url("/auth/login"), () => HttpResponse.json({ data: session() })),
+      http.post(url("/auth/invitations/accept"), () => problem(404)),
+    );
+    const { user } = renderWithApi(<InvitationPage />);
+
+    await user.type(await screen.findByLabelText("Senha"), "senha-ficticia-1");
+    await user.click(screen.getByRole("button", { name: "Entrar e aceitar" }));
+
+    await waitFor(() => expect(navigation.router.replace).toHaveBeenCalledWith("/"));
   });
 
   it("senha errada não gasta o convite", async () => {

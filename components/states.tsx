@@ -2,7 +2,9 @@ import { House, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { OngMark } from "@/components/ong-mark";
 import { Card } from "@/components/ui/card";
+import type { InvitationInfo } from "@/lib/api/schemas";
 
 const PRODUCT = "Plataforma de Adoção";
 
@@ -55,22 +57,22 @@ export function Standalone({ children }: { children: React.ReactNode }) {
 }
 
 /** Telas sem sessão (entrar, convite, senha): marca e título dentro do cartão centrado. */
-export function SignedOut({ brand, children }: { brand?: string; children: React.ReactNode }) {
+export function SignedOut({
+  brand,
+  children,
+}: {
+  brand?: Pick<InvitationInfo, "ong_name" | "color" | "logo_url">;
+  children: React.ReactNode;
+}) {
   return (
     <main className="grid min-h-dvh grid-cols-1 place-content-center justify-items-center px-4 py-6">
       <Card className="w-full max-w-100 gap-4 p-6">
         {brand ? (
           <div className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="grid size-6 flex-none place-items-center rounded-md bg-accent text-xs font-semibold text-accent-foreground"
-            >
-              {brand
-                .replace(/^ONG\s+/i, "")
-                .charAt(0)
-                .toUpperCase()}
+            <OngMark color={brand.color} logoUrl={brand.logo_url} className="size-6" />
+            <span className="min-w-0 truncate text-sm font-medium text-foreground">
+              {brand.ong_name}
             </span>
-            <span className="min-w-0 truncate text-sm font-medium text-foreground">{brand}</span>
           </div>
         ) : (
           <PlatformMark compact />
