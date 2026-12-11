@@ -31,7 +31,7 @@ describe("titular: exportação", () => {
 
   async function search() {
     const view = renderInOng(<DataSubjectPage />);
-    await view.user.type(screen.getByLabelText("Telefone com DDD"), "00900000001");
+    await view.user.type(screen.getByLabelText("Telefone do titular"), "00900000001");
     await view.user.click(screen.getByRole("button", { name: "Buscar" }));
     await screen.findByLabelText("Formato");
     return view;
@@ -102,7 +102,7 @@ describe("titular: exportação", () => {
 
   function expectSearchLocked(locked: boolean) {
     for (const element of [
-      screen.getByLabelText("Telefone com DDD"),
+      screen.getByLabelText("Telefone do titular"),
       screen.getByRole("button", { name: "Buscar" }),
     ]) {
       if (locked) expect(element).toBeDisabled();
@@ -157,7 +157,48 @@ describe("titular: exportação", () => {
     expectSearchLocked(true);
 
     retry.release();
-    expect(await screen.findByText("Os dados deste interessado foram apagados.")).toBeVisible();
+    expect(await screen.findByText("Os dados deste titular foram apagados.")).toBeVisible();
     expectSearchLocked(false);
+  });
+});
+
+describe("titular: o telefone buscado fica na tela", () => {
+  beforeEach(() => {
+    server.use(
+      csrf,
+      http.post(url(`${base}/search`), () => HttpResponse.json({ data: [adoptionRequest()] })),
+    );
+  });
+
+  it("mostra o telefone no título e no diálogo de apagar", async () => {
+    const { user } = renderInOng(<DataSubjectPage />);
+    await user.type(screen.getByLabelText("Telefone do titular"), "00900000001");
+    await user.click(screen.getByRole("button", { name: "Buscar" }));
+
+    expect(await screen.findByText("(00) 90000-0001")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Apagar dados" }));
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("Titular (00) 90000-0001");
+  });
+
+  it("trocar o telefone limpa o resultado: nada da busca anterior pode ser exportado ou apagado", async () => {
+    const exported: unknown[] = [];
+    server.use(
+      http.post(url(`${base}/export`), async ({ request }) => {
+        exported.push(await request.json());
+        return new HttpResponse("x", { headers: { "Content-Type": "application/pdf" } });
+      }),
+    );
+    const { user } = renderInOng(<DataSubjectPage />);
+    const phone = screen.getByLabelText("Telefone do titular");
+    await user.type(phone, "00900000001");
+    await user.click(screen.getByRole("button", { name: "Buscar" }));
+    await screen.findByText("(00) 90000-0001");
+
+    await user.type(phone, "9");
+
+    expect(screen.queryByText("(00) 90000-0001")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Exportar" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Apagar dados" })).not.toBeInTheDocument();
+    expect(exported).toEqual([]);
   });
 });

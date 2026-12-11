@@ -43,9 +43,9 @@ test("US-09: busca, exporta e apaga sem o telefone na URL nem no console", async
 
   await page.goto("/ong-aurora/interessados/titular");
   await check(page, "titular-inicial");
-  await page.getByLabel("Telefone com DDD").fill(phone);
+  await page.getByLabel("Telefone do titular").fill(phone);
   await page.getByRole("button", { name: "Buscar" }).click();
-  await expect(page.getByRole("heading", { name: "2 pedidos encontrados" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "2 pedidos deste telefone" })).toBeVisible();
   await check(page, "titular-resultado");
 
   await page.getByRole("button", { name: "Exportar" }).click();
@@ -66,7 +66,7 @@ test("US-09: busca, exporta e apaga sem o telefone na URL nem no console", async
   await page.getByRole("button", { name: "Apagar dados" }).click();
   await check(page, "titular-confirmar");
   await page.getByRole("alertdialog").getByRole("button", { name: "Apagar" }).click();
-  await expect(page.getByText("Os dados deste interessado foram apagados.")).toBeVisible();
+  await expect(page.getByText("Os dados deste titular foram apagados.")).toBeVisible();
   await check(page, "titular-apagado");
 
   expect(urls.filter((url) => url.includes(phone))).toEqual([]);

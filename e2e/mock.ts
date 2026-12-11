@@ -89,7 +89,13 @@ async function expectKeyboardReach(page: Page, name: string): Promise<void> {
     scope.focus();
     const items = [
       ...scope.querySelectorAll<HTMLElement>("a[href], button, input, select, textarea, summary"),
-    ].filter((el) => !el.matches(":disabled") && el.checkVisibility({ visibilityProperty: true }));
+    ].filter(
+      (el) =>
+        !el.matches(":disabled") &&
+        // tabindex -1 não entra no Tab: quem abre o controle é o botão (ex.: campo de logo).
+        el.tabIndex !== -1 &&
+        el.checkVisibility({ visibilityProperty: true }),
+    );
     items.forEach((el, index) => (el.dataset.tab = String(index)));
     return items.length;
   });

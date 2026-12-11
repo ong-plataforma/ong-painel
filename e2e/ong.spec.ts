@@ -31,23 +31,30 @@ test("US-03: troca a marca e o topo acompanha, com texto legível", async ({ pag
   await check(page, "marca");
 
   await page.getByLabel("WhatsApp").fill("123");
-  await page.getByRole("button", { name: "Salvar marca" }).click();
+  await page.getByRole("button", { name: "Salvar", exact: true }).click();
   await expect(page.getByText("Use de 12 a 13 números, com 55 e DDD.")).toBeVisible();
   await check(page, "marca-validacao");
 
   await page.getByLabel("WhatsApp").fill("5500900000000");
   await page.getByLabel("Nome da ONG").fill("ONG Exemplo Horizonte");
   await page.getByLabel("Cor da ONG", { exact: true }).fill("#FACC15");
-  await expect(page.getByTestId("previa")).toHaveCSS("color", "rgb(10, 10, 10)");
-  await expect(page.getByTestId("previa-escuro")).toHaveCSS("color", "rgb(10, 10, 10)");
+  await expect(page.getByTestId("previa").getByText("Quero adotar")).toHaveCSS(
+    "color",
+    "rgb(10, 10, 10)",
+  );
+  await expect(page.getByTestId("previa-escuro").getByText("Quero adotar")).toHaveCSS(
+    "color",
+    "rgb(10, 10, 10)",
+  );
+  // Trocar o logo envia na hora (UC007 A1), sem passar pelo Salvar.
+  const upload = page.waitForRequest((request) => request.url().endsWith("/logo"));
   await page.getByLabel("Logo").setInputFiles({
     name: "logo.png",
     mimeType: "image/png",
     buffer: Buffer.from(PIXEL.split(",")[1], "base64"),
   });
-  const upload = page.waitForRequest((request) => request.url().endsWith("/logo"));
-  await page.getByRole("button", { name: "Salvar marca" }).click();
   expect((await upload).headers()["content-type"]).toContain("multipart/form-data");
+  await page.getByRole("button", { name: "Salvar", exact: true }).click();
 
   await expect(page.getByText("Marca salva. O catálogo já usa os novos dados.")).toBeVisible();
   await expect(page.getByRole("banner")).toContainText("ONG Exemplo Horizonte");
@@ -56,7 +63,7 @@ test("US-03: troca a marca e o topo acompanha, com texto legível", async ({ pag
   await page.getByRole("button", { name: "Apagar logo" }).click();
   await check(page, "marca-apagar-logo");
   await page.getByRole("alertdialog").getByRole("button", { name: "Apagar" }).click();
-  await expect(page.getByText("Nenhum logo cadastrado")).toBeVisible();
+  await expect(page.getByText(/Nenhum logo cadastrado/)).toBeVisible();
   await expect(page.getByRole("main")).toBeFocused();
 
   await page.getByRole("button", { name: "Apagar WhatsApp" }).click();

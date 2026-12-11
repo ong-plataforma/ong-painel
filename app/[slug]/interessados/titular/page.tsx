@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Download, Search, Trash2 } from "lucide-react";
+import { useRef, useState } from "react";
 import { z } from "zod";
 import { PageHeader } from "@/components/page-header";
 import { Alert } from "@/components/ui/alert";
@@ -14,7 +15,7 @@ import { errorText, useAction } from "@/lib/action";
 import { api, apiFile, apiVoid } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { adoptionRequestSchema, envelope, type AdoptionRequest } from "@/lib/api/schemas";
-import { digits, formatDate, formatPhone } from "@/lib/format";
+import { digits, formatPhone, timeAgo } from "@/lib/format";
 import { ADOPTION_REQUEST_STATUS } from "@/lib/labels";
 import { useOng } from "@/lib/session/ong";
 
@@ -52,6 +53,16 @@ export default function DataSubjectPage() {
   const [notice, setNotice] = useState<{ erased: boolean; failed: number; total: number } | null>(
     null,
   );
+  // Sobe a cada troca de telefone: exclusão que termina depois não mexe no titular novo.
+  const generation = useRef(0);
+
+  function changePhone(value: string) {
+    generation.current += 1;
+    setPhone(value);
+    setResult(null);
+    setNotice(null);
+    exportAction.reset();
+  }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -72,16 +83,20 @@ export default function DataSubjectPage() {
 
   /** Um DELETE por pedido; o que falhar continua na lista. */
   async function erase(items: AdoptionRequest[]) {
+    const generationAtStart = generation.current;
     const outcomes = await Promise.allSettled(
       items.map((item) => apiVoid(`${base}/${item.id}`, { method: "DELETE" })),
     );
+    if (generationAtStart !== generation.current) return;
     const erased = new Set(
       items.filter((_, i) => outcomes[i].status === "fulfilled").map((p) => p.id),
     );
-    const remaining = result!.items.filter((item) => !erased.has(item.id));
-    setResult({ ...result!, items: remaining });
+    setResult((current) => {
+      if (!current) return current;
+      return { ...current, items: current.items.filter((item) => !erased.has(item.id)) };
+    });
     setNotice({
-      erased: remaining.length === 0,
+      erased: items.length === erased.size,
       failed: items.length - erased.size,
       total: items.length,
     });
@@ -103,26 +118,27 @@ export default function DataSubjectPage() {
 
   return (
     <>
-      <PageHeader
-        title="Dados de um interessado"
-        back={{ href: `/${slug}/interessados`, label: "Voltar para a fila" }}
-      >
-        <p className="text-muted">
-          Atende pedidos de acesso e de exclusão (LGPD). A resposta ao titular tem prazo de 15 dias.
-        </p>
+      <PageHeader title="Titulares">
+        <p className="text-muted">Busque, exporte ou apague os dados de quem pediu adoção.</p>
       </PageHeader>
 
       <form method="post" noValidate onSubmit={submit} className={cardClass}>
-        <Field label="Telefone com DDD" error={fieldError}>
+        <h2 className="font-semibold">Buscar por telefone</h2>
+        <Field
+          label="Telefone do titular"
+          help="Com DDD. Só os números são usados."
+          error={fieldError}
+        >
           {(control) => (
             <Input
               {...control}
               type="tel"
               inputMode="tel"
               autoComplete="off"
+              placeholder="(41) 90000-0000"
               disabled={working}
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => changePhone(e.target.value)}
             />
           )}
         </Field>
@@ -132,14 +148,13 @@ export default function DataSubjectPage() {
           disabled={working}
           loading={search.busy && "Buscando…"}
         >
+          <Search aria-hidden="true" size={16} />
           Buscar
         </Button>
       </form>
 
       {search.error && !fieldError && <Alert tone="danger" title={errorText(search.error)} />}
-      {notice?.erased && (
-        <Alert tone="success" title="Os dados deste interessado foram apagados." />
-      )}
+      {notice?.erased && <Alert tone="success" title="Os dados deste titular foram apagados." />}
       {notice && notice.failed > 0 && (
         <Alert
           tone="danger"
@@ -165,40 +180,33 @@ export default function DataSubjectPage() {
 
       {items.length > 0 && (
         <>
-          <h2 className="font-semibold">
-            {items.length === 1 ? "1 pedido encontrado" : `${items.length} pedidos encontrados`}
-          </h2>
-          <ul className="grid gap-2">
-            {items.map((item) => (
-              <li
-                key={item.id}
-                className="flex flex-wrap items-center gap-3 rounded-box border border-border bg-surface px-4 py-3"
-              >
-                <div className="min-w-0 flex-[1_1_12rem] break-words">
-                  <strong>{item.name}</strong>
-                  <div className="text-sm text-muted">
-                    {formatPhone(item.phone)} · {item.animal_name} · {formatDate(item.created_at)}
+          <section aria-labelledby="pedidos-titulo" className={cardClass}>
+            <h2 id="pedidos-titulo" className="font-semibold">
+              {items.length === 1
+                ? "1 pedido deste telefone"
+                : `${items.length} pedidos deste telefone`}{" "}
+              <span className="font-normal text-muted">{formatPhone(result!.phone)}</span>
+            </h2>
+            <ul className="grid gap-2">
+              {items.map((item) => (
+                <li
+                  key={item.id}
+                  className="grid justify-items-start gap-2 rounded-box border border-border bg-surface px-4 py-3"
+                >
+                  <div className="min-w-0 break-words">
+                    <strong>{item.animal_name}</strong>
+                    <div className="text-sm text-muted">
+                      {item.name} · {timeAgo(item.created_at)}
+                    </div>
                   </div>
-                </div>
-                <Badge tone={ADOPTION_REQUEST_STATUS[item.status].tone}>
-                  {ADOPTION_REQUEST_STATUS[item.status].label}
-                </Badge>
-                <ConfirmDialog
-                  trigger={
-                    <Button variant="destructive" disabled={working}>
-                      Apagar<span className="sr-only"> pedido sobre {item.animal_name}</span>
-                    </Button>
-                  }
-                  title="Apagar este pedido?"
-                  description="Nome, telefone e anotações são apagados e não voltam. Exporte antes, se o titular pediu uma cópia."
-                  confirmLabel="Apagar pedido"
-                  loadingLabel="Apagando…"
-                  destructive
-                  onConfirm={() => erase([item])}
-                />
-              </li>
-            ))}
-          </ul>
+                  <Badge tone={ADOPTION_REQUEST_STATUS[item.status].tone}>
+                    {ADOPTION_REQUEST_STATUS[item.status].label}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          </section>
+
           <section aria-labelledby="exportar-titulo" className={cardClass}>
             <h2 id="exportar-titulo" className="font-semibold">
               Exportar ou apagar
@@ -213,7 +221,7 @@ export default function DataSubjectPage() {
                 </p>
               </Alert>
             )}
-            <Field label="Formato" className="md:max-w-xs">
+            <Field label="Formato">
               {(control) => (
                 <Select
                   {...control}
@@ -232,21 +240,23 @@ export default function DataSubjectPage() {
                 </Select>
               )}
             </Field>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid justify-items-start gap-2">
               <Button
                 loading={exportAction.busy && "Exportando…"}
                 onClick={() => exportData(result!.phone)}
               >
+                <Download aria-hidden="true" size={16} />
                 Exportar
               </Button>
               <ConfirmDialog
                 trigger={
                   <Button variant="destructive" disabled={working}>
+                    <Trash2 aria-hidden="true" size={16} />
                     Apagar dados
                   </Button>
                 }
                 title="Apagar os dados deste titular?"
-                description={`${items.length === 1 ? "1 pedido será apagado" : `${items.length} pedidos serão apagados`}. Não dá para desfazer.`}
+                description={`Titular ${formatPhone(result!.phone)}: ${items.length === 1 ? "1 pedido será apagado" : `${items.length} pedidos serão apagados`}. Não dá para desfazer. Exporte antes, se o titular pediu uma cópia.`}
                 confirmLabel="Apagar"
                 loadingLabel="Apagando…"
                 destructive
