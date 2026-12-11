@@ -11,7 +11,7 @@ import type {
 type Tone = "neutral" | "success" | "warning" | "danger";
 
 export const SPECIES: Record<AnimalSpecies, string> = {
-  dog: "Cão",
+  dog: "Cachorro",
   cat: "Gato",
   other: "Outro",
 };

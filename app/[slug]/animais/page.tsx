@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimalThumb } from "@/components/animal-photo";
 import { DataList } from "@/components/data-list";
 import { PageHeader } from "@/components/page-header";
@@ -9,19 +9,57 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
-import { Select } from "@/components/ui/input";
+import { Input, Select } from "@/components/ui/input";
 import { useList } from "@/lib/api/list";
 import { animalSchema } from "@/lib/api/schemas";
-import { ANIMAL_STATUS, animalSummary, PUBLICATION } from "@/lib/labels";
+import { ANIMAL_STATUS, animalSummary, PUBLICATION, SPECIES } from "@/lib/labels";
 import { useOng } from "@/lib/session/ong";
+
+const NO_FILTERS = { status: "", species: "" };
 
 export default function AnimalsPage() {
   const { slug } = useOng();
-  const [filters, setFilters] = useState({ publication: "", status: "" });
-  const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value));
-  const filtered = query.size > 0;
+  const [search, setSearch] = useState("");
+  const [term, setTerm] = useState("");
+  const [filters, setFilters] = useState(NO_FILTERS);
+
+  // Busca depois de uma pausa na digitação, não a cada tecla.
+  useEffect(() => {
+    const timer = setTimeout(() => setTerm(search.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  // Texto, e não `query.size`: o Safari 16 não tem essa propriedade.
+  const query = new URLSearchParams(
+    Object.entries({ search: term, ...filters }).filter(([, value]) => value),
+  ).toString();
+  const filtered = query !== "";
   const list = useList(`/ongs/${slug}/animals${filtered ? `?${query}` : ""}`, animalSchema);
   const newHref = `/${slug}/animais/novo`;
+
+  const select = (
+    label: string,
+    key: keyof typeof NO_FILTERS,
+    all: string,
+    values: Record<string, string>,
+  ) => (
+    <Field label={label}>
+      {(control) => (
+        <Select
+          {...control}
+          value={filters[key]}
+          onChange={(e) => setFilters({ ...filters, [key]: e.target.value })}
+        >
+          <option value="">{all}</option>
+          {Object.entries(values).map(([value, text]) => (
+            <option key={value} value={value}>
+              {text}
+            </option>
+          ))}
+        </Select>
+      )}
+    </Field>
+  );
 
   return (
     <>
@@ -29,43 +67,27 @@ export default function AnimalsPage() {
         title="Animais"
         actions={
           <Link href={newHref} className={buttonVariants()}>
-            Cadastrar animal
+            Novo animal
           </Link>
         }
-      />
-      <div className="grid gap-3 md:grid-cols-2">
-        <Field label="Publicação">
+      >
+        <p className="text-muted">Cadastre, publique e acompanhe os animais da ONG.</p>
+      </PageHeader>
+      <div role="search" className="grid gap-3 md:grid-cols-[2fr_1fr_1fr]">
+        <Field label="Buscar por nome">
           {(control) => (
-            <Select
+            <Input
               {...control}
-              value={filters.publication}
-              onChange={(e) => setFilters({ ...filters, publication: e.target.value })}
-            >
-              <option value="">Todas</option>
-              {Object.entries(PUBLICATION).map(([value, { label }]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
+              type="search"
+              maxLength={80}
+              placeholder="Nome do animal"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
           )}
         </Field>
-        <Field label="Status">
-          {(control) => (
-            <Select
-              {...control}
-              value={filters.status}
-              onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-            >
-              <option value="">Todos</option>
-              {Object.entries(ANIMAL_STATUS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        {select("Status", "status", "Todos", ANIMAL_STATUS)}
+        {select("Espécie", "species", "Todas", SPECIES)}
       </div>
       <DataList
         list={list}
@@ -75,10 +97,15 @@ export default function AnimalsPage() {
           <Card className="justify-items-center px-4 py-12 text-center">
             {filtered ? (
               <>
-                <p>Nenhum animal com esses filtros.</p>
+                <h2 className="text-xl font-semibold">Nenhum animal encontrado</h2>
+                <p className="text-muted">Ajuste a busca ou os filtros.</p>
                 <Button
                   variant="secondary"
-                  onClick={() => setFilters({ publication: "", status: "" })}
+                  onClick={() => {
+                    setSearch("");
+                    setTerm("");
+                    setFilters(NO_FILTERS);
+                  }}
                 >
                   Limpar filtros
                 </Button>
@@ -86,11 +113,9 @@ export default function AnimalsPage() {
             ) : (
               <>
                 <h2 className="text-xl font-semibold">Nenhum animal cadastrado</h2>
-                <p className="text-muted">
-                  O cadastro começa como rascunho e só aparece no catálogo depois da análise.
-                </p>
+                <p className="text-muted">Cadastre o primeiro animal para começar.</p>
                 <Link href={newHref} className={buttonVariants({ variant: "secondary" })}>
-                  Cadastrar o primeiro
+                  Novo animal
                 </Link>
               </>
             )}
@@ -99,7 +124,7 @@ export default function AnimalsPage() {
       >
         {(animal) => (
           <div className="flex flex-wrap items-center gap-3 rounded-box border border-border bg-surface px-4 py-3">
-            <AnimalThumb url={animal.photos[0]?.url} name={animal.name} />
+            <AnimalThumb photo={animal.photos[0]} name={animal.name} />
             <div className="min-w-0 flex-[1_1_12rem] break-words">
               <strong>{animal.name}</strong>
               <div className="text-sm text-muted">{animalSummary(animal)}</div>
