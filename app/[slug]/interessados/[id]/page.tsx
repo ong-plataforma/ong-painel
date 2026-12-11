@@ -44,7 +44,7 @@ export default function RequestPage() {
       <DocumentTitle title="Pedido" />
       <Link
         href={`/${slug}/interessados`}
-        className="inline-flex min-h-11 items-center gap-2 justify-self-start px-4 text-sm font-medium"
+        className="-mb-4 inline-flex min-h-11 items-center gap-2 justify-self-start px-4 text-sm font-medium"
       >
         <ArrowLeft aria-hidden="true" size={16} />
         Interessados
@@ -115,7 +115,7 @@ function Request({
     <>
       <div className="grid min-w-0 justify-items-start gap-2 break-words">
         <h1 className="max-w-full text-2xl font-semibold">{request.name}</h1>
-        <Badge tone={ADOPTION_REQUEST_STATUS[request.status].tone} dot>
+        <Badge tone={ADOPTION_REQUEST_STATUS[request.status].tone}>
           {ADOPTION_REQUEST_STATUS[request.status].label}
         </Badge>
         <p className="text-muted">Pedido feito {timeAgo(request.created_at)}.</p>

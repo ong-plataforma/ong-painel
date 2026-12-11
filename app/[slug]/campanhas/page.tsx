@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
+import { Check, PenLine, Plus, RefreshCw, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -86,7 +86,7 @@ export default function CampaignsPage() {
           <p>Use Nova campanha para criar a primeira.</p>
         </Alert>
       ) : (
-        <ul className="grid gap-4">
+        <ul className="grid gap-6">
           {data.map((campaign) => (
             <li key={campaign.id}>
               <CampaignCard
@@ -115,25 +115,25 @@ function CampaignCard({
   onEdit: () => void;
 }) {
   const toggle = useAction();
-  const ToggleIcon = campaign.active ? X : RotateCcw;
+  const ToggleIcon = campaign.active ? X : RefreshCw;
 
   return (
     <Card className="p-6">
-      <div className="grid min-w-0 justify-items-start gap-2">
+      <div className="grid min-w-0 justify-items-start gap-4">
         <h2 className="max-w-full text-lg font-semibold break-words">{campaign.title}</h2>
-        <Badge tone={campaign.active ? "success" : "neutral"} dot>
+        <Badge tone={campaign.active ? "success" : "neutral"}>
           {campaign.active ? "Ativa" : "Encerrada"}
         </Badge>
       </div>
       <CampaignProgress raised={campaign.raised_cents} goal={campaign.goal_cents} />
       {toggle.error && <Alert tone="danger" title={errorText(toggle.error)} />}
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-2">
         <Button variant="secondary" onClick={onEdit}>
-          <Pencil aria-hidden="true" size={16} />
+          <PenLine aria-hidden="true" size={16} />
           Editar<span className="sr-only"> {campaign.title}</span>
         </Button>
         <Button
-          variant="secondary"
+          variant="outline"
           loading={toggle.busy && "Salvando…"}
           onClick={() =>
             toggle.run(async () => {
@@ -149,7 +149,7 @@ function CampaignCard({
         </Button>
         <ConfirmDialog
           trigger={
-            <Button variant="secondary" disabled={toggle.busy}>
+            <Button variant="outline" disabled={toggle.busy}>
               <Trash2 aria-hidden="true" size={16} />
               Excluir<span className="sr-only"> {campaign.title}</span>
             </Button>
@@ -279,7 +279,7 @@ function CampaignForm({
             />
           )}
         </Field>
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-col gap-3 sm:flex-row sm:gap-2">
           <Button type="submit" loading={action.busy && "Salvando…"}>
             <Check aria-hidden="true" size={16} />
             Salvar campanha

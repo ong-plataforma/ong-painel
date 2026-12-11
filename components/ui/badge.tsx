@@ -1,36 +1,30 @@
 import { cn } from "@/lib/cn";
 
 const TONES = {
-  neutral: "bg-neutral-soft text-foreground",
-  success: "bg-success-soft text-success",
-  warning: "bg-warning-soft text-warning",
-  danger: "bg-danger-soft text-danger",
-  info: "bg-info-soft text-info",
+  neutral: "border-border-strong bg-neutral-soft text-muted",
+  success: "border-current bg-success-soft text-success",
+  warning: "border-current bg-warning-soft text-warning",
+  danger: "border-current bg-danger-soft text-danger",
+  info: "border-current bg-info-soft text-info",
 };
 
+/** Selo: contorno e ponto na cor do tom, texto na cor normal. */
 export function Badge({
   tone = "neutral",
-  dot,
   children,
 }: {
   tone?: keyof typeof TONES;
-  /** Selo com ponto: contorno e ponto na cor do tom, texto na cor normal. */
-  dot?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <span
       className={cn(
-        "inline-block rounded-full border border-border px-3 py-1 text-xs font-medium",
+        "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs",
         TONES[tone],
-        dot &&
-          (tone === "neutral"
-            ? "inline-flex items-center gap-2 border-border-strong text-muted"
-            : "inline-flex items-center gap-2 border-current"),
       )}
     >
-      {dot && <span aria-hidden="true" className="size-2 flex-none rounded-full bg-current" />}
-      {dot ? <span className="text-foreground">{children}</span> : children}
+      <span aria-hidden="true" className="size-2 flex-none rounded-full bg-current" />
+      <span className="text-foreground">{children}</span>
     </span>
   );
 }

@@ -139,13 +139,13 @@ test("US-04 e US-05: cadastra, envia, devolve, reenvia e publica", async ({ page
   await check(page, "animal-sem-foto");
 
   expect(await sendLargePhoto(page)).toEqual(["image/jpeg", 4000, 3000]);
-  await expect(page.getByText("1 de 10 fotos", { exact: false })).toBeVisible();
+  await expect(page.getByLabel("Texto alternativo da foto 1")).toBeVisible();
   await page.getByLabel("Adicionar mais fotos").setInputFiles({
     name: "nuvem.png",
     mimeType: "image/png",
     buffer: Buffer.from("imagem-ficticia"),
   });
-  await expect(page.getByText("2 de 10 fotos", { exact: false })).toBeVisible();
+  await expect(page.getByLabel("Texto alternativo da foto 2")).toBeVisible();
   await page.getByRole("button", { name: "Tornar capa a foto 2" }).click();
   await expect.poll(() => sent.cover).toEqual({ is_cover: true });
   await page.getByLabel("Texto alternativo da foto 1").fill("Nuvem deitada no tapete");

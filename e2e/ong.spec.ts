@@ -110,7 +110,7 @@ test("US-10: o financeiro troca a chave Pix com confirmação e vê o histórico
   await page.getByRole("alertdialog").getByRole("button", { name: "Trocar chave" }).click();
 
   await expect(page.getByRole("heading", { name: "Chave atual" })).toBeVisible();
-  await expect(page.getByText("De sem chave para 11.222.333/0001-81")).toBeVisible();
+  await expect(page.getByText("Primeira chave: 11.222.333/0001-81")).toBeVisible();
   await check(page, "pix");
 });
 

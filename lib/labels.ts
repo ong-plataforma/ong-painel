@@ -49,7 +49,8 @@ const ANIMAL_STATUS_TONE: Record<AnimalStatus, Tone> = {
 export function animalBadge({ publication, status }: Animal): { label: string; tone: Tone } {
   return publication === "published"
     ? { label: ANIMAL_STATUS[status], tone: ANIMAL_STATUS_TONE[status] }
-    : PUBLICATION[publication];
+    : // Na lista, "Em análise" é aviso (T04); nas telas de análise, informação (T06).
+      { ...PUBLICATION[publication], tone: publication === "review" ? "warning" : "neutral" };
 }
 
 export const ADOPTION_REQUEST_STATUS: Record<AdoptionRequestStatus, { label: string; tone: Tone }> =

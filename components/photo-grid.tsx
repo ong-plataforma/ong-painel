@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Trash2 } from "lucide-react";
+import { Image as ImageIcon, Star, Trash2 } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/input";
 import { errorText, useAction } from "@/lib/action";
 import { ApiError } from "@/lib/api/client";
 import type { Animal } from "@/lib/api/schemas";
@@ -76,6 +76,7 @@ export function PhotoGrid({
         "cursor-pointer justify-self-start focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring",
       )}
     >
+      <ImageIcon aria-hidden="true" size={16} />
       {sending ? "Enviando…" : label}
       <input
         type="file"
@@ -91,10 +92,6 @@ export function PhotoGrid({
 
   return (
     <>
-      <p className="text-sm text-muted">
-        {animal.photos.length} de {MAX_PHOTOS} fotos, até 10 MB cada (JPG, PNG ou WebP). A
-        localização e outros metadados são removidos no envio.
-      </p>
       <p role="status" className="sr-only">
         {sending ? "Enviando fotos" : ""}
       </p>
@@ -121,20 +118,30 @@ export function PhotoGrid({
             <li
               key={photo.id}
               className={cn(
-                "flex flex-col gap-3 rounded-box border p-3 sm:flex-row sm:items-start",
+                "flex items-start gap-3 rounded-box border p-3 max-[360px]:flex-col",
                 photo.is_cover ? "border-2 border-foreground" : "border-border",
               )}
             >
               <img
                 src={photo.thumbnail_url}
                 alt={photo.alt ?? `Foto ${index + 1} de ${animal.name}`}
-                className="aspect-4/3 w-24 flex-none rounded-box border border-border object-cover"
+                className="aspect-4/3 w-24 flex-none rounded-lg object-cover"
               />
-              <div className="grid min-w-0 flex-1 gap-2">
-                <Field label={`Texto alternativo da foto ${index + 1}`}>
+              <div className="grid min-w-0 flex-1 gap-2 max-[360px]:w-full">
+                <Field label="Texto alternativo da foto">
                   {(control) => (
-                    <Input
+                    // Área de texto de uma linha: no telefone a dica quebra, como no Figma.
+                    <Textarea
                       {...control}
+                      rows={1}
+                      className="field-sizing-content min-h-11 resize-none py-2.75"
+                      onKeyDown={(event) => {
+                        // Enter envia o formulário, como num campo de uma linha.
+                        if (event.key !== "Enter") return;
+                        event.preventDefault();
+                        event.currentTarget.form?.requestSubmit();
+                      }}
+                      aria-label={`Texto alternativo da foto ${index + 1}`}
                       name={`alt:${photo.id}`}
                       maxLength={200}
                       placeholder="Descreva a foto para quem não a vê"
@@ -144,19 +151,20 @@ export function PhotoGrid({
                 </Field>
                 <div className="flex flex-wrap items-center gap-2">
                   {photo.is_cover ? (
-                    <Badge>Foto de capa</Badge>
+                    <Badge tone="info">Foto de capa</Badge>
                   ) : (
                     <Button
                       variant="secondary"
                       loading={cover.busy && "Trocando…"}
                       onClick={() => cover.run(() => onCover(photo.id))}
                     >
+                      <Star aria-hidden="true" size={16} />
                       Tornar capa<span className="sr-only"> a foto {index + 1}</span>
                     </Button>
                   )}
                   <ConfirmDialog
                     trigger={
-                      <Button variant="secondary">
+                      <Button variant="outline">
                         <Trash2 aria-hidden="true" size={16} />
                         Remover<span className="sr-only"> foto {index + 1}</span>
                       </Button>

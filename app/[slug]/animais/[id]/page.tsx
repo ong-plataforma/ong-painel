@@ -1,5 +1,6 @@
 "use client";
 
+import { Send } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { toast } from "sonner";
@@ -115,7 +116,6 @@ function Editor({
           )
         }
       >
-        <p className="font-semibold break-words">{animal.name}</p>
         <div>
           <Badge tone={PUBLICATION[animal.publication].tone}>
             {PUBLICATION[animal.publication].label}
@@ -173,6 +173,7 @@ function Editor({
                 })
               }
             >
+              <Send aria-hidden="true" size={16} />
               Enviar para análise
             </Button>
             {dirty && (

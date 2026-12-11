@@ -64,7 +64,7 @@ export default function QueuePage() {
         </Card>
       ) : (
         <>
-          <ul className="grid grid-cols-1 gap-4">
+          <ul className="grid grid-cols-1 gap-6">
             {items.map((request) => (
               <li key={request.id}>
                 {/* Só o id vai na URL: nome e telefone nunca. */}
@@ -76,7 +76,7 @@ export default function QueuePage() {
                   <span className="max-w-full text-xs text-muted">
                     Quer adotar {request.animal_name} · {timeAgo(request.created_at)}
                   </span>
-                  <Badge tone={ADOPTION_REQUEST_STATUS[request.status].tone} dot>
+                  <Badge tone={ADOPTION_REQUEST_STATUS[request.status].tone}>
                     {ADOPTION_REQUEST_STATUS[request.status].label}
                   </Badge>
                 </Link>

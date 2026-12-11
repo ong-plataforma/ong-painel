@@ -27,8 +27,8 @@ export function Field({
   const describedBy = [help && `${id}-help`, error && `${id}-error`].filter(Boolean).join(" ");
 
   return (
-    <div className={cn("grid min-w-0 gap-1", className)}>
-      <label htmlFor={id} className="text-sm font-semibold">
+    <div className={cn("group grid min-w-0 gap-1", className)}>
+      <label htmlFor={id} className="text-sm font-medium group-has-[:disabled]:text-muted">
         {label}
       </label>
       {children({
@@ -37,13 +37,13 @@ export function Field({
         "aria-describedby": describedBy || undefined,
       })}
       {help && (
-        <p id={`${id}-help`} className="text-sm text-muted">
+        <p id={`${id}-help`} className="text-xs text-muted">
           {help}
         </p>
       )}
       {/* `alert`: o erro é anunciado mesmo quando o foco não muda de lugar. */}
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-sm text-danger">
+        <p id={`${id}-error`} role="alert" className="text-xs text-danger">
           {error}
         </p>
       )}

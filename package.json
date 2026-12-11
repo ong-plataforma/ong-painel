@@ -14,6 +14,7 @@
     "format": "prettier --write .",
     "test": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "test:matriz": "MATRIZ=1 playwright test matriz",
     "api:types": "openapi-typescript ../ong-api/openapi.yaml -o lib/api/schema.d.ts && prettier --write lib/api/schema.d.ts"
   },
   "dependencies": {

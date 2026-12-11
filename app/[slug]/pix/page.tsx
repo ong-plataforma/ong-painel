@@ -1,5 +1,6 @@
 "use client";
 
+import { RefreshCw } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -13,8 +14,10 @@ import { Input, Select } from "@/components/ui/input";
 import { api, ApiError } from "@/lib/api/client";
 import { useApi } from "@/lib/api/list";
 import { envelope, ongSchema, pixChangeSchema } from "@/lib/api/schemas";
-import { formatDateTime, formatPixKey } from "@/lib/format";
+import { formatDate, formatPixKey } from "@/lib/format";
 import { useOng } from "@/lib/session/ong";
+
+const SUBTITLE = <p className="text-muted">A chave que o catálogo mostra para doações.</p>;
 
 const ongResponse = envelope(ongSchema);
 const changesResponse = envelope(z.array(pixChangeSchema));
@@ -43,7 +46,7 @@ export default function PixPage() {
   if (!ong.data || !changes.data) {
     return (
       <>
-        <PageHeader title="Pix" />
+        <PageHeader title="Pix">{SUBTITLE}</PageHeader>
         <Pending
           error={ong.error ?? changes.error}
           loadingLabel="Carregando o Pix"
@@ -58,14 +61,21 @@ export default function PixPage() {
 
   return (
     <>
-      <PageHeader title="Pix" />
+      <PageHeader title="Pix">{SUBTITLE}</PageHeader>
       {key ? (
         <Card>
-          <h2 className="font-semibold">Chave atual</h2>
-          <p className="font-mono break-all">{formatPixKey(key)}</p>
-          <p className="text-sm text-muted">
-            {keyType && `${PIX_KEY_TYPE[keyType]}. `}As doações vão direto para a conta da ONG.
-          </p>
+          <h2 className="text-lg font-semibold">Chave atual</h2>
+          <div className="grid gap-1">
+            <p className="break-all">{formatPixKey(key)}</p>
+            <p className="text-muted">
+              {[
+                keyType && PIX_KEY_TYPE[keyType],
+                changes.data[0] && `desde ${formatDate(changes.data[0].created_at)}`,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </div>
         </Card>
       ) : (
         <Card className="justify-items-center px-4 py-8 text-center">
@@ -78,22 +88,21 @@ export default function PixPage() {
 
       {changes.data.length > 0 && (
         <Card>
-          <h2 className="font-semibold">Histórico de trocas</h2>
-          <ul className="grid gap-2">
+          <h2 className="text-lg font-semibold">Histórico de trocas</h2>
+          <ul className="grid gap-4">
             {changes.data.map((change) => (
               <li
                 key={`${change.created_at}:${change.new_key}`}
-                className="rounded-box border border-border bg-surface px-4 py-3"
+                className="grid gap-1 wrap-anywhere"
               >
-                <strong>{change.user_name ?? "Conta removida"}</strong>
-                <div className="text-sm text-muted">{formatDateTime(change.created_at)}</div>
-                <div className="text-sm break-all">
-                  De{" "}
-                  <span className="font-mono">
-                    {change.previous_key ? formatPixKey(change.previous_key) : "sem chave"}
-                  </span>{" "}
-                  para <span className="font-mono">{formatPixKey(change.new_key)}</span>
-                </div>
+                <p>
+                  {formatDate(change.created_at)} · {change.user_name ?? "Conta removida"}
+                </p>
+                <p className="text-muted">
+                  {change.previous_key
+                    ? `De ${formatPixKey(change.previous_key)} para ${formatPixKey(change.new_key)}`
+                    : `Primeira chave: ${formatPixKey(change.new_key)}`}
+                </p>
               </li>
             ))}
           </ul>
@@ -138,8 +147,8 @@ function KeyForm({ base, onChanged }: { base: string; onChanged: () => Promise<u
         trigger.current?.click();
       }}
     >
-      <h2 className="font-semibold">Trocar chave</h2>
-      <Field label="Tipo de chave">
+      <h2 className="text-lg font-semibold">Trocar chave</h2>
+      <Field label="Tipo">
         {(control) => (
           <Select
             {...control}
@@ -162,12 +171,12 @@ function KeyForm({ base, onChanged }: { base: string; onChanged: () => Promise<u
           <Input
             {...control}
             autoComplete="off"
+            placeholder={keyType === "cnpj" ? "11.111.111/1111-11" : undefined}
             value={value}
             onChange={(e) => {
               setValue(e.target.value);
               setError(undefined);
             }}
-            className="font-mono"
           />
         )}
       </Field>
@@ -175,7 +184,7 @@ function KeyForm({ base, onChanged }: { base: string; onChanged: () => Promise<u
         trigger={
           <Button
             ref={trigger}
-            className="justify-self-start"
+            className="sm:justify-self-start"
             onClick={(event) => {
               // Formato errado não abre a confirmação.
               if (!key) {
@@ -184,6 +193,7 @@ function KeyForm({ base, onChanged }: { base: string; onChanged: () => Promise<u
               }
             }}
           >
+            <RefreshCw aria-hidden="true" size={16} />
             Trocar chave
           </Button>
         }

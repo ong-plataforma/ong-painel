@@ -88,7 +88,7 @@ test("doações reais: troca a chave Pix (e devolve) e cuida de uma campanha", a
   await finance.goto(`/${A}/pix`);
   const key = crypto.randomUUID();
   try {
-    await finance.getByLabel("Tipo de chave").selectOption("random");
+    await finance.getByLabel("Tipo").selectOption("random");
     await finance.getByLabel("Nova chave").fill(key);
     await finance.getByRole("button", { name: "Trocar chave" }).click();
     await finance.getByRole("alertdialog").getByRole("button", { name: "Trocar chave" }).click();
@@ -97,7 +97,7 @@ test("doações reais: troca a chave Pix (e devolve) e cuida de uma campanha", a
     await check(finance, "real-13-pix");
 
     // CNPJ com dígitos errados: a recusa vem da API.
-    await finance.getByLabel("Tipo de chave").selectOption("cnpj");
+    await finance.getByLabel("Tipo").selectOption("cnpj");
     await finance.getByLabel("Nova chave").fill("11.111.111/1111-11");
     await finance.getByRole("button", { name: "Trocar chave" }).click();
     await finance.getByRole("alertdialog").getByRole("button", { name: "Trocar chave" }).click();

@@ -43,12 +43,12 @@ export default function ChooseOngPage() {
           <h1 className="text-2xl font-semibold">Escolha a ONG</h1>
           <p className="text-muted">Você faz parte destas ONGs. Escolha qual painel abrir.</p>
         </div>
-        <ul className="grid gap-2">
+        <ul className="grid gap-3">
           {data.ongs.map((ong) => (
             <li key={ong.slug}>
               <Link
                 href={homeFor(ong.slug, ong.role)}
-                className="flex items-center gap-3 rounded-box border border-border bg-surface px-4 py-3 transition-colors hover:bg-neutral-soft"
+                className="flex items-center gap-4 rounded-box border border-border bg-surface p-4 transition-colors hover:bg-neutral-soft"
               >
                 <span
                   aria-hidden="true"
@@ -56,9 +56,9 @@ export default function ChooseOngPage() {
                 >
                   {ongInitials(ong.name)}
                 </span>
-                <span className="min-w-0 flex-1">
+                <span className="grid min-w-0 flex-1 gap-1">
                   <span className="block font-medium break-words text-foreground">{ong.name}</span>
-                  <span className="block text-sm text-muted">{ROLE_LABEL[ong.role]}</span>
+                  <span className="block text-xs text-muted">{ROLE_LABEL[ong.role]}</span>
                 </span>
                 <ChevronRight aria-hidden="true" size={16} className="flex-none text-muted" />
               </Link>
@@ -72,11 +72,11 @@ export default function ChooseOngPage() {
   return (
     <>
       <DocumentTitle title="Escolher ONG" />
-      <header className="flex items-center justify-between border-b border-border bg-surface px-4 py-3">
+      <header className="flex items-center justify-between border-b border-border bg-surface px-4 py-3 lg:px-16">
         <PlatformMark compact />
         <LogoutButton />
       </header>
-      <main className="mx-auto grid w-full max-w-100 grid-cols-1 gap-4 px-4 py-10">
+      <main className="mx-auto grid w-full max-w-148 grid-cols-1 gap-6 px-4 py-16 lg:py-28">
         {content()}
         {data && <SessionWarning session={data} />}
       </main>

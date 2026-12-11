@@ -123,7 +123,7 @@ export default function TeamPage() {
       )}
 
       <section aria-labelledby="equipe-titulo" className={cardClass}>
-        <h2 id="equipe-titulo" className="font-semibold">
+        <h2 id="equipe-titulo" className="text-lg font-semibold">
           Equipe
         </h2>
         {team.data ? (
@@ -149,7 +149,7 @@ export default function TeamPage() {
       </section>
 
       <section aria-labelledby="convites-titulo" className={cardClass}>
-        <h2 id="convites-titulo" className="font-semibold">
+        <h2 id="convites-titulo" className="text-lg font-semibold">
           Convites pendentes
         </h2>
         {!pending.data ? (
@@ -164,7 +164,7 @@ export default function TeamPage() {
             <p className="text-muted">Nenhum convite esperando resposta.</p>
           </Card>
         ) : (
-          <ul className="grid gap-2">
+          <ul className="grid gap-4">
             {pending.data.map((invite) => (
               <InviteRow
                 key={invite.id}
@@ -217,7 +217,7 @@ function InviteDialog({ base, onInvited }: { base: string; onInvited: () => unkn
   return (
     <ConfirmDialog
       trigger={
-        <Button>
+        <Button className="w-full sm:w-auto">
           <UserPlus aria-hidden="true" size={16} />
           Convidar
         </Button>
@@ -296,16 +296,16 @@ function MemberRow({
   const select = useRef<HTMLSelectElement>(null);
 
   return (
-    <li className="grid gap-2 border-b border-border pb-4 last:border-b-0 last:pb-0">
+    <li className="grid gap-2">
       <div className={rowClass}>
-        <div className="min-w-0 flex-[1_1_12rem] break-words">
-          <strong>
+        <div className="grid min-w-0 flex-[1_1_12rem] gap-1 break-words">
+          <span>
             {member.name}
             {you && " (você)"}
-          </strong>
-          <div className="text-sm text-muted">{member.email}</div>
+          </span>
+          <div className="text-muted">{member.email}</div>
         </div>
-        <div className="flex flex-wrap items-end gap-2">
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:gap-2 sm:items-end">
           <Field label="Perfil">
             {(control) => (
               <Select
@@ -317,7 +317,7 @@ function MemberRow({
                   setRole(e.target.value as Role);
                   action.reset();
                 }}
-                className="w-auto min-w-44"
+                className="sm:w-70 sm:max-w-full"
               >
                 {roleOptions}
               </Select>
@@ -340,10 +340,12 @@ function MemberRow({
               Salvar<span className="sr-only"> perfil de {member.name}</span>
             </Button>
           )}
+          {/* Sem Remover na própria linha: o espaço mantém os campos alinhados. */}
+          {you && <span aria-hidden="true" className="hidden w-29 sm:block" />}
           {!you && (
             <ConfirmDialog
               trigger={
-                <Button variant="secondary">
+                <Button variant="outline">
                   <Trash2 aria-hidden="true" size={16} />
                   Remover<span className="sr-only"> {member.name}</span>
                 </Button>
@@ -385,16 +387,18 @@ function InviteRow({
   const resend = useAction();
 
   return (
-    <li className="grid gap-2 border-b border-border pb-3 last:border-b-0 last:pb-0">
+    <li className="grid gap-2">
       <div className={rowClass}>
-        <div className="min-w-0 flex-[1_1_12rem] break-words">
-          <strong>{invite.email}</strong>
-          <div className="text-sm text-muted">
+        <div className="grid min-w-0 flex-[1_1_12rem] gap-1 break-words">
+          <span>{invite.email}</span>
+          <div className="text-muted">
             {ROLE_LABEL[invite.role]} · enviado {timeAgo(invitationSentAt(invite.expires_at))}
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="warning">Convite pendente</Badge>
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:gap-2 sm:items-center">
+          <div>
+            <Badge tone="warning">Convite pendente</Badge>
+          </div>
           <Button
             variant="secondary"
             loading={resend.busy && "Reenviando…"}
@@ -405,7 +409,7 @@ function InviteRow({
             Reenviar <span className="sr-only">convite de {invite.email}</span>
           </Button>
           <Button
-            variant="secondary"
+            variant="outline"
             disabled={resend.busy}
             loading={action.busy && "Cancelando…"}
             onClick={() =>

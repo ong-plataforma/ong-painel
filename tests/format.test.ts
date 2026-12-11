@@ -27,6 +27,7 @@ describe("formatação", () => {
     expect(timeAgo("2026-12-11T08:00:00Z", now)).toBe("hoje");
     expect(timeAgo("2026-12-10T12:00:00Z", now)).toBe("há 1 dia");
     expect(timeAgo("2026-12-06T12:00:00Z", now)).toBe("há 5 dias");
+    expect(timeAgo("2026-09-10T12:00:00Z", now)).toBe("há 3 meses");
   });
 
   it("mostra o selo de publicação antes de publicado e o status depois", () => {
@@ -36,7 +37,7 @@ describe("formatação", () => {
     });
     expect(animalBadge(animal({ publication: "review", status: "available" }))).toEqual({
       label: "Em análise",
-      tone: "info",
+      tone: "warning",
     });
     expect(animalBadge(animal({ publication: "published", status: "adopted" }))).toEqual({
       label: "Adotado",

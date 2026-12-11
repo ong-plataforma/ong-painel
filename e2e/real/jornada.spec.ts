@@ -47,7 +47,7 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
   await care
     .getByLabel("Escolher fotos")
     .setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: photo });
-  await expect(care.getByText("1 de 10 fotos", { exact: false })).toBeVisible();
+  await expect(care.getByLabel("Texto alternativo da foto 1")).toBeVisible();
   const image = care.getByRole("img", { name: `Foto 1 de ${animalName}` });
   await expect
     .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))

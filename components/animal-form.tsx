@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Alert } from "@/components/ui/alert";
@@ -142,7 +143,7 @@ export function AnimalForm({
       onChange={(event) =>
         (event.target as Element).getAttribute("type") !== "file" && setDirty(true)
       }
-      className="grid grid-cols-1 gap-4"
+      className="grid max-w-220 grid-cols-1 gap-6"
     >
       {invalid && (
         <Alert tone="danger" title="Corrija os campos destacados.">
@@ -151,7 +152,7 @@ export function AnimalForm({
       )}
 
       <Section title="Dados básicos">
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           <Field label="Nome (obrigatório)" error={error("name")}>
             {(control) => (
               <Input {...control} name="name" maxLength={80} required defaultValue={animal?.name} />
@@ -203,7 +204,7 @@ export function AnimalForm({
       </Section>
 
       <Section title="Saúde">
-        <div className="grid md:grid-cols-2 md:gap-3">
+        <div className="grid gap-4 md:grid-cols-2">
           <Checkbox label="Castrado" name="neutered" defaultChecked={animal?.neutered === true} />
           <Checkbox
             label="Vacinado"
@@ -236,7 +237,7 @@ export function AnimalForm({
             />
           )}
         </Field>
-        <Field label="História" help="Até 3000 caracteres." error={error("story")}>
+        <Field label="História" error={error("story")}>
           {(control) => (
             <Textarea
               {...control}
@@ -257,12 +258,14 @@ export function AnimalForm({
           <p>{errorText(action.error)}</p>
         </Alert>
       )}
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-end sm:gap-2">
         <Link href={cancelHref} className={buttonVariants({ variant: "secondary" })}>
+          <X aria-hidden="true" size={16} />
           Cancelar
         </Link>
         {actions?.(dirty)}
         <Button type="submit" loading={action.busy && "Salvando…"}>
+          <Check aria-hidden="true" size={16} />
           Salvar
         </Button>
       </div>

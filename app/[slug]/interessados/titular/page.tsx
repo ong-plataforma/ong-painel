@@ -119,11 +119,11 @@ export default function DataSubjectPage() {
   return (
     <>
       <PageHeader title="Titulares">
-        <p className="text-muted">Busque, exporte ou apague os dados de quem pediu adoção.</p>
+        <p className="mt-1 text-muted">Busque, exporte ou apague os dados de quem pediu adoção.</p>
       </PageHeader>
 
       <form method="post" noValidate onSubmit={submit} className={cardClass}>
-        <h2 className="font-semibold">Buscar por telefone</h2>
+        <h2 className="text-lg font-semibold">Buscar por telefone</h2>
         <Field
           label="Telefone do titular"
           help="Com DDD. Só os números são usados."
@@ -144,7 +144,7 @@ export default function DataSubjectPage() {
         </Field>
         <Button
           type="submit"
-          className="justify-self-start"
+          className="w-full sm:w-auto sm:justify-self-start"
           disabled={working}
           loading={search.busy && "Buscando…"}
         >
@@ -181,20 +181,20 @@ export default function DataSubjectPage() {
       {items.length > 0 && (
         <>
           <section aria-labelledby="pedidos-titulo" className={cardClass}>
-            <h2 id="pedidos-titulo" className="font-semibold">
+            <h2 id="pedidos-titulo" className="text-lg font-semibold">
               {items.length === 1
                 ? "1 pedido deste telefone"
                 : `${items.length} pedidos deste telefone`}
             </h2>
-            <ul className="grid gap-2">
+            <ul className="grid gap-4">
               {items.map((item) => (
                 <li
                   key={item.id}
-                  className="grid justify-items-start gap-2 rounded-box border border-border bg-surface px-4 py-3"
+                  className="grid justify-items-start gap-1 rounded-box border border-border bg-surface p-3"
                 >
-                  <div className="min-w-0 break-words">
-                    <strong>{item.animal_name}</strong>
-                    <div className="text-sm text-muted">
+                  <div className="grid min-w-0 gap-1 break-words">
+                    <span className="font-medium">{item.animal_name}</span>
+                    <div className="text-xs text-muted">
                       {item.name} · {timeAgo(item.created_at)}
                     </div>
                   </div>
@@ -207,7 +207,7 @@ export default function DataSubjectPage() {
           </section>
 
           <section aria-labelledby="exportar-titulo" className={cardClass}>
-            <h2 id="exportar-titulo" className="font-semibold">
+            <h2 id="exportar-titulo" className="text-lg font-semibold">
               Exportar ou apagar
             </h2>
             {exportAction.error && (
@@ -239,7 +239,7 @@ export default function DataSubjectPage() {
                 </Select>
               )}
             </Field>
-            <div className="grid justify-items-start gap-2">
+            <div className="grid gap-4 sm:justify-items-start">
               <Button
                 loading={exportAction.busy && "Exportando…"}
                 onClick={() => exportData(result!.phone)}

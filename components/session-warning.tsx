@@ -60,7 +60,7 @@ export function SessionWarning({ session, color }: { session: Session; color?: s
           // O portal sai da subárvore .ong-brand: o diálogo recebe a cor da ONG de novo.
           style={color ? brandStyle(color) : undefined}
           className={cn(
-            "fixed top-1/2 left-1/2 z-40 grid max-h-[90dvh] w-[min(440px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 gap-3 overflow-y-auto rounded-box border border-border bg-surface p-4 shadow-xl",
+            "fixed top-1/2 left-1/2 z-40 grid max-h-[90dvh] w-[min(480px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-box border border-border bg-surface p-6 shadow-xl",
             color && "ong-brand",
           )}
           // Sem botão que abre o diálogo, o foco de antes é guardado aqui.
@@ -70,10 +70,10 @@ export function SessionWarning({ session, color }: { session: Session; color?: s
             previousFocus.current?.focus();
           }}
         >
-          <AlertDialog.Title className="text-xl font-semibold">
+          <AlertDialog.Title className="text-2xl font-semibold">
             Sua sessão vai expirar
           </AlertDialog.Title>
-          <AlertDialog.Description>
+          <AlertDialog.Description className="text-muted">
             {minutes === 1 ? "Falta 1 minuto." : `Faltam ${minutes} minutos.`} Continue para não
             perder o que está fazendo.
           </AlertDialog.Description>
@@ -83,7 +83,7 @@ export function SessionWarning({ session, color }: { session: Session; color?: s
             </Alert>
           )}
           <div className="flex flex-wrap justify-end gap-2">
-            <LogoutButton variant="secondary" />
+            <LogoutButton variant="outline" />
             <AlertDialog.Cancel asChild>
               <Button loading={action.busy && "Renovando…"}>
                 <RefreshCw aria-hidden="true" size={16} />

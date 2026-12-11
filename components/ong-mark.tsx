@@ -18,7 +18,7 @@ export function OngMark({
       <img
         src={logoUrl}
         alt=""
-        className={cn("size-10 flex-none rounded-box object-cover", className)}
+        className={cn("size-10 flex-none rounded-md object-cover", className)}
       />
     );
   }
@@ -28,7 +28,7 @@ export function OngMark({
       aria-hidden="true"
       style={brandStyle(color)}
       className={cn(
-        "ong-brand grid size-10 flex-none place-items-center rounded-box bg-accent font-bold text-accent-foreground",
+        "ong-brand grid size-10 flex-none place-items-center rounded-md bg-accent font-bold text-accent-foreground",
         className,
       )}
     >

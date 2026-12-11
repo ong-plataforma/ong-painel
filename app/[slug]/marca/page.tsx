@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ImagePlus, RefreshCw, Trash2 } from "lucide-react";
+import { Check, Image as ImageIcon, RefreshCw, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
@@ -8,7 +8,8 @@ import { Pending } from "@/components/data-list";
 import { PageHeader } from "@/components/page-header";
 import { Alert } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, cardClass } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,7 @@ import { errorText, useAction } from "@/lib/action";
 import { api } from "@/lib/api/client";
 import { useApi } from "@/lib/api/list";
 import { envelope, ongSchema, type Ong } from "@/lib/api/schemas";
+import { cn } from "@/lib/cn";
 import { brandStyle, DEFAULT_ACCENT } from "@/lib/contraste";
 import { useOng } from "@/lib/session/ong";
 
@@ -65,29 +67,28 @@ function ThemePreview({
     <div
       style={style}
       data-testid={testId}
-      className={`${theme} ong-brand grid content-start gap-3 rounded-box border border-border bg-background p-4 text-foreground`}
+      className={`${theme} ong-brand rounded-box bg-background p-4 text-foreground`}
     >
-      <h3 className="text-base font-semibold">{label}</h3>
-      <span className="inline-flex w-fit items-center gap-2 rounded-box border border-success bg-success-soft px-2.5 py-0.5 text-sm font-medium text-success">
-        <span aria-hidden="true" className="size-2 rounded-full bg-success" />
-        Disponível
-      </span>
-      <span className="inline-flex min-h-11 items-center justify-center rounded-box border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground">
-        Quero adotar
-      </span>
-      <span className="inline-flex min-h-11 items-center justify-center rounded-box border border-border-strong bg-surface px-4 text-sm font-semibold text-foreground">
-        Compartilhar
-      </span>
-      <div className="grid gap-1">
-        <span className="text-sm font-semibold">E-mail</span>
-        <span className="rounded-box border-2 border-danger bg-surface px-3 py-2 text-sm text-muted">
-          nome@
+      <div className="grid content-start gap-4 rounded-box border border-border bg-surface p-6">
+        <h3 className="text-lg font-semibold">{label}</h3>
+        <div>
+          <Badge tone="success">Disponível</Badge>
+        </div>
+        <span className={cn(buttonVariants(), "cursor-default")}>Quero adotar</span>
+        <span className={cn(buttonVariants({ variant: "secondary" }), "cursor-default")}>
+          Compartilhar
         </span>
-        <span className="text-sm text-danger">Erro: informe um e-mail válido</span>
+        <div className="grid gap-1">
+          <span className="font-medium">E-mail</span>
+          <span className="flex min-h-11 items-center rounded-lg border-2 border-danger px-3 text-muted">
+            nome@
+          </span>
+          <span className="text-xs text-danger">Erro: informe um e-mail válido</span>
+        </div>
+        <span className="flex min-h-11 items-center pl-4 font-medium text-accent-text">
+          Ver todos os animais
+        </span>
       </div>
-      <span className="justify-self-center text-sm font-semibold text-accent-text">
-        Ver todos os animais
-      </span>
     </div>
   );
 }
@@ -188,9 +189,9 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
       ) : (
         action.error && <Alert tone="danger" title={errorText(action.error)} />
       )}
-      <form method="post" noValidate onSubmit={submit} className="grid gap-4">
+      <form method="post" noValidate onSubmit={submit} className="grid gap-6">
         <Card>
-          <h2 className="font-semibold">Dados da ONG</h2>
+          <h2 className="text-lg font-semibold">Dados da ONG</h2>
           <Field label="Nome da ONG" help="Aparece no topo do catálogo." error={error("name")}>
             {(control) => (
               <Input
@@ -234,8 +235,8 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
             <ConfirmDialog
               trigger={
                 <Button
-                  variant="secondary"
-                  className="justify-self-start"
+                  variant="outline"
+                  className="sm:justify-self-start"
                   disabled={action.busy || logo.busy}
                 >
                   <Trash2 aria-hidden="true" size={16} />
@@ -261,22 +262,19 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
         </Card>
 
         <Card>
-          <h2 className="font-semibold">Logo</h2>
+          <h2 className="text-lg font-semibold">Logo</h2>
           {logoError && (
             <Alert tone="danger" title="Logo não trocado.">
               <p>{logoError}</p>
             </Alert>
           )}
           {logo.error && <Alert tone="danger" title={errorText(logo.error)} />}
-          {ong.logo_url ? (
-            // Coordenação vê qual logo está valendo, antes e depois de trocar ou apagar.
-            <p className="text-sm text-muted">Logo cadastrado no catálogo.</p>
-          ) : (
+          {!ong.logo_url && (
             <p className="text-sm text-muted">
               Nenhum logo cadastrado. O catálogo mostra o nome da ONG.
             </p>
           )}
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-2">
             <input
               ref={logoInput}
               type="file"
@@ -292,13 +290,13 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
               disabled={action.busy}
               onClick={() => logoInput.current?.click()}
             >
-              <ImagePlus aria-hidden="true" size={16} />
+              <ImageIcon aria-hidden="true" size={16} />
               Trocar logo
             </Button>
             {ong.logo_url && (
               <ConfirmDialog
                 trigger={
-                  <Button variant="secondary" disabled={action.busy || logo.busy}>
+                  <Button variant="outline" disabled={action.busy || logo.busy}>
                     <Trash2 aria-hidden="true" size={16} />
                     Apagar logo
                   </Button>
@@ -324,7 +322,7 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
         </Card>
 
         <Card>
-          <h2 className="font-semibold">Cor</h2>
+          <h2 className="text-lg font-semibold">Cor</h2>
           <Field label="Cor da ONG" help="No formato #RRGGBB." error={error("color")}>
             {(control) => (
               <Input
@@ -337,8 +335,8 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
             )}
           </Field>
           <Button
-            variant="secondary"
-            className="justify-self-start"
+            variant="outline"
+            className="sm:justify-self-start"
             disabled={color.toLowerCase() === DEFAULT_ACCENT}
             onClick={() => setColor(DEFAULT_ACCENT)}
           >
@@ -348,7 +346,7 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
         </Card>
 
         <section aria-labelledby="previa-titulo" className={cardClass}>
-          <h2 id="previa-titulo" className="font-semibold">
+          <h2 id="previa-titulo" className="text-lg font-semibold">
             Prévia
           </h2>
           <div className="grid gap-3 md:grid-cols-2">
@@ -365,7 +363,7 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
         {/* Com o logo em envio ou exclusão, o PATCH chegaria junto e o cache voltaria com o logo antigo. */}
         <Button
           type="submit"
-          className="justify-self-start"
+          className="sm:justify-self-start"
           disabled={logo.busy}
           loading={action.busy && "Salvando…"}
         >

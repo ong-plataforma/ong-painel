@@ -115,7 +115,8 @@ describe("marca: logo", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Imagem com dimensões não suportadas.",
     );
-    expect(screen.getByText("Logo cadastrado no catálogo.")).toBeVisible();
+    // O logo atual continua valendo: ainda dá para apagá-lo.
+    expect(screen.getByRole("button", { name: "Apagar logo" })).toBeVisible();
   });
 
   it("desabilita Salvar enquanto o logo está sendo enviado", async () => {

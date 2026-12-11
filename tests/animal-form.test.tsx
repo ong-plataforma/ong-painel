@@ -125,8 +125,8 @@ describe("cadastro de animal", () => {
     );
     const { user } = open(animal({ photos }));
 
-    await user.type(await screen.findByLabelText("Texto alternativo da foto 2"), "Deitado");
-    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    // Enter salva sem quebrar a linha: o campo é textarea só para o texto longo aparecer inteiro.
+    await user.type(await screen.findByLabelText("Texto alternativo da foto 2"), "Deitado{Enter}");
 
     await waitFor(() => expect(sent).toEqual([["f2", { alt: "Deitado" }]]));
   });
@@ -204,7 +204,7 @@ describe("cadastro de animal", () => {
     }));
     open(animal({ photos }));
 
-    expect(await screen.findByText(/^10 de 10 fotos/)).toBeVisible();
+    expect(await screen.findAllByLabelText(/^Texto alternativo da foto \d+$/)).toHaveLength(10);
     expect(screen.queryByLabelText("Adicionar mais fotos")).not.toBeInTheDocument();
   });
 

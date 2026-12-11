@@ -17,7 +17,7 @@ export function Pagination({
     // `aria-disabled` e não `disabled`: na última página o foco continua no botão.
     <Button
       variant="secondary"
-      className={`flex-1 sm:flex-none ${OFF}`}
+      className={`max-[360px]:flex-1 ${OFF}`}
       aria-disabled={go ? undefined : true}
       onClick={go}
     >
@@ -31,7 +31,7 @@ export function Pagination({
       <p role="status" className="text-xs text-muted">
         {summary}
       </p>
-      <div className="flex w-full gap-2 sm:w-auto">
+      <div className="flex flex-wrap gap-3 max-[360px]:w-full max-[360px]:gap-2">
         {button("Anterior", ChevronLeft, previous)}
         {button("Próxima", ChevronRight, next)}
       </div>

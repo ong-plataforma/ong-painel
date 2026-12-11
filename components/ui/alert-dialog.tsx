@@ -62,8 +62,8 @@ export function ConfirmDialog({
 
   const body = (
     <>
-      <AlertDialog.Title className="text-xl font-semibold">{title}</AlertDialog.Title>
-      <AlertDialog.Description>{description}</AlertDialog.Description>
+      <AlertDialog.Title className="text-2xl font-semibold">{title}</AlertDialog.Title>
+      <AlertDialog.Description className="text-muted">{description}</AlertDialog.Description>
       {!hideError && action.error && <Alert tone="danger" title={errorText(action.error)} />}
       {children}
       {/* Cancelar à esquerda e a ação à direita, como no Figma (Modal "Excluir este animal?"). */}
@@ -108,7 +108,7 @@ export function ConfirmDialog({
         <AlertDialog.Overlay className="fixed inset-0 z-30 bg-overlay" />
         <AlertDialog.Content
           style={brandStyle(color)}
-          className="ong-brand fixed top-1/2 left-1/2 z-30 grid max-h-[90dvh] w-[min(440px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 gap-3 overflow-y-auto rounded-box border border-border bg-surface p-4 shadow-xl"
+          className="ong-brand fixed top-1/2 left-1/2 z-30 grid max-h-[90dvh] w-[min(480px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-box border border-border bg-surface p-6 shadow-xl"
           onOpenAutoFocus={
             initialFocus
               ? (event) => {
@@ -121,7 +121,7 @@ export function ConfirmDialog({
           {form ? (
             <form
               noValidate
-              className="grid gap-3"
+              className="grid gap-4"
               onSubmit={(event) => {
                 event.preventDefault();
                 void confirm();
