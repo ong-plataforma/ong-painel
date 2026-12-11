@@ -1,6 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import AnimalsPage from "@/app/[slug]/animais/page";
 import DataSubjectPage from "@/app/[slug]/interessados/titular/page";
 import { adoptionRequest, animal } from "./factories";
@@ -28,6 +28,22 @@ describe("lista de animais", () => {
 
     await user.selectOptions(screen.getByLabelText("Status"), "adopted");
     expect(await screen.findByText("Nenhum animal encontrado")).toBeVisible();
+  });
+
+  it("filtra mesmo sem URLSearchParams.size, como no Safari 16", async () => {
+    vi.spyOn(URLSearchParams.prototype, "size", "get").mockReturnValue(undefined as never);
+    server.use(
+      http.get(url("/ongs/ong-aurora/animals"), ({ request }) => {
+        const species = new URL(request.url).searchParams.get("species");
+        return HttpResponse.json({ data: species ? [] : [animal()], next_cursor: null });
+      }),
+    );
+    const { user } = renderInOng(<AnimalsPage />);
+
+    await user.selectOptions(screen.getByLabelText("Espécie"), "cat");
+
+    expect(await screen.findByText("Nenhum animal encontrado")).toBeVisible();
+    vi.restoreAllMocks();
   });
 
   it("busca por nome junto com a espécie, na próxima página também, e limpa", async () => {

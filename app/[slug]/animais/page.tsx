@@ -29,10 +29,11 @@ export default function AnimalsPage() {
     return () => clearTimeout(timer);
   }, [search]);
 
+  // Texto, e não `query.size`: o Safari 16 não tem essa propriedade.
   const query = new URLSearchParams(
     Object.entries({ search: term, ...filters }).filter(([, value]) => value),
-  );
-  const filtered = query.size > 0;
+  ).toString();
+  const filtered = query !== "";
   const list = useList(`/ongs/${slug}/animals${filtered ? `?${query}` : ""}`, animalSchema);
   const newHref = `/${slug}/animais/novo`;
 
