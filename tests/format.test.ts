@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { percent } from "@/components/campaign-progress";
-import { formatPhone, formatPixKey, moneyInput, parseMoney } from "@/lib/format";
-import { animalSummary } from "@/lib/labels";
+import { formatPhone, formatPixKey, moneyInput, parseMoney, timeAgo } from "@/lib/format";
+import { animalBadge, animalSummary } from "@/lib/labels";
 import { animal } from "./factories";
 
 describe("formatação", () => {
@@ -13,6 +13,28 @@ describe("formatação", () => {
 
   it("resume o animal sem a idade quando não há", () => {
     expect(animalSummary(animal({ approximate_age: null }))).toBe("Cachorro · macho · porte médio");
+  });
+
+  it("formata o tempo decorrido em dias", () => {
+    const now = Date.parse("2026-12-11T12:00:00Z");
+    expect(timeAgo("2026-12-11T08:00:00Z", now)).toBe("hoje");
+    expect(timeAgo("2026-12-10T12:00:00Z", now)).toBe("há 1 dia");
+    expect(timeAgo("2026-12-06T12:00:00Z", now)).toBe("há 5 dias");
+  });
+
+  it("mostra o selo de publicação antes de publicado e o status depois", () => {
+    expect(animalBadge(animal({ publication: "draft", status: "available" }))).toEqual({
+      label: "Rascunho",
+      tone: "neutral",
+    });
+    expect(animalBadge(animal({ publication: "review", status: "available" }))).toEqual({
+      label: "Em análise",
+      tone: "warning",
+    });
+    expect(animalBadge(animal({ publication: "published", status: "adopted" }))).toEqual({
+      label: "Adotado",
+      tone: "info",
+    });
   });
 });
 

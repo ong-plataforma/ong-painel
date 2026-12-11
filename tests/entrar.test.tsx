@@ -20,7 +20,9 @@ describe("entrar", () => {
     await user.click(screen.getByRole("button", { name: "Entrar" }));
 
     expect(screen.getByLabelText("E-mail")).toHaveFocus();
-    expect(screen.getByLabelText("E-mail")).toHaveAccessibleDescription("Informe o seu e-mail.");
+    expect(screen.getByLabelText("E-mail")).toHaveAccessibleDescription(
+      "Erro: informe um e-mail válido.",
+    );
   });
 
   it("volta para a página de onde a pessoa saiu", async () => {
@@ -37,10 +39,10 @@ describe("entrar", () => {
   });
 
   it.each([
-    [422, "E-mail ou senha não conferem."],
-    [429, "Muitas tentativas."],
-    [500, "Não foi possível entrar."],
-  ])("explica o erro %s", async (status, message) => {
+    [422, "alert", "E-mail ou senha incorretos"],
+    [429, "status", "Muitas tentativas"],
+    [500, "alert", "Sem conexão"],
+  ])("explica o erro %s", async (status, role, message) => {
     server.use(
       csrf,
       http.post(url("/auth/login"), () => problem(status)),
@@ -49,6 +51,6 @@ describe("entrar", () => {
 
     await fill(user);
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    expect(await screen.findByRole(role)).toHaveTextContent(message);
   });
 });

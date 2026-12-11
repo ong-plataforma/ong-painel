@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 
 const TONES = {
-  info: "border-border bg-surface",
+  info: "border-info bg-info-soft text-info",
   success: "border-success bg-success-soft text-success",
   warning: "border-warning bg-warning-soft text-warning",
   danger: "border-danger bg-danger-soft text-danger",

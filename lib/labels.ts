@@ -8,7 +8,7 @@ import type {
   PublicationStatus,
 } from "@/lib/api/schemas";
 
-type Tone = "neutral" | "success" | "warning" | "danger";
+type Tone = "neutral" | "success" | "warning" | "danger" | "info";
 
 export const SPECIES: Record<AnimalSpecies, string> = {
   dog: "Cachorro",
@@ -39,10 +39,23 @@ export const PUBLICATION: Record<PublicationStatus, { label: string; tone: Tone 
   published: { label: "Publicado", tone: "success" },
 };
 
+const ANIMAL_STATUS_TONE: Record<AnimalStatus, Tone> = {
+  available: "success",
+  treatment: "warning",
+  adopted: "info",
+};
+
+/** Um selo por animal na lista: enquanto não está publicado, vale a publicação. */
+export function animalBadge({ publication, status }: Animal): { label: string; tone: Tone } {
+  return publication === "published"
+    ? { label: ANIMAL_STATUS[status], tone: ANIMAL_STATUS_TONE[status] }
+    : PUBLICATION[publication];
+}
+
 export const ADOPTION_REQUEST_STATUS: Record<AdoptionRequestStatus, { label: string; tone: Tone }> =
   {
-    new: { label: "Novo", tone: "warning" },
-    contacted: { label: "Em conversa", tone: "neutral" },
+    new: { label: "Novo", tone: "info" },
+    contacted: { label: "Em conversa", tone: "warning" },
     approved: { label: "Aprovado", tone: "success" },
     rejected: { label: "Recusado", tone: "danger" },
   };

@@ -915,6 +915,8 @@ export interface paths {
             "application/json": {
               data: components["schemas"]["Animal"][];
               next_cursor: string | null;
+              /** @description Animais que atendem aos filtros (publication, status, species, search) em todas as páginas do cursor, não só nesta. */
+              total: number;
             };
           };
         };

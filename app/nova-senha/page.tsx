@@ -4,10 +4,9 @@ import { Check, LogIn, Send } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { NewPasswordFields } from "@/components/password-fields";
-import { DocumentTitle, Standalone } from "@/components/states";
+import { DocumentTitle, SignedOut } from "@/components/states";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { cardClass } from "@/components/ui/card";
 import { useAction } from "@/lib/action";
 import { ApiError, apiVoid } from "@/lib/api/client";
 import { checkNewPassword, type NewPasswordErrors } from "@/lib/password";
@@ -60,10 +59,12 @@ export default function NewPasswordPage() {
 
   if (done) {
     return (
-      <Standalone>
+      <SignedOut>
         <DocumentTitle title="Senha trocada" />
-        <h1 className="text-2xl font-semibold">Senha trocada</h1>
-        <p className="text-muted">Entre com a senha nova.</p>
+        <div className="grid gap-1">
+          <h1 className="text-2xl font-semibold">Senha trocada</h1>
+          <p className="text-sm text-muted">Entre com a senha nova.</p>
+        </div>
         <Alert tone="success" title="Tudo certo">
           <p>Os outros acessos à sua conta foram encerrados.</p>
         </Alert>
@@ -71,38 +72,47 @@ export default function NewPasswordPage() {
           <LogIn aria-hidden="true" size={16} />
           Entrar
         </Link>
-      </Standalone>
+      </SignedOut>
     );
   }
 
   // 404: token inexistente, vencido ou já usado. No 422 o token continua valendo.
   if (token === "" || action.error?.status === 404) {
     return (
-      <Standalone>
+      <SignedOut>
         <DocumentTitle title="Nova senha" />
-        <h1 className="text-2xl font-semibold">Nova senha</h1>
-        <p className="text-muted">Peça um link novo para continuar.</p>
+        <div className="grid gap-1">
+          <h1 className="text-2xl font-semibold">Nova senha</h1>
+          <p className="text-sm text-muted">Peça um link novo para continuar.</p>
+        </div>
         <Alert tone="danger" title="Link vencido ou já usado">
           <p>Cada link funciona uma única vez.</p>
         </Alert>
-        <Link href="/entrar" className="justify-self-start py-2 text-sm underline">
+        <Link
+          href="/entrar"
+          className="inline-flex min-h-11 items-center justify-self-start text-sm font-medium text-accent-text underline"
+        >
           Voltar para Entrar
         </Link>
         <Link href="/recuperar-senha" className={buttonVariants({ block: true })}>
           <Send aria-hidden="true" size={16} />
           Pedir novo link
         </Link>
-      </Standalone>
+      </SignedOut>
     );
   }
 
   const passwordError = errors.password ?? action.error?.fieldError("password");
 
   return (
-    <Standalone>
+    <SignedOut>
       <DocumentTitle title="Nova senha" />
-      <h1 className="text-2xl font-semibold">Nova senha</h1>
-      <p className="text-muted">Ao trocar, os outros acessos à sua conta são encerrados.</p>
+      <div className="grid gap-1">
+        <h1 className="text-2xl font-semibold">Nova senha</h1>
+        <p className="text-sm text-muted">
+          Ao trocar, os outros acessos à sua conta são encerrados.
+        </p>
+      </div>
       {action.error && !passwordError && (
         <Alert tone="danger" title="Não deu para salvar">
           <p>
@@ -112,9 +122,10 @@ export default function NewPasswordPage() {
           </p>
         </Alert>
       )}
-      <form method="post" noValidate onSubmit={submit} className={cardClass}>
+      <form method="post" noValidate onSubmit={submit} className="grid grid-cols-1 gap-4">
         <NewPasswordFields
           labels={["Nova senha", "Repita a nova senha"]}
+          placeholders={["Nova senha", "Repita a senha"]}
           password={password}
           onChange={(value) => {
             setPassword(value);
@@ -128,6 +139,6 @@ export default function NewPasswordPage() {
           Salvar nova senha
         </Button>
       </form>
-    </Standalone>
+    </SignedOut>
   );
 }

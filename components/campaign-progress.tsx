@@ -11,13 +11,16 @@ export function CampaignProgress({ raised, goal }: { raised: number; goal: numbe
 
   return (
     <>
-      {/* Decorativa: o texto abaixo diz o mesmo. */}
-      <div aria-hidden="true" className="h-3 overflow-hidden rounded-full bg-border">
+      <div className="break-words">
+        <p className="text-sm">
+          {formatMoney(raised)} de {formatMoney(goal)}
+        </p>
+        <p className="text-sm text-muted">{value}% da meta</p>
+      </div>
+      {/* Decorativa: o texto acima diz o mesmo. */}
+      <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-border">
         <div className="h-full bg-primary" style={{ width: `${Math.min(value, 100)}%` }} />
       </div>
-      <p className="text-sm">
-        <strong>{formatMoney(raised)}</strong> de {formatMoney(goal)} ({value}%)
-      </p>
     </>
   );
 }

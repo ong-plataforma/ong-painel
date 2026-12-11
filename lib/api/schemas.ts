@@ -146,6 +146,9 @@ export const campaignSchema = z.object({
 export const page = <T>(item: z.ZodType<T>) =>
   z.object({ data: z.array(item), next_cursor: z.string().nullable() });
 
+/** A lista de animais também traz o total do filtro, somando todas as páginas. */
+export const animalPageSchema = page(animalSchema).extend({ total: z.number().int().min(0) });
+
 export type Member = z.infer<typeof memberSchema>;
 export type Invitation = z.infer<typeof invitationSchema>;
 export type InvitationInfo = z.infer<typeof invitationInfoSchema>;

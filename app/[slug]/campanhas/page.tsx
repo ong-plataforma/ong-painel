@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -10,7 +11,7 @@ import { Alert } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, cardClass } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
 import { errorText, useAction } from "@/lib/action";
@@ -28,35 +29,50 @@ export default function CampaignsPage() {
   const { slug } = useOng();
   const base = `/ongs/${slug}/campaigns`;
   const { data, error, mutate } = useApi(base, list);
-  const [creating, setCreating] = useState(false);
+  // `null`: nova campanha; um item: edição; `undefined`: a lista.
+  const [editing, setEditing] = useState<Campaign | null | undefined>(undefined);
 
-  const newButton = (label: string) => <Button onClick={() => setCreating(true)}>{label}</Button>;
+  function close() {
+    setEditing(undefined);
+    focusContentIfLost();
+  }
+
+  if (editing !== undefined) {
+    return (
+      <>
+        <PageHeader title={editing ? "Editar campanha" : "Nova campanha"}>
+          <p className="text-muted">Valores em reais.</p>
+        </PageHeader>
+        <CampaignForm
+          campaign={editing ?? undefined}
+          onCancel={close}
+          onSubmit={async (body) => {
+            await api(editing ? `${base}/${editing.id}` : base, one, {
+              method: editing ? "PATCH" : "POST",
+              body,
+            });
+            toast.success(editing ? "Campanha salva." : "Campanha criada.");
+            await mutate();
+            close();
+          }}
+        />
+      </>
+    );
+  }
 
   return (
     <>
       <PageHeader
         title="Campanhas"
-        actions={!creating && data?.length ? newButton("Nova campanha") : null}
+        actions={
+          <Button className="w-full sm:w-auto" onClick={() => setEditing(null)}>
+            <Plus aria-hidden="true" size={16} />
+            Nova campanha
+          </Button>
+        }
       >
-        <p className="text-muted">O valor arrecadado é informado à mão.</p>
+        <p className="text-muted">Metas de arrecadação que o catálogo mostra.</p>
       </PageHeader>
-
-      {creating && (
-        <CampaignForm
-          title="Nova campanha"
-          submitLabel="Criar campanha"
-          onCancel={() => {
-            setCreating(false);
-            focusContentIfLost();
-          }}
-          onSubmit={async (body) => {
-            await api(base, one, { method: "POST", body });
-            setCreating(false);
-            toast.success("Campanha criada.");
-            await mutate();
-          }}
-        />
-      )}
 
       {!data ? (
         <Pending
@@ -66,20 +82,19 @@ export default function CampaignsPage() {
           onRetry={() => mutate()}
         />
       ) : data.length === 0 ? (
-        !creating && (
-          <Card className="justify-items-center px-4 py-12 text-center">
-            <h2 className="text-xl font-semibold">Nenhuma campanha</h2>
-            <p className="text-muted">
-              Crie uma meta para o catálogo mostrar o progresso das doações.
-            </p>
-            {newButton("Criar campanha")}
-          </Card>
-        )
+        <Alert title="Nenhuma campanha">
+          <p>Use Nova campanha para criar a primeira.</p>
+        </Alert>
       ) : (
-        <ul className="grid gap-2">
+        <ul className="grid gap-4">
           {data.map((campaign) => (
             <li key={campaign.id}>
-              <CampaignCard path={`${base}/${campaign.id}`} campaign={campaign} reload={mutate} />
+              <CampaignCard
+                path={`${base}/${campaign.id}`}
+                campaign={campaign}
+                reload={mutate}
+                onEdit={() => setEditing(campaign)}
+              />
             </li>
           ))}
         </ul>
@@ -92,151 +107,83 @@ function CampaignCard({
   path,
   campaign,
   reload,
+  onEdit,
 }: {
   path: string;
   campaign: Campaign;
   reload: () => Promise<unknown>;
+  onEdit: () => void;
 }) {
-  const action = useAction();
   const toggle = useAction();
-  const [editing, setEditing] = useState(false);
-  const [raised, setRaised] = useState(moneyInput(campaign.raised_cents));
-  const [invalid, setInvalid] = useState(false);
-
-  async function patch(body: Partial<Campaign>, message: string) {
-    await api(path, one, { method: "PATCH", body });
-    toast.success(message);
-    await reload();
-  }
-
-  if (editing) {
-    return (
-      <CampaignForm
-        title={`Editar ${campaign.title}`}
-        submitLabel="Salvar campanha"
-        campaign={campaign}
-        onCancel={() => {
-          setEditing(false);
-          focusContentIfLost();
-        }}
-        onSubmit={async (body) => {
-          await patch(body, "Campanha salva.");
-          setEditing(false);
-        }}
-      />
-    );
-  }
+  const ToggleIcon = campaign.active ? X : RotateCcw;
 
   return (
-    <Card>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="min-w-0 font-semibold break-words">{campaign.title}</h2>
-        <Badge tone={campaign.active ? "success" : "neutral"}>
+    <Card className="p-6">
+      <div className="grid min-w-0 justify-items-start gap-2">
+        <h2 className="max-w-full text-lg font-semibold break-words">{campaign.title}</h2>
+        <Badge tone={campaign.active ? "success" : "neutral"} dot>
           {campaign.active ? "Ativa" : "Encerrada"}
         </Badge>
       </div>
-      {campaign.description && (
-        <p className="text-sm break-words text-muted">{campaign.description}</p>
-      )}
       <CampaignProgress raised={campaign.raised_cents} goal={campaign.goal_cents} />
-      {(action.error ?? toggle.error) && (
-        <Alert tone="danger" title={errorText((action.error ?? toggle.error)!)} />
-      )}
-      <form
-        method="post"
-        noValidate
-        className="grid gap-3"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const cents = parseMoney(raised);
-          setInvalid(cents === null);
-          if (cents !== null) {
-            void action.run(async () => {
-              await patch({ raised_cents: cents }, "Valor atualizado.");
-              setRaised(moneyInput(cents));
-            });
-          }
-        }}
-      >
-        <Field
-          label="Arrecadado até agora (R$)"
-          error={invalid ? "Use um valor como 1.250,00." : undefined}
-          className="md:max-w-xs"
-        >
-          {(control) => (
-            <Input
-              {...control}
-              inputMode="decimal"
-              value={raised}
-              onChange={(e) => {
-                setRaised(e.target.value);
-                setInvalid(false);
-              }}
-            />
-          )}
-        </Field>
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" variant="secondary" loading={action.busy && "Atualizando…"}>
-            Atualizar valor<span className="sr-only"> de {campaign.title}</span>
-          </Button>
-          <Button variant="secondary" onClick={() => setEditing(true)}>
-            Editar<span className="sr-only"> {campaign.title}</span>
-          </Button>
-          <Button
-            variant="secondary"
-            loading={toggle.busy && "Salvando…"}
-            onClick={() =>
-              toggle.run(() =>
-                patch(
-                  { active: !campaign.active },
-                  campaign.active ? "Campanha encerrada." : "Campanha reativada.",
-                ),
-              )
-            }
-          >
-            {campaign.active ? "Encerrar" : "Reativar"}
-            <span className="sr-only"> {campaign.title}</span>
-          </Button>
-          <ConfirmDialog
-            trigger={
-              <Button variant="destructive" disabled={action.busy || toggle.busy}>
-                Excluir<span className="sr-only"> {campaign.title}</span>
-              </Button>
-            }
-            title="Excluir a campanha?"
-            description="Ela some do painel e do catálogo."
-            confirmLabel="Excluir"
-            loadingLabel="Excluindo…"
-            destructive
-            onConfirm={async () => {
-              await apiVoid(path, { method: "DELETE" });
-              toast.success("Campanha excluída.");
+      {toggle.error && <Alert tone="danger" title={errorText(toggle.error)} />}
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Button variant="secondary" onClick={onEdit}>
+          <Pencil aria-hidden="true" size={16} />
+          Editar<span className="sr-only"> {campaign.title}</span>
+        </Button>
+        <Button
+          variant="secondary"
+          loading={toggle.busy && "Salvando…"}
+          onClick={() =>
+            toggle.run(async () => {
+              await api(path, one, { method: "PATCH", body: { active: !campaign.active } });
+              toast.success(campaign.active ? "Campanha encerrada." : "Campanha reativada.");
               await reload();
-            }}
-          />
-        </div>
-      </form>
+            })
+          }
+        >
+          <ToggleIcon aria-hidden="true" size={16} />
+          {campaign.active ? "Encerrar" : "Reativar"}
+          <span className="sr-only"> {campaign.title}</span>
+        </Button>
+        <ConfirmDialog
+          trigger={
+            <Button variant="secondary" disabled={toggle.busy}>
+              <Trash2 aria-hidden="true" size={16} />
+              Excluir<span className="sr-only"> {campaign.title}</span>
+            </Button>
+          }
+          title="Excluir a campanha?"
+          description="Ela some do painel e do catálogo."
+          confirmLabel="Excluir"
+          loadingLabel="Excluindo…"
+          destructive
+          onConfirm={async () => {
+            await apiVoid(path, { method: "DELETE" });
+            toast.success("Campanha excluída.");
+            await reload();
+          }}
+        />
+      </div>
     </Card>
   );
 }
 
-type CampaignBody = Pick<Campaign, "title" | "description" | "goal_cents" | "active">;
+type CampaignBody = Pick<Campaign, "title" | "description" | "goal_cents" | "raised_cents">;
+type FieldName = "title" | "goal_cents" | "raised_cents";
 
 function CampaignForm({
-  title,
-  submitLabel,
   campaign,
   onSubmit,
   onCancel,
 }: {
-  title: string;
-  submitLabel: string;
   campaign?: Campaign;
   onSubmit: (body: CampaignBody) => Promise<unknown>;
   onCancel: () => void;
 }) {
   const action = useAction();
-  const [errors, setErrors] = useState<{ title?: string; goal_cents?: string }>({});
+  const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -244,13 +191,16 @@ function CampaignForm({
     const data = new FormData(form);
     const name = String(data.get("title")).trim();
     const goal = parseMoney(String(data.get("goal_cents")));
+    // Vazio vale zero: campanha que ainda não arrecadou.
+    const raised = parseMoney(String(data.get("raised_cents")).trim() || "0");
     const next = {
-      title: name ? undefined : "Informe o título.",
-      goal_cents: goal ? undefined : "A meta precisa ser maior que zero.",
+      title: name ? undefined : "Erro: informe o título",
+      goal_cents: goal ? undefined : "Erro: use um valor maior que zero, como 1.250,00",
+      raised_cents: raised === null ? "Erro: use o formato 1.250,00" : undefined,
     };
     setErrors(next);
-    if (next.title || !goal) {
-      const first = next.title ? "title" : "goal_cents";
+    if (next.title || !goal || raised === null) {
+      const first = next.title ? "title" : !goal ? "goal_cents" : "raised_cents";
       form.querySelector<HTMLInputElement>(`[name=${first}]`)?.focus();
       return;
     }
@@ -259,67 +209,85 @@ function CampaignForm({
         title: name,
         description: String(data.get("description")).trim() || null,
         goal_cents: goal,
-        active: data.get("active") === "on",
+        raised_cents: raised,
       }),
     );
   }
 
-  const error = (field: "title" | "goal_cents") => errors[field] ?? action.error?.fieldError(field);
+  const error = (field: FieldName) => errors[field] ?? action.error?.fieldError(field);
 
   return (
-    <form method="post" noValidate onSubmit={submit} className={cardClass}>
-      <h2 className="font-semibold break-words">{title}</h2>
-      {action.error && <Alert tone="danger" title={errorText(action.error)} />}
-      <Field label="Título" error={error("title")}>
-        {(control) => (
-          <Input
-            {...control}
-            name="title"
-            maxLength={120}
-            required
-            autoFocus
-            defaultValue={campaign?.title}
-          />
-        )}
-      </Field>
-      <Field label="Descrição (opcional)" help="Até 1000 caracteres.">
-        {(control) => (
-          <Textarea
-            {...control}
-            name="description"
-            maxLength={1000}
-            defaultValue={campaign?.description ?? ""}
-          />
-        )}
-      </Field>
-      <Field label="Meta (R$)" error={error("goal_cents")} className="md:max-w-xs">
-        {(control) => (
-          <Input
-            {...control}
-            name="goal_cents"
-            inputMode="decimal"
-            required
-            defaultValue={campaign ? moneyInput(campaign.goal_cents) : ""}
-          />
-        )}
-      </Field>
-      <label className="flex min-h-11 items-center gap-2">
-        <input
-          type="checkbox"
-          name="active"
-          defaultChecked={campaign?.active ?? true}
-          className="size-5 accent-primary"
-        />
-        Mostrar no catálogo
-      </label>
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" loading={action.busy && "Salvando…"}>
-          {submitLabel}
-        </Button>
-        <Button variant="secondary" onClick={onCancel}>
-          Cancelar
-        </Button>
-      </div>
+    <form method="post" noValidate onSubmit={submit} className="grid grid-cols-1 gap-4">
+      {action.error &&
+        (action.error.status === 422 ? (
+          <Alert tone="danger" title="A campanha não foi salva">
+            <p>Confira os campos marcados.</p>
+          </Alert>
+        ) : (
+          <Alert tone="danger" title="Não deu para salvar">
+            <p>Os dados continuam aqui. Tente de novo.</p>
+          </Alert>
+        ))}
+      <Card className="gap-4 p-6">
+        <h2 className="text-lg font-semibold">Dados da campanha</h2>
+        <Field label="Título" help="Aparece no catálogo." error={error("title")}>
+          {(control) => (
+            <Input
+              {...control}
+              name="title"
+              maxLength={120}
+              required
+              autoFocus
+              defaultValue={campaign?.title}
+            />
+          )}
+        </Field>
+        <Field label="Descrição" help="Diga para que serve o dinheiro.">
+          {(control) => (
+            <Textarea
+              {...control}
+              name="description"
+              maxLength={1000}
+              defaultValue={campaign?.description ?? ""}
+            />
+          )}
+        </Field>
+        <Field label="Meta (R$)" help="Exemplo: 1.250,00" error={error("goal_cents")}>
+          {(control) => (
+            <Input
+              {...control}
+              name="goal_cents"
+              inputMode="decimal"
+              required
+              defaultValue={campaign ? moneyInput(campaign.goal_cents) : ""}
+            />
+          )}
+        </Field>
+        <Field
+          label="Arrecadado (R$)"
+          help="Atualize à mão quando receber."
+          error={error("raised_cents")}
+        >
+          {(control) => (
+            <Input
+              {...control}
+              name="raised_cents"
+              inputMode="decimal"
+              defaultValue={campaign ? moneyInput(campaign.raised_cents) : ""}
+            />
+          )}
+        </Field>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button type="submit" loading={action.busy && "Salvando…"}>
+            <Check aria-hidden="true" size={16} />
+            Salvar campanha
+          </Button>
+          <Button variant="secondary" onClick={onCancel}>
+            <X aria-hidden="true" size={16} />
+            Cancelar
+          </Button>
+        </div>
+      </Card>
     </form>
   );
 }

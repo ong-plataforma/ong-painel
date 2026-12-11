@@ -48,7 +48,7 @@ O navegador chama a API direto ([ADR-0001](adr/0001-sessao-e-dados-no-navegador.
 | `/`                                                               | T03      | autenticado; com uma ONG, redireciona |
 | `/{slug}/animais`, `/{slug}/animais/novo`, `/{slug}/animais/{id}` | T04, T05 | coordenação, cuidado                  |
 | `/{slug}/analise`                                                 | T06      | coordenação                           |
-| `/{slug}/interessados`                                            | T07      | coordenação, cuidado                  |
+| `/{slug}/interessados`, `/{slug}/interessados/{id}`               | T07      | coordenação, cuidado                  |
 | `/{slug}/interessados/titular`                                    | T08      | coordenação                           |
 | `/{slug}/pessoas`                                                 | T09      | coordenação                           |
 | `/{slug}/marca`                                                   | T10      | coordenação                           |
@@ -64,7 +64,7 @@ O navegador chama a API direto ([ADR-0001](adr/0001-sessao-e-dados-no-navegador.
 - **Recuperar senha (US-12):** `password/forgot` com o e-mail no corpo; a tela confirma do mesmo jeito com ou sem conta. O link abre `/nova-senha#token`; o token é tratado como o do convite (lido do fragmento, tirado da barra, só em memória) e vai no corpo de `password/reset`. A regra da senha fica em `lib/password.ts`.
 - **Aviso de sessão (US-19):** `Session.expires_in_seconds` conta da última chamada que a API aceitou (`lastActivityAt` em `lib/api/client.ts`). Faltando 5 minutos, `SessionWarning` abre um diálogo; Continuar e Esc chamam `GET /auth/me`. Passado o prazo, o painel apaga o cache e leva à entrada como sessão expirada. As abas trocam por `BroadcastChannel` só o instante da última chamada aceita e o aviso de saída: a atividade em uma adia o aviso nas outras, e Sair em uma apaga os dados e leva todas à entrada. Nada pessoal passa pelo canal nem vai para o armazenamento local.
 - **Publicação (US-04, US-05):** cadastro cria rascunho; fotos sobem uma por requisição, reduzidas no navegador quando passam dos limites da API (`lib/image.ts`); `submit` envia a `version` vista; a coordenação usa `publish`, com `review_checked` e a `version` conferida, ou `return`. Um 409 recarrega o estado atual; `/problems/animal-changed` pede nova conferência.
-- **Adoção (US-08):** `PATCH adoption-requests/{id}`; aprovar pede confirmação e invalida a lista de animais.
+- **Adoção (US-08):** lista em `/{slug}/interessados` com filtro de situação e paginação; edição em `/{slug}/interessados/{id}` (só o `id` na URL; enquanto não há `GET` de pedido único na API, a tela percorre as páginas da fila para localizar o `id`), `PATCH adoption-requests/{id}`, com confirmação antes de aprovar.
 - **Titular (US-09):** `search` e `export` com o telefone no corpo; o JSON é salvo no navegador como `interessado-AAAA-MM-DD.json`, sem dado pessoal no nome; apagar é um `DELETE` por pedido, informando falha parcial.
 - **Doação (US-10, US-11):** `PUT pix` após confirmação; histórico em `pix/changes`; campanhas por `POST` e `PATCH`, com valores convertidos entre reais na tela e centavos na API.
 

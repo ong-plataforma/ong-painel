@@ -221,11 +221,10 @@ describe("cadastro de animal", () => {
     await user.clear(name);
     await user.type(name, "Paçoca");
     expect(send).toBeDisabled();
-    expect(screen.getByText("Salve as mudanças antes de enviar.")).toBeVisible();
+    expect(screen.queryByText("Salve as mudanças antes de enviar.")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Salvar" }));
     await waitFor(() => expect(send).toBeEnabled());
-    expect(screen.queryByText("Salve as mudanças antes de enviar.")).not.toBeInTheDocument();
   });
 
   it("envia só o que cabe e lista cada arquivo que sobrou", async () => {

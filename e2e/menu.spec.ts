@@ -10,7 +10,7 @@ const horizonte = membership({
 });
 const care = membership({ slug: "ong-poente", name: "ONG Exemplo Poente", role: "care" });
 const three = session({ ongs: [membership(), horizonte, care] });
-const empty = { body: { data: [], next_cursor: null } };
+const empty = { body: { data: [], next_cursor: null, total: 0 } };
 
 const api = (page: Page) =>
   mockApi(page, {

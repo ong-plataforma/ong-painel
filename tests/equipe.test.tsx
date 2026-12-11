@@ -161,7 +161,9 @@ describe("convite", () => {
     );
     const { user } = renderWithApi(<InvitationPage />);
 
-    await user.type(await screen.findByLabelText("Seu nome"), "Rafa Exemplo");
+    await user.type(await screen.findByLabelText("Nome"), "Rafa Exemplo");
+    expect(screen.getByLabelText("E-mail do convite")).toHaveValue("rafa@exemplo.org");
+    expect(screen.getByLabelText("E-mail do convite")).toBeDisabled();
     const password = screen.getByLabelText("Senha");
     const confirmation = screen.getByLabelText("Confirmar senha");
     await user.type(password, "curta");
@@ -206,6 +208,6 @@ describe("convite", () => {
     );
     renderWithApi(<InvitationPage />);
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Este convite não vale mais.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Convite inválido ou expirado");
   });
 });

@@ -152,11 +152,6 @@ function Editor({
         }
         actions={(dirty) => (
           <>
-            {draft && dirty && (
-              <p role="status" className="self-center text-sm text-muted">
-                Salve as mudanças antes de enviar.
-              </p>
-            )}
             <Button
               variant="secondary"
               disabled={!draft || dirty}
