@@ -101,3 +101,46 @@ test("a gaveta mantém a cor da ONG, fecha ao navegar e ao alargar a tela", asyn
   await expect(drawer).toBeHidden();
   await page.getByRole("link", { name: "Campanhas" }).click({ trial: true });
 });
+
+const animationOf = (page: Page, selector: string) =>
+  page.locator(selector).evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { name: style.animationName, duration: style.animationDuration };
+  });
+
+const drawer = "[data-drawer]";
+const overlay = "[data-drawer-overlay]";
+
+for (const reduced of [false, true]) {
+  test(`gaveta e fundo animam 200 ms${reduced ? " e não animam com prefers-reduced-motion" : ""}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: reduced ? "reduce" : "no-preference" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await api(page);
+    await page.goto("/ong-aurora/animais");
+    await page.getByRole("button", { name: "Abrir menu" }).click();
+
+    const entering = [await animationOf(page, drawer), await animationOf(page, overlay)];
+    if (reduced) {
+      expect(entering.map((a) => a.name)).toEqual(["none", "none"]);
+    } else {
+      expect(entering).toEqual([
+        { name: "drawer-in", duration: "0.2s" },
+        { name: "overlay-in", duration: "0.2s" },
+      ]);
+    }
+    await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    if (!reduced) {
+      // Sem animação o Radix desmonta na hora; com ela, a saída ainda está na tela.
+      await expect(page.locator(drawer)).toHaveAttribute("data-state", "closed");
+      expect([await animationOf(page, drawer), await animationOf(page, overlay)]).toEqual([
+        { name: "drawer-out", duration: "0.2s" },
+        { name: "overlay-out", duration: "0.2s" },
+      ]);
+    }
+    await expect(page.getByRole("dialog", { name: "Menu" })).toBeHidden();
+  });
+}

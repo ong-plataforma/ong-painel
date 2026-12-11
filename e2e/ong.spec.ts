@@ -6,6 +6,8 @@ const base = "/ongs/ong-aurora";
 const finance = session({ ongs: [membership({ role: "finance" })] });
 
 test("US-03: troca a marca e o topo acompanha, com texto legível", async ({ page }) => {
+  // Cerca de 25 s no CI, perto dos 30 s: oito checagens de acessibilidade em sequência.
+  test.slow();
   let ong = fullOng();
   let currentSession = session();
   await mockApi(page, {

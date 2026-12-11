@@ -246,9 +246,57 @@
   }
 }
 
+/* Gaveta do menu: desliza e some em 200 ms (--motion-base); entra com --ease-enter, sai com --ease-exit. */
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes drawer-out {
+  to {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes overlay-out {
+  to {
+    opacity: 0;
+  }
+}
+
+[data-drawer][data-state="open"] {
+  animation: drawer-in var(--motion-base) var(--ease-enter);
+}
+
+[data-drawer][data-state="closed"] {
+  animation: drawer-out var(--motion-base) var(--ease-exit) forwards;
+}
+
+[data-drawer-overlay][data-state="open"] {
+  animation: overlay-in var(--motion-base) var(--ease-enter);
+}
+
+[data-drawer-overlay][data-state="closed"] {
+  animation: overlay-out var(--motion-base) var(--ease-exit) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+
+  [data-drawer],
+  [data-drawer-overlay] {
+    animation: none !important;
   }
 
   .animate-pulse {

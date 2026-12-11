@@ -23,7 +23,7 @@ Fluxo e regras em [README.md](README.md). Todas as linhas estão como provisóri
 
 ## Senha e sessão (#23, #31)
 
-Para T01, T02 e T13 a T15 vale o Figma aprovado, não os protótipos HTML: marca e título dentro do cartão centrado, textos e ícones alinhados ao desenho. As capturas saem do `yarn test:e2e` em `test-results/capturas/`. Ainda diferente do Figma: o estado "conta existente" da T02 (o contrato de `invitations/accept` não recebe a senha da conta existente, então o aceite redireciona para `/entrar`) e a cor da ONG na T02 (`invitations/show` não informa `color` nem `logo_url`).
+Para T01, T02 e T13 a T15 vale o Figma aprovado, não os protótipos HTML: marca e título dentro do cartão centrado, textos e ícones alinhados ao desenho. As capturas saem do `yarn test:e2e` em `test-results/capturas/`. Ainda diferente do Figma: o estado "conta existente" da T02 (marca da ONG, e-mail e o botão "Aceitar convite", sem senha: o aceite usa só o token e redireciona para `/entrar`, decisão de 2026-12-11) e a cor da ONG na T02 (`invitations/show` não informa `color` nem `logo_url`).
 
 ## Animais e análise (#24, #31)
 

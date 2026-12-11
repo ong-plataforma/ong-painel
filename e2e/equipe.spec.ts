@@ -123,3 +123,34 @@ test("US-02: o convite abre pelo fragmento, que sai da barra e não vai a lugar 
   await expect(page.getByText("Convite inválido ou expirado")).toBeVisible();
   await check(page, "convite-invalido");
 });
+
+test("UC002: conta existente aceita o convite só com o token, sem senha", async ({ page }) => {
+  let accepted: unknown = null;
+  await mockApi(page, {
+    "POST /auth/invitations/show": {
+      body: {
+        data: {
+          ong_name: "ONG Exemplo Aurora",
+          color: "#0F766E",
+          logo_url: null,
+          email: "rafa@exemplo.org",
+          role: "care",
+          needs_password: false,
+        },
+      },
+    },
+    "POST /auth/invitations/accept": (body) => {
+      accepted = body;
+      return { status: 204 };
+    },
+  });
+
+  await page.goto("/convite#token-ficticio-456");
+  await expect(page.getByText("ONG Exemplo Aurora")).toBeVisible();
+  await expect(page.getByLabel("Senha")).toHaveCount(0);
+  await check(page, "convite-conta-existente");
+
+  await page.getByRole("button", { name: "Aceitar convite" }).click();
+  await expect(page).toHaveURL(/\/entrar/);
+  expect(accepted).toEqual({ token: "token-ficticio-456" });
+});

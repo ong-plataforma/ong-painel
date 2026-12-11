@@ -192,29 +192,27 @@ describe("convite", () => {
     });
   });
 
-  it("para conta existente, entra com a senha atual antes de aceitar", async () => {
+  it("para conta existente, aceita só com o token, sem pedir senha, e vai para Entrar", async () => {
     window.location.hash = "#outro-token";
     const calls: string[] = [];
     server.use(
       csrf,
-      http.get(url("/auth/me"), () => HttpResponse.json({ data: session() })),
       http.post(url("/auth/invitations/show"), () => HttpResponse.json(info(false))),
-      http.post(url("/auth/login"), () => {
-        calls.push("login");
-        return HttpResponse.json({ data: session() });
-      }),
+      // Sem handler de login: chamar falharia o teste.
       http.post(url("/auth/invitations/accept"), async ({ request }) => {
-        calls.push(`accept ${JSON.stringify(await request.json())}`);
+        calls.push(JSON.stringify(await request.json()));
         return new HttpResponse(null, { status: 204 });
       }),
     );
     const { user } = renderWithApi(<InvitationPage />);
 
-    await user.type(await screen.findByLabelText("Senha"), "senha-ficticia-1");
-    await user.click(screen.getByRole("button", { name: "Entrar e aceitar" }));
+    expect(await screen.findByLabelText("E-mail")).toHaveValue("rafa@exemplo.org");
+    expect(screen.queryByLabelText("Senha")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Nome")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Aceitar convite" }));
 
-    await waitFor(() => expect(navigation.router.replace).toHaveBeenCalledWith("/"));
-    expect(calls).toEqual(["login", 'accept {"token":"outro-token"}']);
+    await waitFor(() => expect(navigation.router.replace).toHaveBeenCalledWith("/entrar"));
+    expect(calls).toEqual(['{"token":"outro-token"}']);
   });
 
   it("desenha a cor e o logo da ONG; sem logo, o quadrado liso sem inicial", async () => {
@@ -238,36 +236,48 @@ describe("convite", () => {
     expect(square?.style.getPropertyValue("--brand-accent")).not.toBe("");
   });
 
-  it("entrou e o aceite falhou: vai para a raiz, não fica parado no erro", async () => {
+  it("conta existente: avisa que a senha é a de sempre e não pede senha", async () => {
+    window.location.hash = "#aviso";
+    server.use(
+      csrf,
+      http.post(url("/auth/invitations/show"), () => HttpResponse.json(info(false))),
+    );
+    renderWithApi(<InvitationPage />);
+
+    expect(await screen.findByText("Você já tem conta")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Senha")).not.toBeInTheDocument();
+  });
+
+  it("conta existente com convite vencido no aceite (404): mostra o convite inválido, sem tentar de novo", async () => {
     window.location.hash = "#vencido-depois";
     server.use(
       csrf,
       http.post(url("/auth/invitations/show"), () => HttpResponse.json(info(false))),
-      http.post(url("/auth/login"), () => HttpResponse.json({ data: session() })),
       http.post(url("/auth/invitations/accept"), () => problem(404)),
     );
     const { user } = renderWithApi(<InvitationPage />);
 
-    await user.type(await screen.findByLabelText("Senha"), "senha-ficticia-1");
-    await user.click(screen.getByRole("button", { name: "Entrar e aceitar" }));
+    await user.click(await screen.findByRole("button", { name: "Aceitar convite" }));
 
-    await waitFor(() => expect(navigation.router.replace).toHaveBeenCalledWith("/"));
+    expect(await screen.findByText("Convite inválido ou expirado")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Aceitar convite|Tentar de novo/ })).toBeNull();
+    expect(navigation.router.replace).not.toHaveBeenCalled();
   });
 
-  it("senha errada não gasta o convite", async () => {
-    window.location.hash = "#outro-token";
-    // Sem handler de aceite: chamar falharia o teste.
+  it("conta existente com aceite recusado por erro de servidor: mostra o erro e fica na tela", async () => {
+    window.location.hash = "#vencido-depois";
     server.use(
       csrf,
       http.post(url("/auth/invitations/show"), () => HttpResponse.json(info(false))),
-      http.post(url("/auth/login"), () => problem(422, { detail: "E-mail ou senha incorretos." })),
+      http.post(url("/auth/invitations/accept"), () => problem(500)),
     );
     const { user } = renderWithApi(<InvitationPage />);
 
-    await user.type(await screen.findByLabelText("Senha"), "errada");
-    await user.click(screen.getByRole("button", { name: "Entrar e aceitar" }));
+    await user.click(await screen.findByRole("button", { name: "Aceitar convite" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("E-mail ou senha incorretos.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Não foi possível aceitar o convite",
+    );
     expect(navigation.router.replace).not.toHaveBeenCalled();
   });
 

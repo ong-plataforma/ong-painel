@@ -24,6 +24,8 @@ export function useAuthActions() {
   const clear = () => [...cache.keys()].forEach((key) => cache.delete(key));
 
   return {
+    /** Esquece o que está em cache (a sessão incluída): a próxima tela busca de novo. */
+    reset: clear,
     /** Fim sem passar pela API (prazo vencido ou saída em outra aba): apaga os dados e sai. */
     end(expired: boolean): void {
       clear();
