@@ -191,16 +191,27 @@ function InviteDialog({ base, onInvited }: { base: string; onInvited: () => unkn
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("care");
   const [missing, setMissing] = useState(false);
-  // Erro de campo que a API devolve (422), como "já faz parte da equipe".
+  // Erro de campo que a API devolve (422), como "já faz parte da equipe": aparece só no campo.
   const [apiEmail, setApiEmail] = useState<string | undefined>();
+  // Os demais erros (500, 429) aparecem no diálogo, uma vez, no lugar do alerta padrão.
+  const [general, setGeneral] = useState<string | undefined>();
   const field = useRef<HTMLInputElement>(null);
 
   function validate() {
     const valid = /^\S+@\S+$/.test(email.trim());
     setMissing(!valid);
     setApiEmail(undefined);
+    setGeneral(undefined);
     if (!valid) field.current?.focus();
     return valid;
+  }
+
+  function reset() {
+    setEmail("");
+    setRole("care");
+    setMissing(false);
+    setApiEmail(undefined);
+    setGeneral(undefined);
   }
 
   return (
@@ -217,6 +228,10 @@ function InviteDialog({ base, onInvited }: { base: string; onInvited: () => unkn
       confirmIcon={<Send aria-hidden="true" size={16} />}
       loadingLabel="Enviando…"
       validate={validate}
+      form
+      initialFocus={field}
+      hideError
+      onClose={reset}
       onConfirm={async () => {
         try {
           await api(`${base}/invitations`, envelope(invitationSchema), {
@@ -224,16 +239,20 @@ function InviteDialog({ base, onInvited }: { base: string; onInvited: () => unkn
             body: { email: email.trim(), role },
           });
         } catch (error) {
-          if (error instanceof ApiError) setApiEmail(error.fieldError("email"));
+          const fieldError = error instanceof ApiError ? error.fieldError("email") : undefined;
+          if (fieldError) setApiEmail(fieldError);
+          else
+            setGeneral(
+              error instanceof ApiError ? errorText(error) : "Algo falhou. Tente de novo.",
+            );
           throw error;
         }
-        setEmail("");
-        setRole("care");
-        setMissing(false);
+        reset();
         toast.success("Convite enviado.");
         await onInvited();
       }}
     >
+      {general && <Alert tone="danger" title={general} />}
       <Field label="E-mail" error={missing ? "Informe um e-mail válido." : apiEmail}>
         {(control) => (
           <Input

@@ -213,3 +213,99 @@ describe("convite", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Convite inválido ou expirado");
   });
 });
+
+describe("convidar pessoa: diálogo", () => {
+  beforeEach(() => {
+    server.use(
+      csrf,
+      http.get(url("/auth/me"), () => HttpResponse.json({ data: session() })),
+      http.get(url("/ongs/ong-aurora/members"), () => HttpResponse.json({ data: [member()] })),
+      http.get(url("/ongs/ong-aurora/invitations"), () => HttpResponse.json({ data: [] })),
+    );
+  });
+
+  it("abre com o foco no e-mail", async () => {
+    const { user } = renderInOng(<TeamPage />);
+
+    await user.click(screen.getByRole("button", { name: "Convidar" }));
+
+    expect(screen.getByLabelText("E-mail")).toHaveFocus();
+  });
+
+  it("Enter envia o convite pelo formulário", async () => {
+    const bodies: unknown[] = [];
+    server.use(
+      http.post(url("/ongs/ong-aurora/invitations"), async ({ request }) => {
+        bodies.push(await request.json());
+        return HttpResponse.json(
+          {
+            data: {
+              id: "i9",
+              email: "rafa@exemplo.org",
+              role: "care",
+              expires_at: "2026-12-15T12:00:00Z",
+            },
+          },
+          { status: 201 },
+        );
+      }),
+    );
+    const { user } = renderInOng(<TeamPage />);
+
+    await user.click(screen.getByRole("button", { name: "Convidar" }));
+    await user.type(screen.getByLabelText("E-mail"), "rafa@exemplo.org{Enter}");
+
+    await waitFor(() => expect(bodies).toEqual([{ email: "rafa@exemplo.org", role: "care" }]));
+  });
+
+  it("422 do e-mail aparece uma vez, no campo", async () => {
+    server.use(
+      http.post(url("/ongs/ong-aurora/invitations"), () =>
+        problem(422, {
+          detail: "Confira os campos.",
+          errors: { email: ["Esta pessoa já faz parte da equipe."] },
+        }),
+      ),
+    );
+    const { user } = renderInOng(<TeamPage />);
+
+    await user.click(screen.getByRole("button", { name: "Convidar" }));
+    await user.type(screen.getByLabelText("E-mail"), "marina@exemplo.org{Enter}");
+
+    await waitFor(() =>
+      expect(screen.getByLabelText("E-mail")).toHaveAccessibleDescription(
+        "Esta pessoa já faz parte da equipe.",
+      ),
+    );
+    expect(screen.getAllByText("Esta pessoa já faz parte da equipe.")).toHaveLength(1);
+    expect(screen.queryByText("Confira os campos.")).not.toBeInTheDocument();
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+  });
+
+  it("fechar zera o e-mail e o erro", async () => {
+    server.use(
+      http.post(url("/ongs/ong-aurora/invitations"), () =>
+        problem(422, { errors: { email: ["Esta pessoa já faz parte da equipe."] } }),
+      ),
+    );
+    const { user } = renderInOng(<TeamPage />);
+
+    await user.click(screen.getByRole("button", { name: "Convidar" }));
+    await user.type(screen.getByLabelText("E-mail"), "marina@exemplo.org{Enter}");
+    await screen.findByText("Esta pessoa já faz parte da equipe.");
+    await user.click(screen.getByRole("button", { name: "Cancelar" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+
+    await user.click(screen.getByRole("button", { name: "Convidar" }));
+
+    expect(screen.getByLabelText("E-mail")).toHaveValue("");
+    expect(screen.queryByText("Esta pessoa já faz parte da equipe.")).not.toBeInTheDocument();
+  });
+
+  it("não oferece Remover na própria linha", async () => {
+    renderInOng(<TeamPage />);
+
+    expect(await screen.findByText("(você)", { exact: false })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Remover/ })).not.toBeInTheDocument();
+  });
+});

@@ -184,6 +184,7 @@ Selos de domínio: publicação (Rascunho neutro, Em análise atenção, Publica
 ## Histórico
 
 - 2026-12-11: paridade com o Figma nas telas Titulares (T08), Pessoas (T09) e Marca (T10) (#33): diálogo com "Cancelar" à esquerda e ícone de aviso preenchido, botão destrutivo sólido, convite em diálogo próprio, "Trocar logo" com envio imediato.
+- 2026-12-11: revisão do PR #34: diálogo de confirmação aceita formulário (Enter envia), foco inicial e reset ao fechar; o convite mostra o 422 do e-mail só no campo; Marca mostra miniatura do logo atual no card Logo (fora do Figma 41:28489, que não desenha o logo atual); Salvar espera o envio ou a exclusão do logo.
 - 2026-12-08: primeira proposta de identidade, tokens, componentes e protótipos.
 - 2026-12-10: modo escuro por preferência do sistema, tokens alinhados ao Figma aprovado e derivação da cor da ONG nos dois temas (ADR-0001, ADR-0008, ADR-0009).
 - 2026-12-10: menu do Figma aprovado: ícones, rodapé com a pessoa e "Trocar de ONG", gaveta no tablet e no celular, itens por perfil com Titulares; saiu a faixa colorida do topo (#22).

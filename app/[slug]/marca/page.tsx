@@ -233,7 +233,11 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
           {ong.whatsapp && (
             <ConfirmDialog
               trigger={
-                <Button variant="secondary" className="justify-self-start" disabled={action.busy}>
+                <Button
+                  variant="secondary"
+                  className="justify-self-start"
+                  disabled={action.busy || logo.busy}
+                >
                   <Trash2 aria-hidden="true" size={16} />
                   Apagar WhatsApp
                 </Button>
@@ -264,7 +268,17 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
             </Alert>
           )}
           {logo.error && <Alert tone="danger" title={errorText(logo.error)} />}
-          {ong.logo_url ? null : (
+          {ong.logo_url ? (
+            // Coordenação vê qual logo está valendo, antes e depois de trocar ou apagar.
+            <div className="flex items-center gap-3">
+              <img
+                src={ong.logo_url}
+                alt="Logo atual da ONG"
+                className="size-12 flex-none rounded-box border border-border object-cover"
+              />
+              <span className="text-sm text-muted">Logo atual no catálogo.</span>
+            </div>
+          ) : (
             <p className="text-sm text-muted">
               Nenhum logo cadastrado. O catálogo mostra o nome da ONG.
             </p>
@@ -301,13 +315,16 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
                 confirmLabel="Apagar"
                 loadingLabel="Apagando…"
                 destructive
-                onConfirm={async () => {
-                  await erased(
-                    await api(`/ongs/${ong.slug}/logo`, schema, { method: "DELETE" }),
-                    "Logo apagado.",
-                  );
-                  await mutate("/auth/me");
-                }}
+                // Pelo `logo.run`, o botão Salvar fica desabilitado enquanto o apagar roda.
+                onConfirm={() =>
+                  logo.run(async () => {
+                    await erased(
+                      await api(`/ongs/${ong.slug}/logo`, schema, { method: "DELETE" }),
+                      "Logo apagado.",
+                    );
+                    await mutate("/auth/me");
+                  })
+                }
               />
             )}
           </div>
@@ -338,7 +355,7 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
           <Button
             variant="secondary"
             className="justify-self-start"
-            disabled={color === DEFAULT_ACCENT}
+            disabled={color.toLowerCase() === DEFAULT_ACCENT}
             onClick={() => setColor(DEFAULT_ACCENT)}
           >
             <RefreshCw aria-hidden="true" size={16} />
@@ -361,16 +378,17 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
           </div>
         </section>
 
-        <Button type="submit" className="justify-self-start" loading={action.busy && "Salvando…"}>
+        {/* Com o logo em envio ou exclusão, o PATCH chegaria junto e o cache voltaria com o logo antigo. */}
+        <Button
+          type="submit"
+          className="justify-self-start"
+          disabled={logo.busy}
+          loading={action.busy && "Salvando…"}
+        >
           <Check aria-hidden="true" size={16} />
           Salvar
         </Button>
       </form>
-      {saved && (
-        <p className="sr-only" role="status">
-          Marca salva.
-        </p>
-      )}
     </>
   );
 }

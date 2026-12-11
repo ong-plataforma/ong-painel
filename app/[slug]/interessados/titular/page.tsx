@@ -1,7 +1,7 @@
 "use client";
 
 import { Download, Search, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { z } from "zod";
 import { PageHeader } from "@/components/page-header";
 import { Alert } from "@/components/ui/alert";
@@ -15,7 +15,7 @@ import { errorText, useAction } from "@/lib/action";
 import { api, apiFile, apiVoid } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { adoptionRequestSchema, envelope, type AdoptionRequest } from "@/lib/api/schemas";
-import { digits, timeAgo } from "@/lib/format";
+import { digits, formatPhone, timeAgo } from "@/lib/format";
 import { ADOPTION_REQUEST_STATUS } from "@/lib/labels";
 import { useOng } from "@/lib/session/ong";
 
@@ -53,6 +53,16 @@ export default function DataSubjectPage() {
   const [notice, setNotice] = useState<{ erased: boolean; failed: number; total: number } | null>(
     null,
   );
+  // Sobe a cada troca de telefone: exclusão que termina depois não mexe no titular novo.
+  const generation = useRef(0);
+
+  function changePhone(value: string) {
+    generation.current += 1;
+    setPhone(value);
+    setResult(null);
+    setNotice(null);
+    exportAction.reset();
+  }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -73,16 +83,20 @@ export default function DataSubjectPage() {
 
   /** Um DELETE por pedido; o que falhar continua na lista. */
   async function erase(items: AdoptionRequest[]) {
+    const generationAtStart = generation.current;
     const outcomes = await Promise.allSettled(
       items.map((item) => apiVoid(`${base}/${item.id}`, { method: "DELETE" })),
     );
+    if (generationAtStart !== generation.current) return;
     const erased = new Set(
       items.filter((_, i) => outcomes[i].status === "fulfilled").map((p) => p.id),
     );
-    const remaining = result!.items.filter((item) => !erased.has(item.id));
-    setResult({ ...result!, items: remaining });
+    setResult((current) => {
+      if (!current) return current;
+      return { ...current, items: current.items.filter((item) => !erased.has(item.id)) };
+    });
     setNotice({
-      erased: remaining.length === 0,
+      erased: items.length === erased.size,
       failed: items.length - erased.size,
       total: items.length,
     });
@@ -124,7 +138,7 @@ export default function DataSubjectPage() {
               placeholder="(41) 90000-0000"
               disabled={working}
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => changePhone(e.target.value)}
             />
           )}
         </Field>
@@ -170,7 +184,8 @@ export default function DataSubjectPage() {
             <h2 id="pedidos-titulo" className="font-semibold">
               {items.length === 1
                 ? "1 pedido deste telefone"
-                : `${items.length} pedidos deste telefone`}
+                : `${items.length} pedidos deste telefone`}{" "}
+              <span className="font-normal text-muted">{formatPhone(result!.phone)}</span>
             </h2>
             <ul className="grid gap-2">
               {items.map((item) => (
@@ -241,7 +256,7 @@ export default function DataSubjectPage() {
                   </Button>
                 }
                 title="Apagar os dados deste titular?"
-                description={`${items.length === 1 ? "1 pedido será apagado" : `${items.length} pedidos serão apagados`}. Não dá para desfazer. Exporte antes, se o titular pediu uma cópia.`}
+                description={`Titular ${formatPhone(result!.phone)}: ${items.length === 1 ? "1 pedido será apagado" : `${items.length} pedidos serão apagados`}. Não dá para desfazer. Exporte antes, se o titular pediu uma cópia.`}
                 confirmLabel="Apagar"
                 loadingLabel="Apagando…"
                 destructive

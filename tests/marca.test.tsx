@@ -1,11 +1,11 @@
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import BrandPage from "@/app/[slug]/marca/page";
 import type { Ong } from "@/lib/api/schemas";
 import { fullOng, PIXEL, session } from "./factories";
 import { renderInOng } from "./ong";
-import { csrf, server, url } from "./server";
+import { csrf, problem, server, url } from "./server";
 
 function api(start: Partial<Ong> = {}) {
   let ong = fullOng(start);
@@ -69,5 +69,112 @@ describe("marca: apagar", () => {
     expect(await screen.findByText(/Nenhum logo cadastrado/)).toBeInTheDocument();
     expect(calls).toEqual([{ method: "DELETE" }]);
     expect(screen.getByLabelText("Nome da ONG")).toHaveValue("ONG Exemplo Aurora Nova");
+  });
+});
+
+describe("marca: logo", () => {
+  function logoInput() {
+    return screen.getByLabelText("Logo");
+  }
+
+  it("recusa tipo errado e arquivo acima de 5 MB sem enviar nada", async () => {
+    const calls = api();
+    renderInOng(<BrandPage />);
+    await screen.findByLabelText("Nome da ONG");
+
+    fireEvent.change(logoInput(), {
+      target: { files: [new File(["x"], "logo.gif", { type: "image/gif" })] },
+    });
+    expect(await screen.findByText("Use JPG, PNG ou WebP de até 5 MB.")).toBeInTheDocument();
+
+    fireEvent.change(logoInput(), {
+      target: {
+        files: [
+          new File([new Uint8Array(5 * 1024 * 1024 + 1)], "grande.png", { type: "image/png" }),
+        ],
+      },
+    });
+    expect(screen.getByText("Use JPG, PNG ou WebP de até 5 MB.")).toBeInTheDocument();
+    expect(calls).toEqual([]);
+  });
+
+  it("422 da API mostra o motivo e mantém o logo anterior", async () => {
+    api({ logo_url: PIXEL });
+    server.use(
+      http.post(url("/ongs/ong-aurora/logo"), () =>
+        problem(422, { detail: "Imagem com dimensões não suportadas." }),
+      ),
+    );
+    renderInOng(<BrandPage />);
+    await screen.findByLabelText("Nome da ONG");
+
+    fireEvent.change(logoInput(), {
+      target: { files: [new File(["x"], "logo.png", { type: "image/png" })] },
+    });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Imagem com dimensões não suportadas.",
+    );
+    expect(screen.getByAltText("Logo atual da ONG")).toHaveAttribute("src", PIXEL);
+  });
+
+  it("desabilita Salvar enquanto o logo está sendo enviado", async () => {
+    api();
+    let release!: () => void;
+    const wait = new Promise<void>((resolve) => (release = resolve));
+    server.use(
+      http.post(url("/ongs/ong-aurora/logo"), async () => {
+        await wait;
+        return HttpResponse.json({ data: fullOng({ logo_url: PIXEL }) });
+      }),
+    );
+    renderInOng(<BrandPage />);
+    await screen.findByLabelText("Nome da ONG");
+
+    fireEvent.change(logoInput(), {
+      target: { files: [new File(["x"], "logo.png", { type: "image/png" })] },
+    });
+
+    await waitFor(() => expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled());
+    release();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Salvar" })).toBeEnabled());
+  });
+});
+
+describe("marca: cor e aviso", () => {
+  it("Restaurar padrão fica desabilitado com a cor padrão em maiúsculas (TC-UC007-12)", async () => {
+    api({ color: "#0F766E" });
+    renderInOng(<BrandPage />);
+
+    expect(await screen.findByRole("button", { name: "Restaurar padrão" })).toBeDisabled();
+  });
+
+  it("Restaurar padrão volta à cor padrão e atualiza as duas prévias", async () => {
+    api({ color: "#2F7D5B" });
+    const { user } = renderInOng(<BrandPage />);
+    await screen.findByLabelText("Nome da ONG");
+    const before = [screen.getByTestId("previa"), screen.getByTestId("previa-escuro")].map((el) =>
+      el.getAttribute("style"),
+    );
+
+    await user.click(screen.getByRole("button", { name: "Restaurar padrão" }));
+
+    expect(screen.getByLabelText("Cor da ONG")).toHaveValue("#0f766e");
+    expect(screen.getByRole("button", { name: "Restaurar padrão" })).toBeDisabled();
+    const after = [screen.getByTestId("previa"), screen.getByTestId("previa-escuro")].map((el) =>
+      el.getAttribute("style"),
+    );
+    expect(after[0]).not.toEqual(before[0]);
+    expect(after[1]).not.toEqual(before[1]);
+  });
+
+  it("anuncia 'Marca salva' uma vez só", async () => {
+    api();
+    const { user } = renderInOng(<BrandPage />);
+
+    await user.click(await screen.findByRole("button", { name: "Salvar" }));
+
+    expect(await screen.findByText("Marca salva. O catálogo já usa os novos dados.")).toBeVisible();
+    expect(screen.getAllByText(/Marca salva/)).toHaveLength(1);
   });
 });

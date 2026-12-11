@@ -23,6 +23,10 @@ export function ConfirmDialog({
   confirmIcon,
   onConfirm,
   validate,
+  form,
+  initialFocus,
+  hideError,
+  onClose,
   children,
 }: {
   trigger: React.ReactNode;
@@ -36,6 +40,14 @@ export function ConfirmDialog({
   onConfirm: () => Promise<unknown>;
   /** Retorna falso para não confirmar (campo do diálogo incompleto). */
   validate?: () => boolean;
+  /** Campos dentro de um formulário: Enter envia e o botão de confirmação é o submit. */
+  form?: boolean;
+  /** Campo que recebe o foco ao abrir, no lugar do botão Cancelar. */
+  initialFocus?: React.RefObject<HTMLElement | null>;
+  /** Quando o próprio conteúdo mostra o erro (ex.: 422 no campo), oculta o alerta padrão. */
+  hideError?: boolean;
+  /** Chamado ao fechar, para o conteúdo do diálogo zerar seu estado. */
+  onClose?: () => void;
   children?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -48,6 +60,38 @@ export function ConfirmDialog({
     if (await action.run(onConfirm)) setOpen(false);
   }
 
+  const body = (
+    <>
+      <AlertDialog.Title className="text-xl font-semibold">{title}</AlertDialog.Title>
+      <AlertDialog.Description>{description}</AlertDialog.Description>
+      {!hideError && action.error && <Alert tone="danger" title={errorText(action.error)} />}
+      {children}
+      {/* Cancelar à esquerda e a ação à direita, como no Figma (Modal "Excluir este animal?"). */}
+      <div className="flex flex-wrap justify-end gap-2">
+        <AlertDialog.Cancel asChild>
+          <Button variant="secondary" disabled={action.busy}>
+            <X aria-hidden="true" size={16} />
+            Cancelar
+          </Button>
+        </AlertDialog.Cancel>
+        <Button
+          type={form ? "submit" : "button"}
+          variant={destructive ? "destructive" : "primary"}
+          loading={action.busy && loadingLabel}
+          onClick={form ? undefined : confirm}
+        >
+          {confirmIcon ??
+            (destructive ? (
+              <Trash2 aria-hidden="true" size={16} />
+            ) : (
+              <Check aria-hidden="true" size={16} />
+            ))}
+          {confirmLabel}
+        </Button>
+      </div>
+    </>
+  );
+
   return (
     <AlertDialog.Root
       open={open}
@@ -56,6 +100,7 @@ export function ConfirmDialog({
         if (action.busy) return;
         setOpen(next);
         action.reset();
+        if (!next) onClose?.();
       }}
     >
       <AlertDialog.Trigger asChild>{trigger}</AlertDialog.Trigger>
@@ -64,33 +109,29 @@ export function ConfirmDialog({
         <AlertDialog.Content
           style={brandStyle(color)}
           className="ong-brand fixed top-1/2 left-1/2 z-30 grid max-h-[90dvh] w-[min(440px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 gap-3 overflow-y-auto rounded-box border border-border bg-surface p-4 shadow-xl"
+          onOpenAutoFocus={
+            initialFocus
+              ? (event) => {
+                  event.preventDefault();
+                  initialFocus.current?.focus();
+                }
+              : undefined
+          }
         >
-          <AlertDialog.Title className="text-xl font-semibold">{title}</AlertDialog.Title>
-          <AlertDialog.Description>{description}</AlertDialog.Description>
-          {action.error && <Alert tone="danger" title={errorText(action.error)} />}
-          {children}
-          {/* Cancelar à esquerda e a ação à direita, como no Figma (Modal "Excluir este animal?"). */}
-          <div className="flex flex-wrap justify-end gap-2">
-            <AlertDialog.Cancel asChild>
-              <Button variant="secondary" disabled={action.busy}>
-                <X aria-hidden="true" size={16} />
-                Cancelar
-              </Button>
-            </AlertDialog.Cancel>
-            <Button
-              variant={destructive ? "destructive" : "primary"}
-              loading={action.busy && loadingLabel}
-              onClick={confirm}
+          {form ? (
+            <form
+              noValidate
+              className="grid gap-3"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void confirm();
+              }}
             >
-              {confirmIcon ??
-                (destructive ? (
-                  <Trash2 aria-hidden="true" size={16} />
-                ) : (
-                  <Check aria-hidden="true" size={16} />
-                ))}
-              {confirmLabel}
-            </Button>
-          </div>
+              {body}
+            </form>
+          ) : (
+            body
+          )}
         </AlertDialog.Content>
       </AlertDialog.Portal>
     </AlertDialog.Root>
