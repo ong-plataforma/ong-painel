@@ -76,6 +76,6 @@ yarn api:types                 # regenera os tipos a partir de ../ong-api/openap
 - [ ] Suíte completa verde no CI
 - [ ] Bug corrigido tem teste de regressão
 - [ ] Tela nova ou alterada segue o protótipo e tem teste (E2E e axe) conforme a seção 2
-- [ ] Capturas conferidas em claro (1280, 390 e 320 px) e escuro (1280 e 390 px)
+- [ ] Capturas conferidas em claro (1280, 390 e 320 px) e escuro (1280, 390 e 320 px)
 - [ ] Checklist de [acessibilidade.md](acessibilidade.md) percorrido
 - [ ] Este arquivo atualizado se a estratégia mudou

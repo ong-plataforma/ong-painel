@@ -15,7 +15,7 @@ const two = session({
 });
 
 const noAnimals = {
-  "GET /ongs/ong-aurora/animals": { body: { data: [], next_cursor: null } },
+  "GET /ongs/ong-aurora/animals": { body: { data: [], next_cursor: null, total: 0 } },
 };
 
 async function login(page: import("@playwright/test").Page) {

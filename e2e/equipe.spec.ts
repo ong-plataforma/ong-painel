@@ -95,9 +95,9 @@ test("US-02: o convite abre pelo fragmento, que sai da barra e não vai a lugar 
   });
 
   await page.goto("/convite#token-ficticio-123");
-  await expect(
-    page.getByRole("heading", { name: "Convite para ONG Exemplo Aurora" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Aceitar convite" })).toBeVisible();
+  await expect(page.getByText("ONG Exemplo Aurora")).toBeVisible();
+  await expect(page.getByLabel("E-mail do convite")).toHaveValue("rafa@exemplo.org");
   await expect(page).toHaveURL("/convite");
   await check(page, "convite");
 
@@ -117,6 +117,6 @@ test("US-02: o convite abre pelo fragmento, que sai da barra e não vai a lugar 
   expect(logs.filter((line) => line.includes("token-ficticio"))).toEqual([]);
 
   await page.goto("/convite");
-  await expect(page.getByText("Este convite não vale mais.")).toBeVisible();
+  await expect(page.getByText("Convite inválido ou expirado")).toBeVisible();
   await check(page, "convite-invalido");
 });

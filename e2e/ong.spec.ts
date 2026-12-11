@@ -128,15 +128,16 @@ test("US-11: o financeiro cria, atualiza e encerra uma campanha", async ({ page 
 
   await page.goto("/ong-aurora/campanhas");
   await check(page, "campanhas-vazio");
-  await page.getByRole("button", { name: "Criar campanha" }).click();
+  await page.getByRole("button", { name: "Nova campanha" }).click();
   await page.getByLabel("Título").fill("Ração do inverno");
   await page.getByLabel("Meta (R$)").fill("3.000,00");
   await check(page, "campanha-nova");
-  await page.getByRole("button", { name: "Criar campanha" }).click();
+  await page.getByRole("button", { name: "Salvar campanha" }).click();
 
-  await page.getByLabel("Arrecadado até agora (R$)").fill("1.250,00");
-  await page.getByRole("button", { name: "Atualizar valor de Ração do inverno" }).click();
-  await expect(page.getByText("(42%)")).toBeVisible();
+  await page.getByRole("button", { name: "Editar Ração do inverno" }).click();
+  await page.getByLabel("Arrecadado (R$)").fill("1.250,00");
+  await page.getByRole("button", { name: "Salvar campanha" }).click();
+  await expect(page.getByText("42% da meta")).toBeVisible();
   await check(page, "campanhas");
 
   await page.getByRole("button", { name: "Encerrar Ração do inverno" }).click();
@@ -147,6 +148,6 @@ test("US-11: o financeiro cria, atualiza e encerra uma campanha", async ({ page 
   await page.getByRole("button", { name: "Excluir Ração do inverno" }).click();
   await check(page, "campanha-excluir");
   await page.getByRole("alertdialog").getByRole("button", { name: "Excluir" }).click();
-  await expect(page.getByRole("heading", { name: "Nenhuma campanha" })).toBeVisible();
+  await expect(page.getByText("Nenhuma campanha")).toBeVisible();
   await check(page, "campanha-excluida");
 });

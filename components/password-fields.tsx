@@ -77,11 +77,13 @@ function PasswordRequirements({
 /** Senha nova, os critérios que ela precisa cumprir e a repetição. */
 export function NewPasswordFields({
   labels: [label, confirmationLabel],
+  placeholders,
   password,
   onChange,
   errors,
 }: {
   labels: [string, string];
+  placeholders?: [string, string];
   password: string;
   onChange: (password: string) => void;
   errors: NewPasswordErrors;
@@ -97,6 +99,7 @@ export function NewPasswordFields({
             aria-describedby={cn(control["aria-describedby"], requirements)}
             name="password"
             autoComplete="new-password"
+            placeholder={placeholders?.[0]}
             value={password}
             onChange={(event) => onChange(event.target.value)}
             required
@@ -115,6 +118,7 @@ export function NewPasswordFields({
             {...control}
             name="confirmation"
             autoComplete="new-password"
+            placeholder={placeholders?.[1]}
             toggleLabel="Mostrar a repetição"
             required
           />

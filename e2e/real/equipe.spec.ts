@@ -42,10 +42,10 @@ test("equipe real: convida, aceita pelo link, muda o perfil, remove e salva a ma
 
   const guest = await (await browser.newContext()).newPage();
   await guest.goto(`/convite#${lastInviteToken()}`);
-  await expect(guest.getByText(email, { exact: true })).toBeVisible();
+  await expect(guest.getByLabel("E-mail do convite")).toHaveValue(email);
   await expect(guest).toHaveURL("/convite");
   await check(guest, "real-11-convite");
-  await guest.getByLabel("Seu nome").fill(`Pessoa Convidada ${stamp}`);
+  await guest.getByLabel("Nome").fill(`Pessoa Convidada ${stamp}`);
   const password = `a1-${crypto.randomUUID()}`;
   await guest.getByLabel("Senha", { exact: true }).fill(password);
   await guest.getByLabel("Confirmar senha").fill(password);
@@ -111,16 +111,16 @@ test("doações reais: troca a chave Pix (e devolve) e cuida de uma campanha", a
   }
 
   await finance.goto(`/${A}/campanhas`);
-  await finance.getByRole("button", { name: /^(Nova|Criar) campanha$/ }).click();
+  await finance.getByRole("button", { name: "Nova campanha" }).click();
   await finance.getByLabel("Título").fill(campaignName);
   await finance.getByLabel("Meta (R$)").fill("1.000,00");
-  await finance.getByRole("button", { name: "Criar campanha" }).click();
+  await finance.getByRole("button", { name: "Salvar campanha" }).click();
   const card = finance.getByRole("listitem").filter({ hasText: campaignName });
-  await card.getByLabel("Arrecadado até agora (R$)").fill("250,50");
-  await card.getByRole("button", { name: `Atualizar valor de ${campaignName}` }).click();
-  await expect(card).toContainText("(25%)");
+  await card.getByRole("button", { name: `Editar ${campaignName}` }).click();
+  await finance.getByLabel("Arrecadado (R$)").fill("250,50");
+  await finance.getByRole("button", { name: "Salvar campanha" }).click();
+  await expect(card).toContainText("25% da meta");
   await check(finance, "real-15-campanhas");
-  // Não há como apagar campanha: fica encerrada, fora do catálogo.
   await card.getByRole("button", { name: `Encerrar ${campaignName}` }).click();
   await expect(card).toContainText("Encerrada");
 });

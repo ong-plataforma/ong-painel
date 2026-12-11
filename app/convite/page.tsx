@@ -1,5 +1,6 @@
 "use client";
 
+import { LogIn } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -7,10 +8,9 @@ import { toast } from "sonner";
 import useSWR from "swr";
 import { Pending } from "@/components/data-list";
 import { NewPasswordFields } from "@/components/password-fields";
-import { DocumentTitle, Standalone } from "@/components/states";
+import { DocumentTitle, SignedOut } from "@/components/states";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { cardClass } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { errorText, useAction } from "@/lib/action";
@@ -46,26 +46,27 @@ export default function InvitationPage() {
   const invalid = token === "" || (error instanceof ApiError && [404, 422].includes(error.status));
 
   return (
-    <Standalone>
+    <SignedOut brand={data?.ong_name}>
       <DocumentTitle title="Convite" />
       {invalid ? (
         <>
-          <h1 className="text-2xl font-semibold">Convite</h1>
-          <Alert tone="danger" title="Este convite não vale mais.">
-            <p>
-              Ele pode ter vencido, sido cancelado ou já ter sido usado. Peça um novo à coordenação
-              da ONG.
-            </p>
-            <Link href="/entrar" className={buttonVariants({ variant: "secondary" })}>
-              Ir para a entrada
-            </Link>
+          <div className="grid gap-1">
+            <h1 className="text-2xl font-semibold">Convite indisponível</h1>
+            <p className="text-sm text-muted">Peça um novo convite à coordenação da ONG.</p>
+          </div>
+          <Alert tone="danger" title="Convite inválido ou expirado">
+            <p>O link já foi usado ou passou de 7 dias.</p>
           </Alert>
+          <Link href="/entrar" className={buttonVariants({ variant: "secondary", block: true })}>
+            <LogIn aria-hidden="true" size={16} />
+            Ir para Entrar
+          </Link>
         </>
       ) : data ? (
         <Accept info={data} token={token!} />
       ) : (
         <>
-          <h1 className="text-2xl font-semibold">Convite</h1>
+          <h1 className="text-2xl font-semibold">Aceitar convite</h1>
           <Pending
             error={error}
             loadingLabel="Conferindo o convite"
@@ -74,7 +75,7 @@ export default function InvitationPage() {
           />
         </>
       )}
-    </Standalone>
+    </SignedOut>
   );
 }
 
@@ -93,7 +94,7 @@ function Accept({ info, token }: { info: InvitationInfo; token: string }) {
 
     if (info.needs_password) {
       const next = {
-        name: name ? undefined : "Informe o seu nome.",
+        name: name ? undefined : "Erro: informe seu nome.",
         ...checkNewPassword(password, String(data.get("confirmation"))),
       };
       setErrors(next);
@@ -130,18 +131,26 @@ function Accept({ info, token }: { info: InvitationInfo; token: string }) {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Convite para {info.ong_name}</h1>
-      <p className="break-words">
-        Você vai entrar como <strong>{ROLE_LABEL[info.role]}</strong> com o e-mail{" "}
-        <strong>{info.email}</strong>.
-      </p>
+      <div className="grid gap-1">
+        <h1 className="text-2xl font-semibold">Aceitar convite</h1>
+        <p className="text-sm text-muted">
+          Você foi convidado para a equipe como {ROLE_LABEL[info.role]}.
+        </p>
+      </div>
       {action.error && !nameError && !passwordError && (
-        <Alert tone="danger" title={errorText(action.error)} />
+        <Alert tone="danger" title="Não foi possível aceitar o convite">
+          <p>{errorText(action.error)}</p>
+        </Alert>
       )}
-      <form method="post" noValidate onSubmit={accept} className={cardClass}>
+      <form method="post" noValidate onSubmit={accept} className="grid grid-cols-1 gap-4">
         {info.needs_password ? (
           <>
-            <Field label="Seu nome" error={nameError}>
+            <Field label="E-mail do convite">
+              {(control) => (
+                <Input {...control} type="email" value={info.email} disabled readOnly />
+              )}
+            </Field>
+            <Field label="Nome" error={nameError}>
               {(control) => (
                 <Input {...control} name="name" autoComplete="name" maxLength={120} required />
               )}
@@ -158,9 +167,23 @@ function Accept({ info, token }: { info: InvitationInfo; token: string }) {
             />
           </>
         ) : (
-          <p>Você já tem conta. Aceite o convite e entre com a sua senha.</p>
+          <>
+            <Alert tone="info" title="Já existe uma conta com este e-mail">
+              <p>Aceite o convite e entre com a sua senha.</p>
+            </Alert>
+            <Field label="E-mail">
+              {(control) => (
+                <Input {...control} type="email" value={info.email} disabled readOnly />
+              )}
+            </Field>
+          </>
         )}
-        <Button type="submit" block loading={action.busy && "Aceitando…"}>
+        <Button
+          type="submit"
+          block
+          loading={action.busy && (info.needs_password ? "Criando conta…" : "Aceitando…")}
+        >
+          <LogIn aria-hidden="true" size={16} />
           {info.needs_password ? "Criar conta e entrar" : "Aceitar convite"}
         </Button>
       </form>

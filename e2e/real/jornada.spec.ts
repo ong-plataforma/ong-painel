@@ -85,12 +85,17 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
   expect(interest.status()).toBe(201);
 
   await coord.getByRole("link", { name: "Interessados", exact: true }).click();
-  const card = coord.getByRole("heading", { name: applicant });
-  const more = coord.getByRole("button", { name: "Carregar mais" });
+  const card = coord.getByRole("link", { name: new RegExp(applicant) });
+  const next = coord.getByRole("button", { name: "Próxima" });
   // A fila vem do mais antigo para o mais novo: o pedido novo está no fim.
-  await expect(coord.getByRole("group", { name: "Situação" })).toBeVisible();
-  await expect(coord.getByRole("button", { name: /^Salvar/ }).first()).toBeVisible();
-  while (!(await card.isVisible()) && (await more.isVisible())) await more.click();
+  await expect(coord.getByLabel("Situação")).toBeVisible();
+  while (
+    !(await card.isVisible()) &&
+    (await next.isVisible()) &&
+    (await next.getAttribute("aria-disabled")) !== "true"
+  ) {
+    await next.click();
+  }
   await expect(card).toBeVisible();
   await check(coord, "real-07-fila");
 
@@ -98,15 +103,14 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
   await coord.getByRole("link", { name: "Trocar de ONG" }).click();
   await coord.getByRole("link", { name: "Acessar Lar dos Bigodes" }).click();
   await expect(coord.getByRole("banner")).toContainText("Lar dos Bigodes");
-  await expect(coord.getByRole("link", { name: /^Abrir/ }).first()).toBeVisible();
+  await expect(coord.getByRole("table").getByRole("link").first()).toBeVisible();
   await expect(coord.getByText(animalName)).toHaveCount(0);
   await check(coord, "real-08-outra-ong-animais");
   await coord.getByRole("link", { name: "Interessados", exact: true }).click();
-  await expect(coord.getByRole("group", { name: "Situação" })).toBeVisible();
-  await expect(coord.getByRole("status")).toHaveCount(0);
+  await expect(coord.getByLabel("Situação")).toBeVisible();
   await expect(coord.getByText(applicant)).toHaveCount(0);
   await check(coord, "real-09-outra-ong-fila");
-  await coord.getByRole("link", { name: "Dados de um interessado" }).click();
+  await coord.getByRole("link", { name: "Titulares", exact: true }).click();
   await coord.getByLabel("Telefone com DDD").fill(phone);
   await coord.getByRole("button", { name: "Buscar" }).click();
   await expect(coord.getByText("Nenhum pedido com esse telefone nesta ONG.")).toBeVisible();

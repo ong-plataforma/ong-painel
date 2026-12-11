@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, Trash2, X } from "lucide-react";
 import { AlertDialog } from "radix-ui";
 import { useState } from "react";
 import { Alert } from "@/components/ui/alert";
@@ -71,10 +72,16 @@ export function ConfirmDialog({
               loading={action.busy && loadingLabel}
               onClick={confirm}
             >
+              {destructive ? (
+                <Trash2 aria-hidden="true" size={16} />
+              ) : (
+                <Check aria-hidden="true" size={16} />
+              )}
               {confirmLabel}
             </Button>
             <AlertDialog.Cancel asChild>
               <Button variant="secondary" disabled={action.busy}>
+                <X aria-hidden="true" size={16} />
                 Cancelar
               </Button>
             </AlertDialog.Cancel>

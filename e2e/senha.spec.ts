@@ -72,7 +72,7 @@ test("US-19: avisa antes de expirar; Continuar mantém a tela e o texto", async 
   await page.clock.install();
   await mockApi(page, {
     "GET /auth/me": { body: { data: session({ expires_in_seconds: 600 }) } },
-    "GET /ongs/ong-aurora/animals": { body: { data: [], next_cursor: null } },
+    "GET /ongs/ong-aurora/animals": { body: { data: [], next_cursor: null, total: 0 } },
     "POST /auth/logout": { status: 204 },
   });
   await page.goto("/ong-aurora/animais/novo");
@@ -102,7 +102,7 @@ test("US-19: passado o prazo, os dados saem da tela", async ({ page }) => {
   await page.clock.install();
   await mockApi(page, {
     "GET /auth/me": { body: { data: session({ expires_in_seconds: 600 }) } },
-    "GET /ongs/ong-aurora/animals": { body: { data: [], next_cursor: null } },
+    "GET /ongs/ong-aurora/animals": { body: { data: [], next_cursor: null, total: 0 } },
   });
   await page.goto("/ong-aurora/animais/novo");
   await expect(page.getByLabel("Nome (obrigatório)")).toBeVisible();
@@ -118,7 +118,7 @@ test("US-19: Sair numa aba leva a outra à entrada", async ({ context, page }) =
   for (const tab of [page, other]) {
     await mockApi(tab, {
       "GET /auth/me": { body: { data: session() } },
-      "GET /ongs/ong-aurora/animals": { body: { data: [], next_cursor: null } },
+      "GET /ongs/ong-aurora/animals": { body: { data: [], next_cursor: null, total: 0 } },
       "POST /auth/logout": { status: 204 },
     });
     await tab.goto("/ong-aurora/animais/novo");

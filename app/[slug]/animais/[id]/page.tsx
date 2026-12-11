@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useParams } from "next/navigation";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { toast } from "sonner";
 import { AnimalForm, type AnimalChanges } from "@/components/animal-form";
 import { AnimalPending } from "@/components/animal-pending";
@@ -68,6 +68,8 @@ function Editor({
   const submit = useAction();
   // Muda a cada conflito no envio: o formulário remonta com o que está gravado agora.
   const [reloads, setReloads] = useState(0);
+  // O motivo de o botão estar desabilitado vai para leitores de tela, sem texto visível.
+  const reasonId = useId();
   const list = `/${slug}/animais`;
   const draft = animal.publication === "draft";
 
@@ -152,14 +154,10 @@ function Editor({
         }
         actions={(dirty) => (
           <>
-            {draft && dirty && (
-              <p role="status" className="self-center text-sm text-muted">
-                Salve as mudanças antes de enviar.
-              </p>
-            )}
             <Button
               variant="secondary"
               disabled={!draft || dirty}
+              aria-describedby={dirty ? reasonId : undefined}
               loading={submit.busy && "Enviando…"}
               onClick={() =>
                 submit.run(async () => {
@@ -177,6 +175,11 @@ function Editor({
             >
               Enviar para análise
             </Button>
+            {dirty && (
+              <span id={reasonId} className="sr-only">
+                Salve as mudanças antes de enviar.
+              </span>
+            )}
           </>
         )}
         photos={

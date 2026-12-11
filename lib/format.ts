@@ -14,6 +14,14 @@ export function formatDateTime(iso: string): string {
   return `${formatDate(iso)} ${time.format(new Date(iso))}`;
 }
 
+const relative = new Intl.RelativeTimeFormat("pt-BR", { numeric: "always" });
+
+/** "há 5 dias"; menos de um dia é "hoje". */
+export function timeAgo(iso: string, now = Date.now()): string {
+  const days = Math.floor((now - new Date(iso).getTime()) / 86_400_000);
+  return days < 1 ? "hoje" : relative.format(-days, "day");
+}
+
 export function digits(value: string): string {
   return value.replace(/\D/g, "");
 }

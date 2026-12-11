@@ -43,9 +43,9 @@ describe("recuperar senha", () => {
   });
 
   it.each([
-    [429, "Muitas tentativas."],
-    [500, "Não deu para enviar"],
-  ])("explica o erro %s e deixa tentar de novo", async (status, message) => {
+    [429, "status", "Muitas tentativas"],
+    [500, "alert", "Não deu para enviar"],
+  ])("explica o erro %s e deixa tentar de novo", async (status, role, message) => {
     server.use(
       csrf,
       http.post(url("/auth/password/forgot"), () => problem(status)),
@@ -53,7 +53,7 @@ describe("recuperar senha", () => {
 
     await ask("ana@exemplo.org");
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    expect(await screen.findByRole(role)).toHaveTextContent(message);
     expect(screen.getByRole("button", { name: "Enviar link" })).toBeEnabled();
   });
 });

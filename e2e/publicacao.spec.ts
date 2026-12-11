@@ -55,12 +55,16 @@ test("US-04 e US-05: cadastra, envia, devolve, reenvia e publica", async ({ page
     current = { ...current!, ...extra };
     return { body: { data: current } };
   };
-  const list = (publication?: string) => () => ({
-    body: {
-      data: current && (!publication || current.publication === publication) ? [current] : [],
-      next_cursor: null,
-    },
-  });
+  const list = (publication?: string) => () => {
+    const items = current && (!publication || current.publication === publication) ? [current] : [];
+    return {
+      body: {
+        data: items,
+        next_cursor: null,
+        total: items.length,
+      },
+    };
+  };
   const record = (key: string, extra: Partial<Animal>) => (body: unknown) => {
     sent[key] = body;
     return move(extra);
@@ -69,7 +73,7 @@ test("US-04 e US-05: cadastra, envia, devolve, reenvia e publica", async ({ page
   await mockApi(page, {
     "GET /auth/me": { body: { data: session() } },
     [`GET ${base}`]: () => list()(),
-    [`GET ${base}?search=zz`]: { body: { data: [], next_cursor: null } },
+    [`GET ${base}?search=zz`]: { body: { data: [], next_cursor: null, total: 0 } },
     [`GET ${base}?search=nu&species=dog`]: () => list()(),
     [`GET ${base}?search=nu`]: () => list()(),
     [`GET ${base}?publication=review`]: () => list("review")(),
@@ -145,8 +149,10 @@ test("US-04 e US-05: cadastra, envia, devolve, reenvia e publica", async ({ page
   await page.getByRole("button", { name: "Tornar capa a foto 2" }).click();
   await expect.poll(() => sent.cover).toEqual({ is_cover: true });
   await page.getByLabel("Texto alternativo da foto 1").fill("Nuvem deitada no tapete");
-  await expect(page.getByRole("button", { name: "Enviar para análise" })).toBeDisabled();
-  await expect(page.getByText("Salve as mudanças antes de enviar.")).toBeVisible();
+  const send = page.getByRole("button", { name: "Enviar para análise" });
+  await expect(send).toBeDisabled();
+  // Sem texto visível: o motivo só chega a quem usa leitor de tela, pela descrição do botão.
+  await expect(send).toHaveAccessibleDescription("Salve as mudanças antes de enviar.");
   await check(page, "animal-mudanca-nao-salva");
   await page.getByRole("button", { name: "Salvar" }).click();
   await expect(page.getByText("Dados salvos.")).toBeVisible();
@@ -180,7 +186,7 @@ test("US-04 e US-05: cadastra, envia, devolve, reenvia e publica", async ({ page
   expect(sent.return).toEqual({ reason: "A foto está escura." });
 
   await page.getByRole("link", { name: "Animais", exact: true }).click();
-  await page.getByRole("link", { name: "Abrir Nuvem" }).click();
+  await page.getByRole("table").getByRole("link", { name: "Nuvem" }).click();
   await expect(page.getByText("Motivo: A foto está escura.")).toBeVisible();
   await shot(page, "animal-devolvido");
   await page.getByRole("button", { name: "Enviar para análise" }).click();
@@ -200,7 +206,8 @@ test("US-04 e US-05: cadastra, envia, devolve, reenvia e publica", async ({ page
   await check(page, "animais-sem-resultado");
   await page.getByLabel("Buscar por nome").fill("nu");
   await page.getByLabel("Espécie").selectOption("dog");
-  await expect(page.getByRole("link", { name: "Abrir Nuvem" })).toBeVisible();
+  await expect(page.getByRole("table").getByRole("link", { name: "Nuvem" })).toBeVisible();
+  await expect(page.getByText("1 a 1 de 1 animais")).toBeVisible();
   await check(page, "animais");
 });
 

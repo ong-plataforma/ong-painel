@@ -93,12 +93,12 @@ test("teclado: o botão mantém o foco enquanto salva; texto ampliado sem rolage
   });
   await page.goto("/ong-aurora/campanhas");
 
-  const update = page.getByRole("button", { name: /Atualizar valor/ });
-  await expect(update).toBeVisible();
-  await tabTo(page, update);
+  const toggle = page.getByRole("button", { name: /Encerrar Ração/ });
+  await expect(toggle).toBeVisible();
+  await tabTo(page, toggle);
   await page.keyboard.press("Enter");
-  await expect(page.getByText("Valor atualizado.")).toBeVisible();
-  await expect(update).toBeFocused();
+  await expect(page.getByText("Campanha encerrada.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Reativar Ração/ })).toBeFocused();
   await shot(page, "a11y-aviso-no-topo");
 
   // WCAG 1.4.12: espaçamento de texto aumentado pelo usuário.

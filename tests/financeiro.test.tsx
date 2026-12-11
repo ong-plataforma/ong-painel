@@ -55,7 +55,7 @@ describe("Pix", () => {
 });
 
 describe("campanhas", () => {
-  it("envia reais como centavos", async () => {
+  it("envia reais como centavos ao editar e encerra pelo cartão", async () => {
     const bodies: unknown[] = [];
     server.use(
       csrf,
@@ -67,28 +67,78 @@ describe("campanhas", () => {
     );
     const { user } = renderInOng(<CampaignsPage />, { role: "finance" });
 
-    const field = await screen.findByLabelText("Arrecadado até agora (R$)");
+    await user.click(await screen.findByRole("button", { name: /Editar ?Ração/ }));
+    const field = screen.getByLabelText("Arrecadado (R$)");
     expect(field).toHaveValue("1.250,00");
     await user.clear(field);
     await user.type(field, "1.800,50");
-    await user.click(screen.getByRole("button", { name: /Atualizar valor/ }));
-    await user.click(screen.getByRole("button", { name: /Encerrar/ }));
+    await user.click(screen.getByRole("button", { name: "Salvar campanha" }));
+    await user.click(await screen.findByRole("button", { name: /Encerrar ?Ração/ }));
 
     await waitFor(() => expect(bodies).toHaveLength(2));
-    expect(bodies).toEqual([{ raised_cents: 180050 }, { active: false }]);
+    expect(bodies).toEqual([
+      {
+        title: "Ração do inverno",
+        description: "Ração para três meses de abrigo.",
+        goal_cents: 300000,
+        raised_cents: 180050,
+      },
+      { active: false },
+    ]);
+  });
+
+  it("na edição, arrecadado apagado mantém o valor atual em vez de zerar", async () => {
+    const bodies: unknown[] = [];
+    server.use(
+      csrf,
+      http.get(url("/ongs/ong-aurora/campaigns"), () => HttpResponse.json({ data: [campaign()] })),
+      http.patch(url("/ongs/ong-aurora/campaigns/c1"), async ({ request }) => {
+        bodies.push(await request.json());
+        return HttpResponse.json({ data: campaign() });
+      }),
+    );
+    const { user } = renderInOng(<CampaignsPage />, { role: "finance" });
+
+    await user.click(await screen.findByRole("button", { name: /Editar ?Ração/ }));
+    await user.clear(screen.getByLabelText("Arrecadado (R$)"));
+    await user.click(screen.getByRole("button", { name: "Salvar campanha" }));
+
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0]).toMatchObject({ raised_cents: 125000 });
+  });
+
+  it("na criação, arrecadado vazio envia zero", async () => {
+    const bodies: unknown[] = [];
+    server.use(
+      csrf,
+      http.get(url("/ongs/ong-aurora/campaigns"), () => HttpResponse.json({ data: [] })),
+      http.post(url("/ongs/ong-aurora/campaigns"), async ({ request }) => {
+        bodies.push(await request.json());
+        return HttpResponse.json({ data: campaign() });
+      }),
+    );
+    const { user } = renderInOng(<CampaignsPage />, { role: "finance" });
+
+    await user.click(await screen.findByRole("button", { name: "Nova campanha" }));
+    await user.type(screen.getByLabelText("Título"), "Castração");
+    await user.type(screen.getByLabelText("Meta (R$)"), "1.000,00");
+    await user.click(screen.getByRole("button", { name: "Salvar campanha" }));
+
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0]).toMatchObject({ goal_cents: 100000, raised_cents: 0 });
   });
 
   it("não cria campanha com meta zero", async () => {
     server.use(http.get(url("/ongs/ong-aurora/campaigns"), () => HttpResponse.json({ data: [] })));
     const { user } = renderInOng(<CampaignsPage />, { role: "finance" });
 
-    await user.click(await screen.findByRole("button", { name: "Criar campanha" }));
+    await user.click(await screen.findByRole("button", { name: "Nova campanha" }));
     await user.type(screen.getByLabelText("Título"), "Castração");
     await user.type(screen.getByLabelText("Meta (R$)"), "0");
-    await user.click(screen.getByRole("button", { name: "Criar campanha" }));
+    await user.click(screen.getByRole("button", { name: "Salvar campanha" }));
 
     expect(screen.getByLabelText("Meta (R$)")).toHaveAccessibleDescription(
-      "A meta precisa ser maior que zero.",
+      /Erro: use um valor maior que zero, como 1\.250,00$/,
     );
   });
 
