@@ -1,7 +1,7 @@
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { api, ApiError, apiVoid, setUnauthorizedHandler } from "@/lib/api/client";
+import { api, ApiError, apiVoid, lastActivityAt, setUnauthorizedHandler } from "@/lib/api/client";
 import { envelope } from "@/lib/api/schemas";
 import { csrf, problem, server, url } from "./server";
 
@@ -70,6 +70,21 @@ describe("cliente da API", () => {
     await api("/x", nameSchema).catch(() => {});
 
     expect(handler.mock.calls).toEqual([[false], [true]]);
+  });
+
+  it.each([401, 419])("o %s não conta como atividade da sessão", async (status) => {
+    server.use(
+      csrf,
+      http.get(url("/x"), () => problem(status)),
+    );
+    const before = lastActivityAt();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(before + 60_000);
+
+    await api("/x", nameSchema).catch(() => {});
+
+    expect(lastActivityAt()).toBe(before);
+    vi.useRealTimers();
   });
 
   it("recusa resposta fora do contrato sem vazar o conteúdo", async () => {

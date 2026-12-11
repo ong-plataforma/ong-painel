@@ -58,7 +58,7 @@ Status: provisório, pendente de revisão (2026-12-08).
 | US-10    | só CNPJ ou aleatória; confirmação e histórico                                                                                            | `e2e/ong.spec.ts`, `tests/financeiro.test.tsx`                         | E2E, integração           |
 | US-11    | meta e arrecadado em reais, enviados em centavos                                                                                         | `e2e/ong.spec.ts`, `tests/financeiro.test.tsx`, `tests/format.test.ts` | E2E, integração, unitário |
 | US-12    | mesma confirmação com ou sem conta; regra da senha; token só no fragmento e no corpo; link vencido                                       | `e2e/senha.spec.ts`, `tests/senha.test.tsx`, `tests/password.test.ts`  | E2E, integração, unitário |
-| US-19    | aviso 5 minutos antes; Continuar mantém a tela e o texto; Sair; 401                                                                      | `e2e/senha.spec.ts`, `tests/sessao.test.tsx`                           | E2E, integração           |
+| US-19    | aviso 5 minutos antes; Continuar mantém a tela e o texto; Sair; 401; fim do prazo; atividade e saída entre abas                          | `e2e/senha.spec.ts`, `tests/sessao.test.tsx`                           | E2E, integração           |
 
 ## 6. Comandos
 

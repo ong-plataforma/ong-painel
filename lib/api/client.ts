@@ -34,6 +34,41 @@ export function lastActivityAt(): number {
   return lastActivity;
 }
 
+// Entre abas passam só o instante da última chamada e o aviso de saída: nada pessoal.
+type TabMessage = { at: number } | { loggedOut: true };
+let tabs: BroadcastChannel | null = null;
+const logoutListeners = new Set<() => void>();
+
+function channel(): BroadcastChannel | null {
+  // O Node também tem BroadcastChannel; no servidor ele não deve nascer.
+  if (tabs || typeof window === "undefined" || !("BroadcastChannel" in window)) return tabs;
+  tabs = new BroadcastChannel("session");
+  tabs.onmessage = ({ data }: MessageEvent<Partial<{ at: number; loggedOut: boolean }>>) => {
+    if (typeof data?.at === "number") lastActivity = Math.max(lastActivity, data.at);
+    if (data?.loggedOut === true) logoutListeners.forEach((listener) => listener());
+  };
+  return tabs;
+}
+
+function tellTabs(message: TabMessage): void {
+  channel()?.postMessage(message);
+}
+
+export function announceLogout(): void {
+  tellTabs({ loggedOut: true });
+}
+
+export function onLogoutElsewhere(listener: () => void): () => void {
+  channel();
+  logoutListeners.add(listener);
+  return () => logoutListeners.delete(listener);
+}
+
+/** Leva à entrada; `expired` mostra que a sessão venceu. */
+export function endSession(expired: boolean): void {
+  unauthorizedHandler?.(expired);
+}
+
 export function setUnauthorizedHandler(handler: ((expired: boolean) => void) | null): void {
   unauthorizedHandler = handler;
 }
@@ -88,7 +123,10 @@ async function request(path: string, { method = "GET", body }: Options): Promise
     await refreshCsrf();
     response = await attempt();
   }
-  if (response.status !== 401 && response.status !== 419) lastActivity = sentAt;
+  if (response.status !== 401 && response.status !== 419) {
+    lastActivity = sentAt;
+    tellTabs({ at: sentAt });
+  }
   return response;
 }
 

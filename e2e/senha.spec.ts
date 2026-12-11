@@ -97,3 +97,36 @@ test("US-19: avisa antes de expirar; Continuar mantém a tela e o texto", async 
   await dialog.getByRole("button", { name: "Sair" }).click();
   await expect(page).toHaveURL("/entrar");
 });
+
+test("US-19: passado o prazo, os dados saem da tela", async ({ page }) => {
+  await page.clock.install();
+  await mockApi(page, {
+    "GET /auth/me": { body: { data: session({ expires_in_seconds: 600 }) } },
+    "GET /ongs/ong-aurora/animals": { body: { data: [], next_cursor: null } },
+  });
+  await page.goto("/ong-aurora/animais/novo");
+  await expect(page.getByLabel("Nome", { exact: true })).toBeVisible();
+
+  await page.clock.fastForward("11:00");
+
+  await expect(page).toHaveURL(/\/entrar\?.*expirou=1/);
+  await shot(page, "sessao-expirada");
+});
+
+test("US-19: Sair numa aba leva a outra à entrada", async ({ context, page }) => {
+  const other = await context.newPage();
+  for (const tab of [page, other]) {
+    await mockApi(tab, {
+      "GET /auth/me": { body: { data: session() } },
+      "GET /ongs/ong-aurora/animals": { body: { data: [], next_cursor: null } },
+      "POST /auth/logout": { status: 204 },
+    });
+    await tab.goto("/ong-aurora/animais/novo");
+    await expect(tab.getByLabel("Nome", { exact: true })).toBeVisible();
+  }
+
+  await page.getByRole("button", { name: "Sair" }).click();
+
+  await expect(other).toHaveURL(/\/entrar/);
+  await shot(other, "sessao-saida-outra-aba");
+});

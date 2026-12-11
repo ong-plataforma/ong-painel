@@ -1,7 +1,14 @@
 "use client";
 
 import useSWR, { useSWRConfig } from "swr";
-import { api, apiVoid, forgetSession, refreshCsrf } from "@/lib/api/client";
+import {
+  announceLogout,
+  api,
+  apiVoid,
+  endSession,
+  forgetSession,
+  refreshCsrf,
+} from "@/lib/api/client";
 import { envelope, sessionSchema, type Session } from "@/lib/api/schemas";
 
 const KEY = "/auth/me";
@@ -17,6 +24,12 @@ export function useAuthActions() {
   const clear = () => [...cache.keys()].forEach((key) => cache.delete(key));
 
   return {
+    /** Fim sem passar pela API (prazo vencido ou saída em outra aba): apaga os dados e sai. */
+    end(expired: boolean): void {
+      clear();
+      forgetSession();
+      endSession(expired);
+    },
     /** Qualquer chamada autenticada reinicia o prazo; `auth/me` é a do "Continuar". */
     async renew(): Promise<void> {
       // Fora do `useSWR`: uma falha de rede aqui não pode trocar a tela por um erro.
@@ -37,6 +50,7 @@ export function useAuthActions() {
       forgetSession();
       await apiVoid("/auth/logout", { method: "POST" });
       clear();
+      announceLogout();
     },
   };
 }

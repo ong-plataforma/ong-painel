@@ -84,7 +84,7 @@ Telas com axe e as três larguras: entrar, recuperar senha, nova senha, aviso de
 | 3.3.1 a 3.3.4 Erros e prevenção             | atende    | confirmação em Pix, exclusões e adoção                                              |
 | 3.3.7 Entrada redundante                    | atende    |                                                                                     |
 | 3.3.8 Autenticação acessível                | atende    | gerenciador de senhas e colar funcionam                                             |
-| 4.1.3 Mensagens de estado                   | atende    | `status`, `alert` e avisos temporários                                              |
+| 4.1.3 Mensagens de estado                   | atende    | `status`, `alert`, avisos temporários e a contagem de requisitos da senha           |
 
 ## Pendências
 

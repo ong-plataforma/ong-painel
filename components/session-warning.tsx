@@ -2,12 +2,12 @@
 
 import { RefreshCw } from "lucide-react";
 import { AlertDialog } from "radix-ui";
-import { useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { LogoutButton } from "@/components/app-shell";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useAction } from "@/lib/action";
-import { lastActivityAt } from "@/lib/api/client";
+import { lastActivityAt, onLogoutElsewhere } from "@/lib/api/client";
 import type { Session } from "@/lib/api/schemas";
 import { cn } from "@/lib/cn";
 import { brandStyle } from "@/lib/contraste";
@@ -22,26 +22,36 @@ function everySecond(tick: () => void) {
 }
 
 /**
- * Aviso antes de a sessão expirar por inatividade (P-T15). Passado o prazo, quem
- * encerra é a API: a próxima chamada recebe 401 e leva à entrada.
+ * Aviso antes de a sessão expirar por inatividade (P-T15). Passado o prazo, ou
+ * com a saída feita em outra aba, apaga os dados e leva à entrada.
  */
 export function SessionWarning({ session, color }: { session: Session; color?: string }) {
-  const { renew } = useAuthActions();
+  const { renew, end } = useAuthActions();
   const action = useAction();
   const previousFocus = useRef<HTMLElement | null>(null);
   const minutes = useSyncExternalStore(
     everySecond,
     () => {
       const left = lastActivityAt() + session.expires_in_seconds * 1000 - Date.now();
-      return left > WARN_MINUTES * 60_000 ? null : Math.max(1, Math.ceil(left / 60_000));
+      return left > WARN_MINUTES * 60_000 ? null : Math.max(0, Math.ceil(left / 60_000));
     },
     () => null,
   );
+  const expired = minutes === 0;
+  // `end` muda a cada render; a ref evita assinar de novo e encerrar duas vezes.
+  const endRef = useRef(end);
+  useEffect(() => {
+    endRef.current = end;
+  });
+  useEffect(() => {
+    if (expired) endRef.current(true);
+  }, [expired]);
+  useEffect(() => onLogoutElsewhere(() => endRef.current(false)), []);
 
   return (
     // Fechar (Continuar ou Esc) renova a sessão; o diálogo some quando o prazo reinicia.
     <AlertDialog.Root
-      open={minutes !== null}
+      open={!!minutes}
       onOpenChange={(open) => !open && !action.busy && action.run(renew)}
     >
       <AlertDialog.Portal>

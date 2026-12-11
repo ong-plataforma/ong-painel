@@ -80,6 +80,32 @@ describe("nova senha", () => {
     expect(screen.getByLabelText("Nova senha")).toHaveFocus();
   });
 
+  it("anuncia quantos critérios já foram cumpridos", async () => {
+    window.location.hash = "#token-f";
+    const { user } = renderWithApi(<NewPasswordPage />);
+
+    await user.type(await screen.findByLabelText("Nova senha"), "abc");
+    const live = screen.getByText("1 de 3 requisitos cumpridos");
+    expect(live).toHaveAttribute("aria-live", "polite");
+
+    await user.type(screen.getByLabelText("Nova senha"), "defgh1");
+    expect(live).toHaveTextContent("3 de 3 requisitos cumpridos");
+  });
+
+  it("no 429 explica e deixa tentar de novo", async () => {
+    window.location.hash = "#token-g";
+    server.use(
+      csrf,
+      http.post(url("/auth/password/reset"), () => problem(429)),
+    );
+    const { user } = renderWithApi(<NewPasswordPage />);
+
+    await save(user, "senha-nova-1");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Muitas tentativas.");
+    expect(screen.getByRole("button", { name: "Salvar nova senha" })).toBeEnabled();
+  });
+
   it("mostra a senha quando pedem", async () => {
     window.location.hash = "#token-b";
     const { user } = renderWithApi(<NewPasswordPage />);

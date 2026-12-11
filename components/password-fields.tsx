@@ -104,6 +104,11 @@ export function NewPasswordFields({
         )}
       </Field>
       <PasswordRequirements id={requirements} password={password} failed={!!errors.password} />
+      {/* Só muda quando a contagem muda, então o leitor de tela não fala a cada tecla. */}
+      <p aria-live="polite" className="sr-only">
+        {password &&
+          `${PASSWORD_RULES.filter((rule) => rule.met(password)).length} de ${PASSWORD_RULES.length} requisitos cumpridos`}
+      </p>
       <Field label={confirmationLabel} error={errors.confirmation}>
         {(control) => (
           <PasswordInput
