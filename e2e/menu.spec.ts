@@ -101,3 +101,32 @@ test("a gaveta mantém a cor da ONG, fecha ao navegar e ao alargar a tela", asyn
   await expect(drawer).toBeHidden();
   await page.getByRole("link", { name: "Campanhas" }).click({ trial: true });
 });
+
+const animationOf = (page: Page) =>
+  page.getByRole("dialog", { name: "Menu" }).evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { name: style.animationName, duration: style.animationDuration };
+  });
+
+for (const reduced of [false, true]) {
+  test(`gaveta anima 200 ms${reduced ? " e não anima com prefers-reduced-motion" : ""}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: reduced ? "reduce" : "no-preference" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await api(page);
+    await page.goto("/ong-aurora/animais");
+    await page.getByRole("button", { name: "Abrir menu" }).click();
+
+    const { name, duration } = await animationOf(page);
+    if (reduced) {
+      expect(name).toBe("none");
+    } else {
+      expect(name).toBe("drawer-in");
+      expect(duration).toBe("0.2s");
+    }
+    await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog", { name: "Menu" })).toBeHidden();
+  });
+}

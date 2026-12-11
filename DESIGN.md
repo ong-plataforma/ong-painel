@@ -102,6 +102,7 @@ Entreletra: -0,4 px em `h1` e -0,2 px em `h2` e `h3`. Título de diálogo usa o 
 ### 3.5 Movimento
 
 - Tokens da ADR-0009: 150 ms em hover e foco, 200 ms em abrir diálogo e menu, 300 ms em troca de tela; `cubic-bezier(0.4, 0, 0.2, 1)`.
+- Gaveta do menu: desliza da esquerda com esmaecer em 200 ms (`--motion-base`; entra com `--ease-enter`, sai com `--ease-exit`), o fundo escurecido esmaece junto; com `prefers-reduced-motion`, aparece e some sem animação (teste em `e2e/menu.spec.ts`).
 - Esqueleto pulsa em 1,2 s. Com `prefers-reduced-motion`, sem animação.
 
 ### 3.6 Iconografia e imagem

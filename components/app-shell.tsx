@@ -131,10 +131,14 @@ function Drawer({ session, ong }: { session: Session; ong: Membership }) {
         <OngName ong={ong} />
       </header>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-30 bg-overlay/83 lg:hidden" />
+        <Dialog.Overlay
+          data-drawer-overlay=""
+          className="fixed inset-0 z-30 bg-overlay/83 lg:hidden"
+        />
         {/* O portal sai da subárvore .ong-brand: a gaveta recebe a cor da ONG de novo. */}
         <Dialog.Content
           aria-describedby={undefined}
+          data-drawer=""
           style={brandStyle(ong.color)}
           className="ong-brand fixed inset-y-0 left-0 z-30 w-[min(18.5rem,calc(100vw-4.25rem))] lg:hidden"
         >
