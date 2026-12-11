@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { LogoutButton } from "@/components/app-shell";
 import { OngMark } from "@/components/ong-mark";
+import { SessionWarning } from "@/components/session-warning";
 import { DocumentTitle, ErrorState, Standalone } from "@/components/states";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -68,6 +69,7 @@ export default function ChooseOngPage() {
     <Standalone>
       <DocumentTitle title="Escolher ONG" />
       {content()}
+      {data && <SessionWarning session={data} />}
     </Standalone>
   );
 }

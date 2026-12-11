@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { DocumentTitle, Standalone } from "@/components/states";
@@ -87,6 +88,9 @@ function LoginForm() {
             <Input {...control} name="password" type="password" autoComplete="current-password" />
           )}
         </Field>
+        <Link href="/recuperar-senha" className="justify-self-start py-2 text-sm underline">
+          Esqueci minha senha
+        </Link>
         <Button
           type="submit"
           block

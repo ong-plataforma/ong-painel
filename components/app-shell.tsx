@@ -20,6 +20,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Dialog } from "radix-ui";
 import { useEffect, useState } from "react";
 import { OngMark } from "@/components/ong-mark";
+import { SessionWarning } from "@/components/session-warning";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { Membership, Session } from "@/lib/api/schemas";
 import { cn } from "@/lib/cn";
@@ -166,7 +167,13 @@ function Drawer({ session, ong }: { session: Session; ong: Membership }) {
   );
 }
 
-export function LogoutButton({ className }: { className?: string }) {
+export function LogoutButton({
+  className,
+  variant = "ghost",
+}: {
+  className?: string;
+  variant?: "ghost" | "secondary";
+}) {
   const router = useRouter();
   const { logout } = useAuthActions();
   const [failed, setFailed] = useState(false);
@@ -174,7 +181,7 @@ export function LogoutButton({ className }: { className?: string }) {
   return (
     <>
       <Button
-        variant="ghost"
+        variant={variant}
         className={className}
         onClick={() =>
           logout()
@@ -211,6 +218,7 @@ export function AppShell({
       >
         Ir para o conteúdo
       </a>
+      <SessionWarning session={session} color={ong.color} />
       <Drawer session={session} ong={ong} />
       <div className="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
         <div className="sticky top-0 hidden h-dvh flex-col gap-1 overflow-y-auto border-r border-border bg-surface p-4 lg:flex">

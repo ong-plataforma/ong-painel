@@ -21,6 +21,7 @@ export const membership = (extra: Partial<Membership> = {}): Membership => ({
 export const session = (extra: Partial<Session> = {}): Session => ({
   name: "Marina Exemplo",
   email: "marina@exemplo.org",
+  expires_in_seconds: 7200,
   ongs: [membership()],
   ...extra,
 });
@@ -41,7 +42,12 @@ export const animal = (extra: Partial<Animal> = {}): Animal => ({
   publication: "draft",
   return_reason: null,
   published_at: null,
-  photos: [{ id: "f1", url: PIXEL }],
+  neutered: null,
+  vaccinated: null,
+  special_needs: null,
+  temperament: null,
+  version: "v1",
+  photos: [{ id: "f1", url: PIXEL, thumbnail_url: PIXEL, alt: null, is_cover: true }],
   ...extra,
 });
 

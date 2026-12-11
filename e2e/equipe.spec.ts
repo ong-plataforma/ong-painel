@@ -95,8 +95,15 @@ test("US-02: o convite abre pelo fragmento, que sai da barra e não vai a lugar 
   await check(page, "convite");
 
   await page.getByRole("button", { name: "Criar conta e entrar" }).click();
-  await expect(page.getByText("A senha precisa de pelo menos 10 caracteres.")).toBeVisible();
+  await expect(page.getByText("Erro: a senha não cumpre os requisitos")).toBeVisible();
   await check(page, "convite-validacao");
+
+  const password = page.getByLabel("Senha", { exact: true });
+  await password.fill("senha-ficticia-1");
+  await page.getByLabel("Confirmar senha").fill("senha-ficticia-1");
+  await page.getByRole("button", { name: "Mostrar senha" }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await check(page, "convite-criterios");
 
   // O fragmento nunca é enviado; só o pedido inicial do documento o carrega no navegador.
   expect(urls.slice(1).filter((url) => url.includes("token-ficticio"))).toEqual([]);

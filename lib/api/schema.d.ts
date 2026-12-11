@@ -115,7 +115,7 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    /** Trocar a própria senha. Mantém a sessão atual e encerra as outras. Limite: 5 por minuto por usuário e IP. */
+    /** Trocar a própria senha. Mantém a sessão atual e encerra as outras. Limite: 5 por minuto por usuário. */
     put: {
       parameters: {
         query?: never;
@@ -731,7 +731,7 @@ export interface paths {
       };
     };
     put?: never;
-    /** Convidar (coordinator). Limite: 20 por minuto por usuário e IP, e 1 e-mail por minuto por destinatário. */
+    /** Convidar (coordinator). Limite: 20 por minuto por usuário, e 1 e-mail por minuto por destinatário em cada ONG. */
     post: {
       parameters: {
         query?: never;
@@ -825,7 +825,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Reenviar convite pendente (coordinator). Cria um novo, com outro id, token e prazo; o anterior deixa de valer. Limite: 20 por minuto por usuário e IP (somado a convidar), e 1 e-mail por minuto por destinatário. */
+    /** Reenviar convite pendente (coordinator). Cria um novo, com outro id, token e prazo; o anterior deixa de valer. Limite: 20 por minuto por usuário (somado a convidar), e 1 e-mail por minuto por destinatário em cada ONG. */
     post: {
       parameters: {
         query?: never;
@@ -1942,7 +1942,7 @@ export interface components {
       name: string;
       email: string;
       /** @description Segundos até a sessão expirar por inatividade, contados desta resposta. Qualquer chamada autenticada reinicia o prazo. */
-      expires_in_seconds?: number;
+      expires_in_seconds: number;
       ongs: {
         slug: string;
         name: string;
@@ -1994,11 +1994,11 @@ export interface components {
       /** @description Versão de exibição */
       url: string;
       /** @description Miniatura */
-      thumbnail_url?: string;
+      thumbnail_url: string;
       /** @description Texto alternativo; null: o app usa o nome do animal */
-      alt?: string | null;
+      alt: string | null;
       /** @description Exatamente uma por animal com fotos; vem primeiro em photos */
-      is_cover?: boolean;
+      is_cover: boolean;
     };
     AnimalInput: {
       name: string;
@@ -2040,17 +2040,17 @@ export interface components {
       size: components["schemas"]["AnimalSize"];
       approximate_age: string | null;
       story: string | null;
-      neutered?: boolean | null;
-      vaccinated?: boolean | null;
-      special_needs?: string | null;
-      temperament?: string | null;
+      neutered: boolean | null;
+      vaccinated: boolean | null;
+      special_needs: string | null;
+      temperament: string | null;
       status: components["schemas"]["AnimalStatus"];
       publication: components["schemas"]["PublicationStatus"];
       return_reason: string | null;
       /** Format: date-time */
       published_at: string | null;
       /** @description Opaca; muda quando dados, status ou fotos do animal mudam. Devolver em publish. */
-      version?: string;
+      version: string;
       photos: components["schemas"]["Photo"][];
     };
     PublicAnimal: {

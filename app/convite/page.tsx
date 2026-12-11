@@ -6,6 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import { Pending } from "@/components/data-list";
+import { NewPasswordFields } from "@/components/password-fields";
 import { DocumentTitle, Standalone } from "@/components/states";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { errorText, useAction } from "@/lib/action";
 import { api, ApiError, apiVoid } from "@/lib/api/client";
 import { envelope, invitationInfoSchema, type InvitationInfo } from "@/lib/api/schemas";
+import { checkNewPassword, type NewPasswordErrors } from "@/lib/password";
 import { ROLE_LABEL } from "@/lib/session/permissions";
 import { useAuthActions } from "@/lib/session/session";
 
@@ -80,23 +82,28 @@ function Accept({ info, token }: { info: InvitationInfo; token: string }) {
   const router = useRouter();
   const { login } = useAuthActions();
   const action = useAction();
-  const [errors, setErrors] = useState<{ name?: string; password?: string }>({});
+  const [errors, setErrors] = useState<NewPasswordErrors & { name?: string }>({});
+  const [password, setPassword] = useState("");
 
   async function accept(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
     const name = String(data.get("name") ?? "").trim();
-    const password = String(data.get("password") ?? "");
 
     if (info.needs_password) {
       const next = {
         name: name ? undefined : "Informe o seu nome.",
-        password:
-          password.length >= 10 ? undefined : "A senha precisa de pelo menos 10 caracteres.",
+        ...checkNewPassword(password, String(data.get("confirmation"))),
       };
       setErrors(next);
-      const first = next.name ? "name" : next.password ? "password" : null;
+      const first = next.name
+        ? "name"
+        : next.password
+          ? "password"
+          : next.confirmation
+            ? "confirmation"
+            : null;
       if (first) {
         form.querySelector<HTMLInputElement>(`[name=${first}]`)?.focus();
         return;
@@ -139,18 +146,16 @@ function Accept({ info, token }: { info: InvitationInfo; token: string }) {
                 <Input {...control} name="name" autoComplete="name" maxLength={120} required />
               )}
             </Field>
-            <Field label="Crie uma senha" help="Pelo menos 10 caracteres." error={passwordError}>
-              {(control) => (
-                <Input
-                  {...control}
-                  name="password"
-                  type="password"
-                  autoComplete="new-password"
-                  maxLength={72}
-                  required
-                />
-              )}
-            </Field>
+            <NewPasswordFields
+              labels={["Senha", "Confirmar senha"]}
+              password={password}
+              onChange={(value) => {
+                setPassword(value);
+                // O erro do envio anterior contradiria a lista, que já acompanha a digitação.
+                setErrors((current) => ({ ...current, password: undefined }));
+              }}
+              errors={{ password: passwordError, confirmation: errors.confirmation }}
+            />
           </>
         ) : (
           <p>Você já tem conta. Aceite o convite e entre com a sua senha.</p>

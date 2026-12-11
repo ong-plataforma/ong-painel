@@ -83,7 +83,10 @@ describe("cadastro de animal", () => {
   });
 
   it("não oferece a sétima foto", async () => {
-    const photos = Array.from({ length: 6 }, (_, i) => ({ id: `f${i}`, url: "data:," }));
+    const photos = Array.from({ length: 6 }, (_, i) => ({
+      ...animal().photos[0],
+      id: `f${i}`,
+    }));
     open(animal({ photos }));
 
     expect(await screen.findByRole("heading", { name: "Fotos (6 de 6)" })).toBeVisible();
