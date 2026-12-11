@@ -543,7 +543,11 @@ const states: State[] = [
     name: "T02-conta-existente",
     path: "/convite#token-ficticio",
     api: invite(false),
-    see: "Você foi convidado para a equipe",
+    see: "Você já tem conta",
+    act: async (page) => {
+      await expect(page.getByRole("button", { name: "Aceitar convite" })).toBeVisible();
+      await expect(page.getByLabel("Senha", { exact: true })).toHaveCount(0);
+    },
   },
   {
     name: "T02-senhas",

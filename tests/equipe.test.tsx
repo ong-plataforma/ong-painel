@@ -236,12 +236,40 @@ describe("convite", () => {
     expect(square?.style.getPropertyValue("--brand-accent")).not.toBe("");
   });
 
-  it("conta existente com aceite recusado: mostra o erro e fica na tela", async () => {
+  it("conta existente: avisa que a senha é a de sempre e não pede senha", async () => {
+    window.location.hash = "#aviso";
+    server.use(
+      csrf,
+      http.post(url("/auth/invitations/show"), () => HttpResponse.json(info(false))),
+    );
+    renderWithApi(<InvitationPage />);
+
+    expect(await screen.findByText("Você já tem conta")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Senha")).not.toBeInTheDocument();
+  });
+
+  it("conta existente com convite vencido no aceite (404): mostra o convite inválido, sem tentar de novo", async () => {
     window.location.hash = "#vencido-depois";
     server.use(
       csrf,
       http.post(url("/auth/invitations/show"), () => HttpResponse.json(info(false))),
       http.post(url("/auth/invitations/accept"), () => problem(404)),
+    );
+    const { user } = renderWithApi(<InvitationPage />);
+
+    await user.click(await screen.findByRole("button", { name: "Aceitar convite" }));
+
+    expect(await screen.findByText("Convite inválido ou expirado")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Aceitar convite|Tentar de novo/ })).toBeNull();
+    expect(navigation.router.replace).not.toHaveBeenCalled();
+  });
+
+  it("conta existente com aceite recusado por erro de servidor: mostra o erro e fica na tela", async () => {
+    window.location.hash = "#vencido-depois";
+    server.use(
+      csrf,
+      http.post(url("/auth/invitations/show"), () => HttpResponse.json(info(false))),
+      http.post(url("/auth/invitations/accept"), () => problem(500)),
     );
     const { user } = renderWithApi(<InvitationPage />);
 
