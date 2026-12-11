@@ -31,7 +31,7 @@ describe("titular: exportação", () => {
 
   async function search() {
     const view = renderInOng(<DataSubjectPage />);
-    await view.user.type(screen.getByLabelText("Telefone com DDD"), "00900000001");
+    await view.user.type(screen.getByLabelText("Telefone do titular"), "00900000001");
     await view.user.click(screen.getByRole("button", { name: "Buscar" }));
     await screen.findByLabelText("Formato");
     return view;
@@ -102,7 +102,7 @@ describe("titular: exportação", () => {
 
   function expectSearchLocked(locked: boolean) {
     for (const element of [
-      screen.getByLabelText("Telefone com DDD"),
+      screen.getByLabelText("Telefone do titular"),
       screen.getByRole("button", { name: "Buscar" }),
     ]) {
       if (locked) expect(element).toBeDisabled();
@@ -157,7 +157,7 @@ describe("titular: exportação", () => {
     expectSearchLocked(true);
 
     retry.release();
-    expect(await screen.findByText("Os dados deste interessado foram apagados.")).toBeVisible();
+    expect(await screen.findByText("Os dados deste titular foram apagados.")).toBeVisible();
     expectSearchLocked(false);
   });
 });

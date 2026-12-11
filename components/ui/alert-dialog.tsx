@@ -20,6 +20,7 @@ export function ConfirmDialog({
   confirmLabel,
   loadingLabel,
   destructive,
+  confirmIcon,
   onConfirm,
   validate,
   children,
@@ -30,6 +31,8 @@ export function ConfirmDialog({
   confirmLabel: string;
   loadingLabel: string;
   destructive?: boolean;
+  /** Ícone do botão de confirmação; padrão: lixeira (perigo) ou check. */
+  confirmIcon?: React.ReactNode;
   onConfirm: () => Promise<unknown>;
   /** Retorna falso para não confirmar (campo do diálogo incompleto). */
   validate?: () => boolean;
@@ -66,25 +69,27 @@ export function ConfirmDialog({
           <AlertDialog.Description>{description}</AlertDialog.Description>
           {action.error && <Alert tone="danger" title={errorText(action.error)} />}
           {children}
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant={destructive ? "destructive" : "primary"}
-              loading={action.busy && loadingLabel}
-              onClick={confirm}
-            >
-              {destructive ? (
-                <Trash2 aria-hidden="true" size={16} />
-              ) : (
-                <Check aria-hidden="true" size={16} />
-              )}
-              {confirmLabel}
-            </Button>
+          {/* Cancelar à esquerda e a ação à direita, como no Figma (Modal "Excluir este animal?"). */}
+          <div className="flex flex-wrap justify-end gap-2">
             <AlertDialog.Cancel asChild>
               <Button variant="secondary" disabled={action.busy}>
                 <X aria-hidden="true" size={16} />
                 Cancelar
               </Button>
             </AlertDialog.Cancel>
+            <Button
+              variant={destructive ? "destructive" : "primary"}
+              loading={action.busy && loadingLabel}
+              onClick={confirm}
+            >
+              {confirmIcon ??
+                (destructive ? (
+                  <Trash2 aria-hidden="true" size={16} />
+                ) : (
+                  <Check aria-hidden="true" size={16} />
+                ))}
+              {confirmLabel}
+            </Button>
           </div>
         </AlertDialog.Content>
       </AlertDialog.Portal>

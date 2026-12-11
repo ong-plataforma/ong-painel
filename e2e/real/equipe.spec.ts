@@ -35,6 +35,7 @@ test("equipe real: convida, aceita pelo link, muda o perfil, remove e salva a ma
     await inPage(coord, "DELETE", `/ongs/${A}/invitations/${invite.id}`);
   }
   await coord.goto(`/${A}/pessoas`);
+  await coord.getByRole("button", { name: "Convidar" }).click();
   await coord.getByLabel("E-mail").fill(email);
   await coord.getByRole("button", { name: "Enviar convite" }).click();
   await expect(coord.getByText(email, { exact: true })).toBeVisible();
@@ -65,7 +66,7 @@ test("equipe real: convida, aceita pelo link, muda o perfil, remove e salva a ma
   await coord.goto(`/${A}/marca`);
   try {
     await coord.getByLabel("Nome da ONG").fill(`${original.name} (teste)`);
-    await coord.getByRole("button", { name: "Salvar marca" }).click();
+    await coord.getByRole("button", { name: "Salvar", exact: true }).click();
     await expect(coord.getByText("Marca salva.")).toBeVisible();
     await expect(coord.getByRole("banner")).toContainText("(teste)");
     await check(coord, "real-12-marca");

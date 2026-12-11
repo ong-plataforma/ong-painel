@@ -111,7 +111,7 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
   await expect(coord.getByText(applicant)).toHaveCount(0);
   await check(coord, "real-09-outra-ong-fila");
   await coord.getByRole("link", { name: "Titulares", exact: true }).click();
-  await coord.getByLabel("Telefone com DDD").fill(phone);
+  await coord.getByLabel("Telefone do titular").fill(phone);
   await coord.getByRole("button", { name: "Buscar" }).click();
   await expect(coord.getByText("Nenhum pedido com esse telefone nesta ONG.")).toBeVisible();
   await coord.goto(`/${B}/animais/${animalId}`);
@@ -129,18 +129,18 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
 
   // Limpeza: apaga o pedido fictício e tira o animal do catálogo.
   await coord.goto(`/${A}/interessados/titular`);
-  await coord.getByLabel("Telefone com DDD").fill(phone);
+  await coord.getByLabel("Telefone do titular").fill(phone);
   await coord.getByRole("button", { name: "Buscar" }).click();
-  await expect(coord.getByRole("heading", { name: "1 pedido encontrado" })).toBeVisible();
+  await expect(coord.getByRole("heading", { name: "1 pedido deste telefone" })).toBeVisible();
   await check(coord, "real-12-titular");
   const [download] = await Promise.all([
     coord.waitForEvent("download"),
     coord.getByRole("button", { name: "Exportar" }).click(),
   ]);
   expect(download.suggestedFilename()).toBe("dados-do-interessado.pdf");
-  await coord.getByRole("button", { name: /^Apagar ?pedido sobre/ }).click();
-  await coord.getByRole("button", { name: "Apagar pedido", exact: true }).click();
-  await expect(coord.getByText("Os dados deste interessado foram apagados.")).toBeVisible();
+  await coord.getByRole("button", { name: "Apagar dados" }).click();
+  await coord.getByRole("alertdialog").getByRole("button", { name: "Apagar", exact: true }).click();
+  await expect(coord.getByText("Os dados deste titular foram apagados.")).toBeVisible();
 
   await coord.goto(`/${A}/animais/${animalId}`);
   await coord.getByLabel("Status").selectOption("adopted");

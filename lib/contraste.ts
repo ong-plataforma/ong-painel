@@ -1,4 +1,4 @@
-const DEFAULT_ACCENT = "#0f766e";
+export const DEFAULT_ACCENT = "#0f766e";
 
 export type Theme = "light" | "dark";
 

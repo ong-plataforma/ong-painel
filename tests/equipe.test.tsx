@@ -44,6 +44,7 @@ describe("pessoas", () => {
     );
     const { user } = renderInOng(<TeamPage />);
 
+    await user.click(screen.getByRole("button", { name: "Convidar" }));
     await user.type(screen.getByLabelText("E-mail"), "marina@exemplo.org");
     await user.click(screen.getByRole("button", { name: "Enviar convite" }));
 
@@ -118,6 +119,7 @@ describe("reenviar convite", () => {
       const notice = await screen.findByText("Muitos convites em pouco tempo");
 
       if (next === "convite novo") {
+        await user.click(screen.getByRole("button", { name: "Convidar" }));
         await user.type(screen.getByLabelText("E-mail"), "rafa@exemplo.org");
         await user.click(screen.getByRole("button", { name: "Enviar convite" }));
       } else if (next === "convite cancelado") {

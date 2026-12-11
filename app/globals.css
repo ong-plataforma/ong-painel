@@ -101,6 +101,19 @@
 
 /* Prévia forçada nos dois temas (tela Marca). */
 .theme-light {
+  /* Estados do sistema fixados pelo tema, para a prévia da Marca não herdar o esquema do sistema. */
+  --success: #15803d;
+  --success-soft: #f0fdf4;
+  --warning: #a16207;
+  --warning-soft: #fefce8;
+  --danger: #b91c1c;
+  --danger-hover: #991b1b;
+  --danger-pressed: #7f1d1d;
+  --danger-soft: #fef2f2;
+  --on-danger: #ffffff;
+  --info: #1d4ed8;
+  --info-soft: #eff6ff;
+  --overlay: rgb(10 10 10 / 0.5);
   color-scheme: light;
   --background: #fafafa;
   --surface: #ffffff;
@@ -128,6 +141,19 @@
   --muted: #a1a1aa;
   --border: #27272a;
   --border-strong: #71717a;
+  /* Estados do sistema fixados pelo tema, para a prévia da Marca não herdar o esquema do sistema. */
+  --success: #4ade80;
+  --success-soft: #052e16;
+  --warning: #facc15;
+  --warning-soft: #422006;
+  --danger: #f87171;
+  --danger-hover: #fca5a5;
+  --danger-pressed: #fecaca;
+  --danger-soft: #450a0a;
+  --on-danger: #0a0a0a;
+  --info: #60a5fa;
+  --info-soft: #172554;
+  --overlay: rgb(0 0 0 / 0.7);
 }
 
 .theme-dark.ong-brand,

@@ -228,23 +228,23 @@ describe("direitos do titular", () => {
     );
     const { user } = renderInOng(<DataSubjectPage />);
 
-    await user.type(screen.getByLabelText("Telefone com DDD"), "(00) 90000-0001");
+    await user.type(screen.getByLabelText("Telefone do titular"), "(00) 90000-0001");
     await user.click(screen.getByRole("button", { name: "Buscar" }));
     await user.click(await screen.findByRole("button", { name: "Apagar dados" }));
     await user.click(screen.getByRole("button", { name: "Apagar" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("1 de 2 pedidos apagados.");
-    expect(screen.getByText("1 pedido encontrado")).toBeVisible();
+    expect(screen.getByText("1 pedido deste telefone")).toBeVisible();
   });
 
   it("valida o telefone antes de buscar", async () => {
     const { user } = renderInOng(<DataSubjectPage />);
 
-    await user.type(screen.getByLabelText("Telefone com DDD"), "123");
+    await user.type(screen.getByLabelText("Telefone do titular"), "123");
     await user.click(screen.getByRole("button", { name: "Buscar" }));
 
-    expect(screen.getByLabelText("Telefone com DDD")).toHaveAccessibleDescription(
-      "Informe DDD e número.",
+    expect(screen.getByLabelText("Telefone do titular")).toHaveAccessibleDescription(
+      /Informe DDD e número\./,
     );
   });
 });

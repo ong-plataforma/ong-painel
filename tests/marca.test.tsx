@@ -41,7 +41,7 @@ describe("marca: apagar", () => {
     await waitFor(() => expect(screen.getByLabelText("WhatsApp")).toHaveValue(""));
     expect(screen.queryByRole("button", { name: "Apagar WhatsApp" })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Salvar marca" }));
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
     await waitFor(() => expect(calls).toHaveLength(2));
     expect(calls[0].body).toEqual({ whatsapp: null });
     expect(calls[1].body).not.toHaveProperty("whatsapp");
@@ -52,7 +52,7 @@ describe("marca: apagar", () => {
     const { user } = renderInOng(<BrandPage />);
 
     await user.clear(await screen.findByLabelText("WhatsApp"));
-    await user.click(screen.getByRole("button", { name: "Salvar marca" }));
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
 
     expect(screen.getByLabelText("WhatsApp")).toHaveAccessibleDescription(/use Apagar WhatsApp/);
     expect(calls).toEqual([]);
@@ -66,7 +66,7 @@ describe("marca: apagar", () => {
     await user.click(screen.getByRole("button", { name: "Apagar logo" }));
     await user.click(screen.getByRole("button", { name: "Apagar" }));
 
-    expect(await screen.findByText("Nenhum logo cadastrado")).toBeInTheDocument();
+    expect(await screen.findByText(/Nenhum logo cadastrado/)).toBeInTheDocument();
     expect(calls).toEqual([{ method: "DELETE" }]);
     expect(screen.getByLabelText("Nome da ONG")).toHaveValue("ONG Exemplo Aurora Nova");
   });

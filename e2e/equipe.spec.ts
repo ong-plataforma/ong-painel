@@ -53,6 +53,7 @@ test("US-02: convida, cancela, muda perfil e remove", async ({ page }) => {
   await expect(page.getByText("Nenhum convite esperando resposta.")).toBeVisible();
   await check(page, "pessoas");
 
+  await page.getByRole("button", { name: "Convidar" }).click();
   await page.getByLabel("E-mail").fill("lia@exemplo.org");
   await page.getByRole("button", { name: "Enviar convite" }).click();
   await expect(page.getByText("Cuidado e saúde · vence em 15/12/2026")).toBeVisible();
