@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useParams } from "next/navigation";
+import { useState } from "react";
 import { toast } from "sonner";
 import { AnimalForm, type AnimalChanges } from "@/components/animal-form";
 import { AnimalPending } from "@/components/animal-pending";
@@ -61,10 +62,12 @@ function Editor({
   slug: string;
   coordinator: boolean;
   onChange: (animal: Animal) => void;
-  onStale: () => void;
+  onStale: () => Promise<unknown>;
 }) {
   const router = useRouter();
   const submit = useAction();
+  // Muda a cada conflito no envio: o formulário remonta com o que está gravado agora.
+  const [reloads, setReloads] = useState(0);
   const list = `/${slug}/animais`;
   const draft = animal.publication === "draft";
 
@@ -73,7 +76,7 @@ function Editor({
     try {
       onChange(await api(`${path}${suffix}`, schema, options));
     } catch (error) {
-      if (error instanceof ApiError && error.status === 409) onStale();
+      if (error instanceof ApiError && error.status === 409) await onStale();
       throw error;
     }
   }
@@ -135,8 +138,7 @@ function Editor({
       )}
 
       <AnimalForm
-        // Depois de um conflito, os campos mostram o que está gravado agora.
-        key={isAnimalChanged(submit.error) ? animal.version : "form"}
+        key={reloads}
         animal={animal}
         cancelHref={list}
         onSubmit={save}
@@ -148,21 +150,35 @@ function Editor({
             </Alert>
           )
         }
-        actions={
-          <Button
-            variant="secondary"
-            disabled={!draft}
-            loading={submit.busy && "Enviando…"}
-            onClick={() =>
-              submit.run(async () => {
-                await write("/submit", { method: "POST", body: { version: animal.version } });
-                toast.success("Enviado para análise.");
-              })
-            }
-          >
-            Enviar para análise
-          </Button>
-        }
+        actions={(dirty) => (
+          <>
+            {draft && dirty && (
+              <p role="status" className="self-center text-sm text-muted">
+                Salve as mudanças antes de enviar.
+              </p>
+            )}
+            <Button
+              variant="secondary"
+              disabled={!draft || dirty}
+              loading={submit.busy && "Enviando…"}
+              onClick={() =>
+                submit.run(async () => {
+                  try {
+                    await write("/submit", { method: "POST", body: { version: animal.version } });
+                  } catch (error) {
+                    if (error instanceof ApiError && isAnimalChanged(error)) {
+                      setReloads((n) => n + 1);
+                    }
+                    throw error;
+                  }
+                  toast.success("Enviado para análise.");
+                })
+              }
+            >
+              Enviar para análise
+            </Button>
+          </>
+        )}
         photos={
           <PhotoGrid
             animal={animal}

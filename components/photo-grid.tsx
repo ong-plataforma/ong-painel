@@ -99,8 +99,9 @@ export function PhotoGrid({
       </p>
       {failures.length > 0 && (
         <Alert tone="danger" title="Foto não enviada.">
-          {failures.map((failure) => (
-            <p key={failure} className="break-all">
+          {failures.map((failure, index) => (
+            // Dois arquivos de mesmo nome dão a mesma linha.
+            <p key={index} className="break-all">
               {failure}
             </p>
           ))}

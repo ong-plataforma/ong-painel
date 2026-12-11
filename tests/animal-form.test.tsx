@@ -208,6 +208,55 @@ describe("cadastro de animal", () => {
     expect(screen.queryByLabelText("Adicionar mais fotos")).not.toBeInTheDocument();
   });
 
+  it("não envia para análise com mudança não salva", async () => {
+    // Sem handler de /submit: um envio falharia o teste.
+    server.use(
+      csrf,
+      http.patch(path, () => HttpResponse.json({ data: animal({ name: "Paçoca" }) })),
+    );
+    const { user } = open(animal());
+    const send = await screen.findByRole("button", { name: "Enviar para análise" });
+    const name = screen.getByLabelText("Nome (obrigatório)");
+
+    await user.clear(name);
+    await user.type(name, "Paçoca");
+    expect(send).toBeDisabled();
+    expect(screen.getByText("Salve as mudanças antes de enviar.")).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(send).toBeEnabled());
+    expect(screen.queryByText("Salve as mudanças antes de enviar.")).not.toBeInTheDocument();
+  });
+
+  it("envia só o que cabe e lista cada arquivo que sobrou", async () => {
+    let uploads = 0;
+    const photos = Array.from({ length: 8 }, (_, i) => ({
+      ...animal().photos[0],
+      id: `f${i}`,
+      is_cover: i === 0,
+    }));
+    server.use(
+      csrf,
+      http.post(`${path}/photos`, () => {
+        uploads += 1;
+        return HttpResponse.json({ data: animal({ photos }) });
+      }),
+    );
+    open(animal({ photos }));
+    // Mesmo nome de propósito: as duas linhas de erro precisam aparecer.
+    const files = Array.from(
+      { length: 4 },
+      () => new File(["x"], "IMG.jpg", { type: "image/jpeg" }),
+    );
+
+    fireEvent.change(await screen.findByLabelText("Adicionar mais fotos"), { target: { files } });
+
+    expect(await screen.findAllByText("IMG.jpg: cada animal aceita até 10 fotos.")).toHaveLength(2);
+    expect(uploads).toBe(2);
+    // Escolher foto não conta como mudança não salva.
+    expect(screen.getByRole("button", { name: "Enviar para análise" })).toBeEnabled();
+  });
+
   it("avisa quem não é coordenação que editar um publicado o tira do catálogo", async () => {
     open(animal({ publication: "published" }));
 

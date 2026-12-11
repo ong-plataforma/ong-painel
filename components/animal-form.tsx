@@ -77,13 +77,14 @@ export function AnimalForm({
   photos: React.ReactNode;
   /** Aviso logo acima dos botões. */
   notice?: React.ReactNode;
-  /** Botões entre Cancelar e Salvar. */
-  actions?: React.ReactNode;
+  /** Botões entre Cancelar e Salvar; `dirty` diz se há mudança não salva. */
+  actions?: (dirty: boolean) => React.ReactNode;
   cancelHref: string;
   onSubmit: (changes: AnimalChanges) => Promise<unknown>;
 }) {
   const action = useAction();
   const [missing, setMissing] = useState<string[]>([]);
+  const [dirty, setDirty] = useState(false);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -98,8 +99,8 @@ export function AnimalForm({
       return;
     }
 
-    await action.run(() =>
-      onSubmit({
+    await action.run(async () => {
+      await onSubmit({
         input: {
           name: text("name"),
           species: text("species") as AnimalSpecies,
@@ -121,8 +122,9 @@ export function AnimalForm({
           }))
           .filter(({ alt, before }) => alt !== before)
           .map(({ photoId, alt }) => ({ photoId, alt })),
-      }),
-    );
+      });
+      setDirty(false);
+    });
   }
 
   const error = (field: keyof AnimalInput) =>
@@ -132,7 +134,16 @@ export function AnimalForm({
   const invalid = missing.length > 0 || action.error?.status === 422;
 
   return (
-    <form method="post" noValidate onSubmit={submit} className="grid grid-cols-1 gap-4">
+    <form
+      method="post"
+      noValidate
+      onSubmit={submit}
+      // O seletor de fotos fica dentro do formulário, mas a foto é gravada na hora.
+      onChange={(event) =>
+        (event.target as Element).getAttribute("type") !== "file" && setDirty(true)
+      }
+      className="grid grid-cols-1 gap-4"
+    >
       {invalid && (
         <Alert tone="danger" title="Corrija os campos destacados.">
           {action.error?.fieldError("alt") && <p>{action.error.fieldError("alt")}</p>}
@@ -250,7 +261,7 @@ export function AnimalForm({
         <Link href={cancelHref} className={buttonVariants({ variant: "secondary" })}>
           Cancelar
         </Link>
-        {actions}
+        {actions?.(dirty)}
         <Button type="submit" loading={action.busy && "Salvando…"}>
           Salvar
         </Button>

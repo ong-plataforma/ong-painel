@@ -1,16 +1,16 @@
 // Limites da API (ong-api, Images.php): acima deles o envio responde 422.
 export const MAX_BYTES = 10 * 1024 * 1024;
-const MAX_JPEG_PIXELS = 33_000_000;
+// A API aceita até 33 MP em JPEG, mas decide pelo conteúdo, e `file.type` vem da
+// extensão: o limite menor vale para todos.
 const MAX_PIXELS = 25_000_000;
 const MAX_SIDE = 10_000;
 // A API reduz para 1600 px; 4000 sobra e fica longe de todos os limites.
 const TARGET_SIDE = 4000;
 
 /** Novas medidas de uma foto que a API recusaria; `null` se ela pode ir como está. */
-export function targetSize(width: number, height: number, type: string, bytes: number) {
-  const pixels = type === "image/jpeg" ? MAX_JPEG_PIXELS : MAX_PIXELS;
+export function targetSize(width: number, height: number, bytes: number) {
   const side = Math.max(width, height);
-  if (width * height <= pixels && side <= MAX_SIDE && bytes <= MAX_BYTES) return null;
+  if (width * height <= MAX_PIXELS && side <= MAX_SIDE && bytes <= MAX_BYTES) return null;
 
   const ratio = Math.min(1, TARGET_SIDE / side);
   return {
@@ -26,8 +26,8 @@ export function targetSize(width: number, height: number, type: string, bytes: n
 export async function fitPhoto(file: File): Promise<File> {
   try {
     // O bitmap já vem girado conforme o EXIF.
-    const bitmap = await createImageBitmap(file);
-    const size = targetSize(bitmap.width, bitmap.height, file.type, file.size);
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const size = targetSize(bitmap.width, bitmap.height, file.size);
     if (!size) {
       bitmap.close();
       return file;

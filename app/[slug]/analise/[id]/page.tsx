@@ -61,6 +61,7 @@ function Review({
   // A conferência vale para uma versão: se o animal mudar, a caixa desmarca sozinha.
   const [checkedVersion, setCheckedVersion] = useState<string | null>(null);
   const checked = checkedVersion === animal.version;
+  const outdated = checkedVersion !== null && !checked;
   const [changed, setChanged] = useState(false);
   const [reason, setReason] = useState("");
   const [missing, setMissing] = useState(false);
@@ -122,7 +123,7 @@ function Review({
           <p>Voltou para rascunho, com o motivo.</p>
         </Alert>
       )}
-      {open && changed && (
+      {open && (changed || outdated) && (
         <Alert tone="warning" title="O animal mudou.">
           <p>Confira de novo antes de publicar.</p>
         </Alert>
