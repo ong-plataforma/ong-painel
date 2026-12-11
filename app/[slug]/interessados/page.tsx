@@ -11,19 +11,17 @@ import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/input";
 import { Loading } from "@/components/ui/skeleton";
 import { useCursorPages } from "@/lib/api/list";
-import { adoptionRequestSchema, page, type AdoptionRequestStatus } from "@/lib/api/schemas";
+import { adoptionRequestPageSchema, type AdoptionRequestStatus } from "@/lib/api/schemas";
 import { timeAgo } from "@/lib/format";
 import { ADOPTION_REQUEST_STATUS } from "@/lib/labels";
 import { useOng } from "@/lib/session/ong";
-
-const requests = page(adoptionRequestSchema);
 
 export default function QueuePage() {
   const { slug } = useOng();
   const [status, setStatus] = useState<AdoptionRequestStatus | "">("");
   const list = useCursorPages(
     `/ongs/${slug}/adoption-requests${status ? `?status=${status}` : ""}`,
-    requests,
+    adoptionRequestPageSchema,
   );
   const items = list.data?.data;
 
@@ -86,11 +84,13 @@ export default function QueuePage() {
             ))}
           </ul>
           <Pagination
-            // A API não informa o total desta lista.
+            // Só com a página da chave atual: enquanto a próxima carrega ou falha, não há resumo.
             summary={
-              items.length
-                ? `${list.offset + 1} a ${list.offset + items.length} pedidos`
-                : "Nenhum pedido nesta página"
+              !list.settled || !list.data
+                ? ""
+                : list.data.data.length
+                  ? `${list.offset + 1} a ${list.offset + list.data.data.length} de ${list.data.total} pedidos`
+                  : "Nenhum pedido nesta página"
             }
             previous={list.previous}
             next={list.next}

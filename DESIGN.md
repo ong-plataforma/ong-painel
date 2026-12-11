@@ -106,7 +106,7 @@ Medida de linha até 70 caracteres. Campos com 16 px, para o iOS não ampliar a 
 
 ### 3.6 Iconografia e imagem
 
-- Ícones: lucide (`lucide-react`, padrão do shadcn/ui), 16 px, traço 2, na cor do rótulo, sempre ao lado de texto; só os botões de abrir e fechar o menu usam o ícone sozinho (20 px, com nome acessível). Menu: Animais `paw-print`, Análise `clipboard-check`, Interessados `heart`, Titulares `shield`, Pessoas `users`, Marca `palette`, Pix `qr-code`, Campanhas `megaphone`, Trocar de ONG `refresh-cw`, Sair `log-out`.
+- Ícones: lucide (`lucide-react`, padrão do shadcn/ui), 16 px, traço 2, na cor do rótulo, sempre ao lado de texto; só os botões de abrir e fechar o menu usam o ícone sozinho (20 px, com nome acessível). Menu: Animais `paw-print`, Análise `clipboard-check`, Interessados `heart`, Titulares `shield`, Pessoas `users`, Marca `palette`, Pix `qr-code`, Campanhas `megaphone`, Trocar de ONG `refresh-cw`, Sair `log-out`. Aviso: ícone do tom (`info` → `info`, `success` → `circle-check`, `warning` → `circle-alert`, `danger` → `circle-x`), na coluna à esquerda do título, escondido de leitor de tela. Diálogo de confirmação: Cancelar `x`, confirmar `check` e, destrutivo, `trash-2`; ícone do botão também escondido de leitor de tela.
 - Fotos de animal em 4:3 com `object-fit: cover`; a primeira é a capa. Texto alternativo: o que a equipe escreveu; sem ele, "Foto N de <nome>".
 - Exemplos e testes usam ilustrações próprias, nunca imagem de terceiros.
 
@@ -143,7 +143,7 @@ Selos de domínio: publicação (Rascunho neutro, Em análise atenção, Publica
 - Vazio: explica a área e oferece a próxima ação, quando o perfil pode fazê-la.
 - Erro: o que houve, o que fazer e "Tentar de novo". Sessão expirada (401, 419 repetido) leva a `/entrar` e volta depois; 5 minutos antes, o diálogo de sessão avisa.
 - Navegação: um nível de menu. Cada perfil vê só o que pode usar; acesso direto pela URL mostra a mensagem de 403.
-- Listas: mais recentes primeiro, exceto a fila de interessados (quem chegou antes aparece antes), 24 por vez com cursor (`Anterior` e `Próxima` com pilha de cursores e resumo; total quando a API informar, como em animais). Busca e ordenação só quando a API oferecer.
+- Listas: mais recentes primeiro, exceto a fila de interessados (quem chegou antes aparece antes), 24 por vez com cursor (`Anterior` e `Próxima` com pilha de cursores e resumo; com total da API em animais e pedidos; enquanto a página nova carrega ou falha, sem resumo e sem `Próxima`). Busca e ordenação só quando a API oferecer.
 - Responsividade: linhas quebram em blocos; nada de rolagem horizontal.
 
 ## 6. Acessibilidade

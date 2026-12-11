@@ -19,11 +19,18 @@ function withCursor(path: string, cursor: string) {
 /** Itens por página, fixo na API. */
 export const PAGE_SIZE = 24;
 
+/** Resposta guardada com o filtro e a chave de onde veio. */
+type Loaded<T> = { path: string; key: string; body: T };
+
 /**
  * Uma página por vez. A API só sabe avançar, então os cursores já usados ficam
  * numa pilha para o "Anterior". Mudar `path` (outro filtro) volta à primeira.
+ *
+ * `data` é a página que a tela mostra (com o mesmo filtro, a anterior fica até a
+ * nova chegar). `settled` diz se `data` é a página da chave atual: só então o
+ * resumo e o "Próxima" valem. Erro ou carregamento zeram o "Próxima".
  */
-export function useCursorPages<T extends { next_cursor: string | null }>(
+export function useCursorPages<T extends { data: unknown[]; next_cursor: string | null }>(
   path: string,
   schema: z.ZodType<T>,
 ) {
@@ -31,12 +38,22 @@ export function useCursorPages<T extends { next_cursor: string | null }>(
   if (state.path !== path) setState({ path, stack: [] });
   const stack = state.path === path ? state.stack : [];
   const cursor = stack.at(-1);
-  // A página atual fica na tela até a outra chegar: o foco não some do botão.
-  const swr = useApi(cursor ? withCursor(path, cursor) : path, schema, { keepPreviousData: true });
-  const next = swr.isLoading ? null : swr.data?.next_cursor;
+  const key = cursor ? withCursor(path, cursor) : path;
+  // O SWR com keepPreviousData devolve o dado anterior enquanto a chave nova carrega
+  // ou falha. Por isso cada resposta leva o filtro e a chave: quem não bate, não vale.
+  const swr = useSWR<Loaded<T>>(
+    key,
+    (k: string) => api(k, schema).then((body) => ({ path, key: k, body })),
+    { keepPreviousData: true },
+  );
+  const last = swr.data;
+  const data = last && last.path === path ? last.body : undefined;
+  const settled = last && last.key === key && !swr.error ? last.body : undefined;
+  const next = settled?.next_cursor;
 
   return {
-    data: swr.data,
+    data,
+    settled: settled !== undefined,
     error: swr.error as unknown,
     loading: swr.isLoading,
     reload: () => swr.mutate(),
@@ -44,26 +61,6 @@ export function useCursorPages<T extends { next_cursor: string | null }>(
     previous: stack.length ? () => setState({ path, stack: stack.slice(0, -1) }) : undefined,
     next: next ? () => setState({ path, stack: [...stack, next] }) : undefined,
   };
-}
-
-/** Procura um item em todas as páginas. `null`: não existe. */
-export async function findInList<T extends { id: string }>(
-  path: string,
-  item: z.ZodType<T>,
-  id: string,
-): Promise<T | null> {
-  const schema = page(item);
-  let cursor: string | null = null;
-  do {
-    const result: z.infer<typeof schema> = await api(
-      cursor ? withCursor(path, cursor) : path,
-      schema,
-    );
-    const found = result.data.find((entry) => entry.id === id);
-    if (found) return found;
-    cursor = result.next_cursor;
-  } while (cursor);
-  return null;
 }
 
 /** Lista paginada por cursor. `path` pode já ter filtros na query. */

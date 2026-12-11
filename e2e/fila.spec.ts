@@ -16,8 +16,9 @@ test("US-08: abre o pedido em tela própria, anota e aprova sem vazar dado pesso
   const sent: unknown[] = [];
   await mockApi(page, {
     "GET /auth/me": { body: { data: session() } },
-    [`GET ${base}`]: () => ({ body: { data: [current], next_cursor: null } }),
-    [`GET ${base}?status=rejected`]: { body: { data: [], next_cursor: null } },
+    [`GET ${base}`]: () => ({ body: { data: [current], next_cursor: null, total: 1 } }),
+    [`GET ${base}?status=rejected`]: { body: { data: [], next_cursor: null, total: 0 } },
+    [`GET ${base}/p1`]: () => ({ body: { data: current } }),
     "GET /ongs/ong-aurora/animals/a1": { body: { data: animal() } },
     [`PATCH ${base}/p1`]: (body) => {
       sent.push(body);
@@ -28,6 +29,7 @@ test("US-08: abre o pedido em tela própria, anota e aprova sem vazar dado pesso
 
   await page.goto("/ong-aurora/interessados");
   await expect(page.getByRole("link", { name: /Joana Fictícia/ })).toBeVisible();
+  await expect(page.getByText("1 a 1 de 1 pedidos")).toBeVisible();
   await check(page, "interessados");
 
   await page.getByLabel("Situação").selectOption("rejected");
@@ -77,4 +79,18 @@ test("US-08: o financeiro não vê a fila", async ({ page }) => {
     page.getByRole("heading", { name: "Seu perfil não permite esta área" }),
   ).toBeVisible();
   await expect(page.getByRole("link", { name: "Interessados" })).toHaveCount(0);
+});
+
+test("US-08: o financeiro não abre um pedido pelo link direto", async ({ page }) => {
+  // Sem rota do pedido simulada: a chamada falharia o teste, então ela não pode sair.
+  await mockApi(page, {
+    "GET /auth/me": { body: { data: session({ ongs: [membership({ role: "finance" })] }) } },
+  });
+
+  await page.goto("/ong-aurora/interessados/p1");
+
+  await expect(
+    page.getByRole("heading", { name: "Seu perfil não permite esta área" }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Joana Fictícia" })).toHaveCount(0);
 });

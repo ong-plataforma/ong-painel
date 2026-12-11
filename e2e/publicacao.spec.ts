@@ -149,8 +149,10 @@ test("US-04 e US-05: cadastra, envia, devolve, reenvia e publica", async ({ page
   await page.getByRole("button", { name: "Tornar capa a foto 2" }).click();
   await expect.poll(() => sent.cover).toEqual({ is_cover: true });
   await page.getByLabel("Texto alternativo da foto 1").fill("Nuvem deitada no tapete");
-  await expect(page.getByRole("button", { name: "Enviar para análise" })).toBeDisabled();
-  await expect(page.getByText("Salve as mudanças antes de enviar.")).toHaveCount(0);
+  const send = page.getByRole("button", { name: "Enviar para análise" });
+  await expect(send).toBeDisabled();
+  // Sem texto visível: o motivo só chega a quem usa leitor de tela, pela descrição do botão.
+  await expect(send).toHaveAccessibleDescription("Salve as mudanças antes de enviar.");
   await check(page, "animal-mudanca-nao-salva");
   await page.getByRole("button", { name: "Salvar" }).click();
   await expect(page.getByText("Dados salvos.")).toBeVisible();

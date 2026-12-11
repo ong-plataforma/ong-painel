@@ -120,41 +120,72 @@ describe("fila de interessados", () => {
       http.get(url("/ongs/ong-aurora/adoption-requests"), ({ request }) => {
         const query = new URL(request.url).searchParams;
         if (query.get("status") === "rejected") {
-          return HttpResponse.json({ data: [], next_cursor: null });
+          return HttpResponse.json({ data: [], next_cursor: null, total: 0 });
         }
         return query.get("cursor")
           ? HttpResponse.json({
               data: [adoptionRequest({ id: "p2", name: "Carlos Fictício", animal_name: "Nuvem" })],
               next_cursor: null,
+              total: 25,
             })
-          : HttpResponse.json({ data: [adoptionRequest()], next_cursor: "next-1" });
+          : HttpResponse.json({ data: [adoptionRequest()], next_cursor: "next-1", total: 25 });
       }),
     );
     const { user } = renderInOng(<QueuePage />);
 
     const link = await screen.findByRole("link", { name: /Joana Fictícia/ });
     expect(link).toHaveAttribute("href", "/ong-aurora/interessados/p1");
-    expect(screen.getByText("1 a 1 pedidos")).toBeVisible();
+    expect(screen.getByText("1 a 1 de 25 pedidos")).toBeVisible();
 
     await user.click(screen.getByRole("button", { name: "Próxima" }));
     expect(await screen.findByRole("link", { name: /Carlos Fictício/ })).toBeVisible();
+    expect(screen.getByText("25 a 25 de 25 pedidos")).toBeVisible();
 
     await user.selectOptions(screen.getByLabelText("Situação"), "rejected");
     expect(await screen.findByText("Nenhum pedido nesta situação")).toBeVisible();
   });
 
-  it("busca o pedido percorrendo páginas e trata 409 ao aprovar", async () => {
+  it("com a próxima página em erro, Próxima fica desabilitada e a pilha não cresce", async () => {
+    server.use(
+      http.get(url("/ongs/ong-aurora/adoption-requests"), ({ request }) =>
+        new URL(request.url).searchParams.get("cursor") === "abc"
+          ? problem(500)
+          : HttpResponse.json({ data: [adoptionRequest()], next_cursor: "abc", total: 25 }),
+      ),
+    );
+    const { user } = renderInOng(<QueuePage />);
+
+    await user.click(await screen.findByRole("button", { name: "Próxima" }));
+    expect(await screen.findByRole("button", { name: "Tentar de novo" })).toBeVisible();
+    // Sem resumo com a página em erro: o número seria da página que não chegou.
+    expect(screen.queryByText(/ de 25 pedidos/)).not.toBeInTheDocument();
+    const next = screen.getByRole("button", { name: "Próxima" });
+    expect(next).toHaveAttribute("aria-disabled", "true");
+    await user.click(next);
+
+    // Uma pilha só, com o cursor da página que falhou: um Anterior volta à primeira.
+    await user.click(screen.getByRole("button", { name: "Anterior" }));
+    expect(await screen.findByRole("link", { name: /Joana Fictícia/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Anterior" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    expect(screen.getByText("1 a 1 de 25 pedidos")).toBeVisible();
+  });
+
+  it("abre o pedido por um GET do id, sem ler a fila, e trata 409 ao aprovar", async () => {
+    const listCalls: string[] = [];
     server.use(
       csrf,
-      http.get(url("/ongs/ong-aurora/adoption-requests"), ({ request }) => {
-        const cursor = new URL(request.url).searchParams.get("cursor");
-        return cursor
-          ? HttpResponse.json({
-              data: [adoptionRequest({ id: "p2", name: "Carlos Fictício", animal_name: "Mel" })],
-              next_cursor: null,
-            })
-          : HttpResponse.json({ data: [adoptionRequest()], next_cursor: "page-2" });
+      http.get(url("/ongs/ong-aurora/adoption-requests"), () => {
+        listCalls.push("list");
+        return HttpResponse.json({ data: [adoptionRequest()], next_cursor: null, total: 1 });
       }),
+      http.get(url("/ongs/ong-aurora/adoption-requests/p2"), () =>
+        HttpResponse.json({
+          data: adoptionRequest({ id: "p2", name: "Carlos Fictício", animal_name: "Mel" }),
+        }),
+      ),
       http.get(url("/ongs/ong-aurora/animals/a1"), () =>
         HttpResponse.json({ data: animal({ name: "Mel", sex: "female" }) }),
       ),
@@ -164,6 +195,7 @@ describe("fila de interessados", () => {
 
     expect(await screen.findByRole("heading", { name: "Carlos Fictício" })).toBeVisible();
     expect(await screen.findByText(/Mel · Cachorro/)).toBeVisible();
+    expect(listCalls).toEqual([]);
 
     await user.selectOptions(screen.getByLabelText("Situação"), "approved");
     await user.click(screen.getByRole("button", { name: "Salvar" }));
@@ -172,12 +204,8 @@ describe("fila de interessados", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("Mel já foi adotada");
   });
 
-  it("mostra não encontrado quando o id não está em nenhuma página", async () => {
-    server.use(
-      http.get(url("/ongs/ong-aurora/adoption-requests"), () =>
-        HttpResponse.json({ data: [], next_cursor: null }),
-      ),
-    );
+  it("mostra não encontrado quando a API responde 404 para o id", async () => {
+    server.use(http.get(url("/ongs/ong-aurora/adoption-requests/inexistente"), () => problem(404)));
     renderInOng(<RequestPage />, {}, { id: "inexistente" });
 
     expect(await screen.findByRole("heading", { name: "Não encontrado" })).toBeVisible();

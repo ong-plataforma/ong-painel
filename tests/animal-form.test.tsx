@@ -221,10 +221,13 @@ describe("cadastro de animal", () => {
     await user.clear(name);
     await user.type(name, "Paçoca");
     expect(send).toBeDisabled();
-    expect(screen.queryByText("Salve as mudanças antes de enviar.")).not.toBeInTheDocument();
+    // Sem texto visível; o motivo vai para leitor de tela pela descrição do botão.
+    expect(send).toHaveAccessibleDescription("Salve as mudanças antes de enviar.");
+    expect(screen.queryByText("Salve as mudanças antes de enviar.")).toHaveClass("sr-only");
 
     await user.click(screen.getByRole("button", { name: "Salvar" }));
     await waitFor(() => expect(send).toBeEnabled());
+    expect(send).not.toHaveAttribute("aria-describedby");
   });
 
   it("envia só o que cabe e lista cada arquivo que sobrou", async () => {

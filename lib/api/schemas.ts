@@ -149,6 +149,11 @@ export const page = <T>(item: z.ZodType<T>) =>
 /** A lista de animais também traz o total do filtro, somando todas as páginas. */
 export const animalPageSchema = page(animalSchema).extend({ total: z.number().int().min(0) });
 
+/** A fila de pedidos traz o total do filtro, como a lista de animais. */
+export const adoptionRequestPageSchema = page(adoptionRequestSchema).extend({
+  total: z.number().int().min(0),
+});
+
 export type Member = z.infer<typeof memberSchema>;
 export type Invitation = z.infer<typeof invitationSchema>;
 export type InvitationInfo = z.infer<typeof invitationInfoSchema>;

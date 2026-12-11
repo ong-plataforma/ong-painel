@@ -16,8 +16,7 @@ import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Select, Textarea } from "@/components/ui/input";
 import { errorText, useAction } from "@/lib/action";
-import { api } from "@/lib/api/client";
-import { findInList } from "@/lib/api/list";
+import { ApiError, api } from "@/lib/api/client";
 import {
   adoptionRequestSchema,
   animalSchema,
@@ -33,11 +32,11 @@ export default function RequestPage() {
   const { slug } = useOng();
   const { id } = useParams<{ id: string }>();
   const base = `/ongs/${slug}/adoption-requests`;
-  // ponytail: o contrato não tem GET de um pedido, então a fila é lida página a
-  // página até achar o id. Com `GET /adoption-requests/{id}` na API, vira uma chamada.
+  // Um GET pelo id: a fila não é lida para achar um pedido, e os outros nomes ficam fora.
   const { data, error, mutate } = useSWR(["adoption-request", base, id], () =>
-    findInList(base, adoptionRequestSchema, id),
+    api(`${base}/${id}`, envelope(adoptionRequestSchema)),
   );
+  const notFound = error instanceof ApiError && error.status === 404;
 
   return (
     <>
@@ -57,7 +56,7 @@ export default function RequestPage() {
           request={data}
           onSaved={(saved) => mutate(saved, { revalidate: false })}
         />
-      ) : data === null ? (
+      ) : notFound ? (
         <NotFoundState href={`/${slug}/interessados`} />
       ) : (
         <Pending

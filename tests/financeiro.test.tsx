@@ -87,6 +87,47 @@ describe("campanhas", () => {
     ]);
   });
 
+  it("na edição, arrecadado apagado mantém o valor atual em vez de zerar", async () => {
+    const bodies: unknown[] = [];
+    server.use(
+      csrf,
+      http.get(url("/ongs/ong-aurora/campaigns"), () => HttpResponse.json({ data: [campaign()] })),
+      http.patch(url("/ongs/ong-aurora/campaigns/c1"), async ({ request }) => {
+        bodies.push(await request.json());
+        return HttpResponse.json({ data: campaign() });
+      }),
+    );
+    const { user } = renderInOng(<CampaignsPage />, { role: "finance" });
+
+    await user.click(await screen.findByRole("button", { name: /Editar ?Ração/ }));
+    await user.clear(screen.getByLabelText("Arrecadado (R$)"));
+    await user.click(screen.getByRole("button", { name: "Salvar campanha" }));
+
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0]).toMatchObject({ raised_cents: 125000 });
+  });
+
+  it("na criação, arrecadado vazio envia zero", async () => {
+    const bodies: unknown[] = [];
+    server.use(
+      csrf,
+      http.get(url("/ongs/ong-aurora/campaigns"), () => HttpResponse.json({ data: [] })),
+      http.post(url("/ongs/ong-aurora/campaigns"), async ({ request }) => {
+        bodies.push(await request.json());
+        return HttpResponse.json({ data: campaign() });
+      }),
+    );
+    const { user } = renderInOng(<CampaignsPage />, { role: "finance" });
+
+    await user.click(await screen.findByRole("button", { name: "Nova campanha" }));
+    await user.type(screen.getByLabelText("Título"), "Castração");
+    await user.type(screen.getByLabelText("Meta (R$)"), "1.000,00");
+    await user.click(screen.getByRole("button", { name: "Salvar campanha" }));
+
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0]).toMatchObject({ goal_cents: 100000, raised_cents: 0 });
+  });
+
   it("não cria campanha com meta zero", async () => {
     server.use(http.get(url("/ongs/ong-aurora/campaigns"), () => HttpResponse.json({ data: [] })));
     const { user } = renderInOng(<CampaignsPage />, { role: "finance" });

@@ -31,7 +31,7 @@ Para T04 a T06 vale o desenho aprovado em 2026-12-09 no Figma (quadros de 320 px
 
 ## Interessados e campanhas (#31)
 
-Para T07 (lista com seletor de situação e paginação `Anterior`/`Próxima`; pedido em tela própria `/{slug}/interessados/{id}` sem dado pessoal na URL) e T12 (cartão com Editar, Encerrar/Reativar e Excluir; valor arrecadado atualizado pelo formulário de edição) vale o Figma aprovado. Ainda diferente do Figma: a lista da T07 não mostra o total porque `GET /adoption-requests` não devolve `total`, e a tela do pedido percorre a lista até encontrar o `id` porque o contrato ainda não tem `GET /adoption-requests/{id}`.
+Para T07 (lista com seletor de situação e paginação `Anterior`/`Próxima`; pedido em tela própria `/{slug}/interessados/{id}` sem dado pessoal na URL) e T12 (cartão com Editar, Encerrar/Reativar e Excluir; valor arrecadado atualizado pelo formulário de edição) vale o Figma aprovado. A lista da T07 mostra "X a Y de N pedidos" com o `total` da API, e a tela do pedido lê um só `GET /adoption-requests/{id}` (404 vira "Não encontrado"), sem ler a fila.
 
 ## Titular, convites e marca (#25)
 

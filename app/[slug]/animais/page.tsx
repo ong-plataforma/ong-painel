@@ -136,10 +136,13 @@ export default function AnimalsPage() {
           <AnimalTable animals={animals} slug={slug} />
           <AnimalCards animals={animals} slug={slug} />
           <Pagination
+            // Só com a página da chave atual: enquanto a próxima carrega ou falha, não há resumo.
             summary={
-              animals.length
-                ? `${list.offset + 1} a ${list.offset + animals.length} de ${list.data!.total} animais`
-                : "Nenhum animal nesta página"
+              !list.settled || !list.data
+                ? ""
+                : list.data.data.length
+                  ? `${list.offset + 1} a ${list.offset + list.data.data.length} de ${list.data.total} animais`
+                  : "Nenhum animal nesta página"
             }
             previous={list.previous}
             next={list.next}

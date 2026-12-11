@@ -1367,6 +1367,8 @@ export interface paths {
             "application/json": {
               data: components["schemas"]["AdoptionRequest"][];
               next_cursor: string | null;
+              /** @description Pedidos que atendem ao filtro (status) em todas as páginas do cursor, não só nesta. */
+              total: number;
             };
           };
         };
@@ -1485,7 +1487,25 @@ export interface paths {
       };
       cookie?: never;
     };
-    get?: never;
+    /** Detalhe do pedido (coordinator, care) */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          slug: components["parameters"]["Slug"];
+          id: components["parameters"]["Id"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        200: components["responses"]["AdoptionRequest"];
+        403: components["responses"]["Problem"];
+        404: components["responses"]["Problem"];
+        default: components["responses"]["Problem"];
+      };
+    };
     put?: never;
     post?: never;
     /** Apagar a pedido do titular (coordinator) */
@@ -1534,17 +1554,7 @@ export interface paths {
         };
       };
       responses: {
-        /** @description Pedido */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              data: components["schemas"]["AdoptionRequest"];
-            };
-          };
-        };
+        200: components["responses"]["AdoptionRequest"];
         404: components["responses"]["Problem"];
         default: components["responses"]["Problem"];
       };
@@ -2166,6 +2176,17 @@ export interface components {
       content: {
         "application/json": {
           data: components["schemas"]["Animal"];
+        };
+      };
+    };
+    /** @description Pedido */
+    AdoptionRequest: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": {
+          data: components["schemas"]["AdoptionRequest"];
         };
       };
     };

@@ -191,8 +191,10 @@ function CampaignForm({
     const data = new FormData(form);
     const name = String(data.get("title")).trim();
     const goal = parseMoney(String(data.get("goal_cents")));
-    // Vazio vale zero: campanha que ainda não arrecadou.
-    const raised = parseMoney(String(data.get("raised_cents")).trim() || "0");
+    const typedRaised = String(data.get("raised_cents")).trim();
+    // Vazio na criação vale zero (ainda não arrecadou). Na edição, vazio mantém o valor
+    // atual: apagar o campo por engano não pode zerar o arrecadado.
+    const raised = typedRaised ? parseMoney(typedRaised) : campaign ? campaign.raised_cents : 0;
     const next = {
       title: name ? undefined : "Erro: informe o título",
       goal_cents: goal ? undefined : "Erro: use um valor maior que zero, como 1.250,00",
