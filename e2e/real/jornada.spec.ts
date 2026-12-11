@@ -131,9 +131,9 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
   await check(coord, "real-12-titular");
   const [download] = await Promise.all([
     coord.waitForEvent("download"),
-    coord.getByRole("button", { name: "Exportar dados (JSON)" }).click(),
+    coord.getByRole("button", { name: "Exportar" }).click(),
   ]);
-  expect(download.suggestedFilename()).toMatch(/^interessado-/);
+  expect(download.suggestedFilename()).toBe("dados-do-interessado.pdf");
   await coord.getByRole("button", { name: /^Apagar ?pedido sobre/ }).click();
   await coord.getByRole("button", { name: "Apagar pedido", exact: true }).click();
   await expect(coord.getByText("Os dados deste interessado foram apagados.")).toBeVisible();

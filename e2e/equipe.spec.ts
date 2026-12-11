@@ -27,7 +27,11 @@ test("US-02: convida, cancela, muda perfil e remove", async ({ page }) => {
       invites = [invite];
       return { status: 201, body: { data: invite } };
     },
-    [`DELETE ${base}/invitations/i1`]: () => {
+    [`POST ${base}/invitations/i1/resend`]: () => {
+      invites = [{ ...invites[0], id: "i2" }];
+      return { status: 201, body: { data: invites[0] } };
+    },
+    [`DELETE ${base}/invitations/i2`]: () => {
       invites = [];
       return { status: 204 };
     },
@@ -53,6 +57,9 @@ test("US-02: convida, cancela, muda perfil e remove", async ({ page }) => {
   await page.getByRole("button", { name: "Enviar convite" }).click();
   await expect(page.getByText("Cuidado e saúde · vence em 15/12/2026")).toBeVisible();
   await check(page, "pessoas-convite-pendente");
+  await page.getByRole("button", { name: "Reenviar convite de lia@exemplo.org" }).click();
+  await expect(page.getByText("O link anterior deixou de valer.")).toBeVisible();
+  await check(page, "pessoas-convite-reenviado");
   await page.getByRole("button", { name: "Cancelar convite de lia@exemplo.org" }).click();
   await expect(page.getByText("Nenhum convite esperando resposta.")).toBeVisible();
 

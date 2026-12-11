@@ -55,6 +55,48 @@ describe("pessoas", () => {
   });
 });
 
+describe("reenviar convite", () => {
+  const invite = {
+    id: "i1",
+    email: "lia@exemplo.org",
+    role: "care",
+    expires_at: "2026-12-15T12:00:00Z",
+  };
+
+  beforeEach(() => {
+    server.use(
+      csrf,
+      http.get(url("/auth/me"), () => HttpResponse.json({ data: session() })),
+      http.get(url("/ongs/ong-aurora/members"), () => HttpResponse.json({ data: [member()] })),
+      http.get(url("/ongs/ong-aurora/invitations"), () => HttpResponse.json({ data: [invite] })),
+    );
+  });
+
+  it.each([
+    [201, "Convite reenviado"],
+    [404, "Pessoa ou convite não encontrado"],
+    [409, "Esta pessoa já faz parte da equipe."],
+    [429, "Muitos convites em pouco tempo"],
+  ])("avisa o resultado %i e chama a API uma vez, só com o id", async (status, text) => {
+    const urls: string[] = [];
+    server.use(
+      http.post(url("/ongs/ong-aurora/invitations/i1/resend"), ({ request }) => {
+        urls.push(request.url);
+        return status === 201
+          ? HttpResponse.json({ data: { ...invite, id: "i2" } }, { status })
+          : problem(status, { detail: "Esta pessoa já faz parte da equipe." });
+      }),
+    );
+    const { user } = renderInOng(<TeamPage />);
+
+    await user.dblClick(await screen.findByRole("button", { name: /Reenviar ?convite de lia/ }));
+
+    expect(await screen.findByText(text)).toBeInTheDocument();
+    expect(urls).toHaveLength(1);
+    expect(urls[0]).not.toContain("lia");
+  });
+});
+
 describe("convite", () => {
   const info = (needs_password: boolean) => ({
     data: {

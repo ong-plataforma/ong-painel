@@ -16,6 +16,10 @@ test("US-03: troca a marca e o topo acompanha, com texto legível", async ({ pag
       currentSession = session({ ongs: [membership({ name: ong.name, color: ong.color })] });
       return { body: { data: ong } };
     },
+    [`DELETE ${base}/logo`]: () => {
+      ong = { ...ong, logo_url: null };
+      return { body: { data: ong } };
+    },
     [`POST ${base}/logo`]: () => {
       ong = { ...ong, logo_url: PIXEL };
       return { body: { data: ong } };
@@ -48,6 +52,19 @@ test("US-03: troca a marca e o topo acompanha, com texto legível", async ({ pag
   await expect(page.getByText("Marca salva. O catálogo já usa os novos dados.")).toBeVisible();
   await expect(page.getByRole("banner")).toContainText("ONG Exemplo Horizonte");
   await check(page, "marca-salva");
+
+  await page.getByRole("button", { name: "Apagar logo" }).click();
+  await check(page, "marca-apagar-logo");
+  await page.getByRole("alertdialog").getByRole("button", { name: "Apagar" }).click();
+  await expect(page.getByText("Nenhum logo cadastrado")).toBeVisible();
+  await expect(page.getByRole("main")).toBeFocused();
+
+  await page.getByRole("button", { name: "Apagar WhatsApp" }).click();
+  await check(page, "marca-apagar-whatsapp");
+  await page.getByRole("alertdialog").getByRole("button", { name: "Apagar" }).click();
+  await expect(page.getByLabel("WhatsApp", { exact: true })).toHaveValue("");
+  await expect(page.getByRole("button", { name: "Apagar WhatsApp" })).toHaveCount(0);
+  await check(page, "marca-apagados");
 });
 
 test("US-10: o financeiro troca a chave Pix com confirmação e vê o histórico", async ({ page }) => {
@@ -99,6 +116,10 @@ test("US-11: o financeiro cria, atualiza e encerra uma campanha", async ({ page 
       campaigns = [campaign({ ...(body as object), raised_cents: 0 })];
       return { status: 201, body: { data: campaigns[0] } };
     },
+    [`DELETE ${base}/campaigns/c1`]: () => {
+      campaigns = [];
+      return { status: 204 };
+    },
     [`PATCH ${base}/campaigns/c1`]: (body) => {
       campaigns = [{ ...campaigns[0], ...(body as object) }];
       return { body: { data: campaigns[0] } };
@@ -122,4 +143,10 @@ test("US-11: o financeiro cria, atualiza e encerra uma campanha", async ({ page 
   await expect(page.getByText("Encerrada", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Reativar Ração do inverno" }).click();
   await expect(page.getByText("Ativa", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Excluir Ração do inverno" }).click();
+  await check(page, "campanha-excluir");
+  await page.getByRole("alertdialog").getByRole("button", { name: "Excluir" }).click();
+  await expect(page.getByRole("heading", { name: "Nenhuma campanha" })).toBeVisible();
+  await check(page, "campanha-excluida");
 });

@@ -105,8 +105,8 @@ describe("direitos do titular", () => {
 
     await user.type(screen.getByLabelText("Telefone com DDD"), "(00) 90000-0001");
     await user.click(screen.getByRole("button", { name: "Buscar" }));
-    await user.click(await screen.findByRole("button", { name: "Apagar todos" }));
-    await user.click(screen.getByRole("button", { name: "Apagar 2 pedidos" }));
+    await user.click(await screen.findByRole("button", { name: "Apagar dados" }));
+    await user.click(screen.getByRole("button", { name: "Apagar" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("1 de 2 pedidos apagados.");
     expect(screen.getByText("1 pedido encontrado")).toBeVisible();

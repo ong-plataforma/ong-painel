@@ -4,12 +4,19 @@ import AxeBuilder from "@axe-core/playwright";
 
 const API = "http://localhost:8000";
 
-type Reply = { status?: number; body?: unknown };
+type Reply = {
+  status?: number;
+  body?: unknown;
+  /** Download no lugar de JSON, com o nome que a API põe no `Content-Disposition`. */
+  file?: { contentType: string; name: string; content: string };
+};
 export type Handlers = Record<string, Reply | ((body: unknown) => Reply)>;
 
 const cors = {
   "access-control-allow-origin": "http://localhost:3000",
   "access-control-allow-credentials": "true",
+  // Como na API: sem isto o navegador esconde o nome do arquivo.
+  "access-control-expose-headers": "Content-Disposition",
 };
 
 /**
@@ -31,10 +38,21 @@ export async function mockApi(page: Page, handlers: Handlers): Promise<void> {
     if (!handler) throw new Error(`Rota sem simulação: ${key}`);
 
     const contentType = request.headers()["content-type"] ?? "";
-    const { status = 200, body } =
-      typeof handler === "function"
-        ? handler(contentType.includes("json") ? request.postDataJSON() : null)
-        : handler;
+    const {
+      status = 200,
+      body,
+      file,
+    } = typeof handler === "function"
+      ? handler(contentType.includes("json") ? request.postDataJSON() : null)
+      : handler;
+
+    if (file) {
+      return route.fulfill({
+        headers: { ...cors, "content-disposition": `attachment; filename="${file.name}"` },
+        contentType: file.contentType,
+        body: file.content,
+      });
+    }
 
     return route.fulfill({
       status,

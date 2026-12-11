@@ -91,4 +91,30 @@ describe("campanhas", () => {
       "A meta precisa ser maior que zero.",
     );
   });
+
+  it("exclui só depois de confirmar", async () => {
+    let campaigns = [campaign()];
+    let deletes = 0;
+    server.use(
+      csrf,
+      http.get(url("/ongs/ong-aurora/campaigns"), () => HttpResponse.json({ data: campaigns })),
+      http.delete(url("/ongs/ong-aurora/campaigns/c1"), () => {
+        deletes += 1;
+        campaigns = [];
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const { user } = renderInOng(<CampaignsPage />, { role: "finance" });
+    const trigger = await screen.findByRole("button", { name: /Excluir ?Ração/ });
+
+    await user.click(trigger);
+    await user.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(deletes).toBe(0);
+
+    await user.click(trigger);
+    await user.dblClick(screen.getByRole("button", { name: "Excluir" }));
+
+    expect(await screen.findByText("Nenhuma campanha")).toBeInTheDocument();
+    expect(deletes).toBe(1);
+  });
 });
