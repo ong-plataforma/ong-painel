@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Select, Textarea } from "@/components/ui/input";
-import { errorText, useAction } from "@/lib/action";
+import { failureText, useAction } from "@/lib/action";
 import { ApiError, api } from "@/lib/api/client";
 import {
   adoptionRequestSchema,
@@ -44,7 +44,7 @@ export default function RequestPage() {
       <DocumentTitle title="Pedido" />
       <Link
         href={`/${slug}/interessados`}
-        className="inline-flex min-h-11 items-center gap-2 justify-self-start px-4 text-sm font-medium"
+        className="-mb-4 inline-flex min-h-11 items-center gap-2 justify-self-start px-4 text-sm font-medium"
       >
         <ArrowLeft aria-hidden="true" size={16} />
         Interessados
@@ -62,7 +62,7 @@ export default function RequestPage() {
         <Pending
           error={error}
           loadingLabel="Carregando o pedido"
-          errorTitle="Não foi possível carregar o pedido."
+          errorTitle="Não foi possível carregar o pedido"
           onRetry={() => mutate()}
         />
       )}
@@ -115,7 +115,7 @@ function Request({
     <>
       <div className="grid min-w-0 justify-items-start gap-2 break-words">
         <h1 className="max-w-full text-2xl font-semibold">{request.name}</h1>
-        <Badge tone={ADOPTION_REQUEST_STATUS[request.status].tone} dot>
+        <Badge tone={ADOPTION_REQUEST_STATUS[request.status].tone}>
           {ADOPTION_REQUEST_STATUS[request.status].label}
         </Badge>
         <p className="text-muted">Pedido feito {timeAgo(request.created_at)}.</p>
@@ -128,7 +128,7 @@ function Request({
         action.error &&
         !noteError && (
           <Alert tone="danger" title="Não foi possível salvar">
-            <p>{errorText(action.error)}</p>
+            <p>{failureText(action.error, "Verifique a conexão e tente de novo.")}</p>
           </Alert>
         )
       )}

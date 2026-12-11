@@ -33,7 +33,7 @@
   --on-danger: #ffffff;
   --info: #1d4ed8;
   --info-soft: #eff6ff;
-  --overlay: rgb(10 10 10 / 0.5);
+  --overlay: rgb(10 10 10 / 0.6);
 
   /* Movimento (ADR-0009). */
   --motion-fast: 150ms;
@@ -113,7 +113,7 @@
   --on-danger: #ffffff;
   --info: #1d4ed8;
   --info-soft: #eff6ff;
-  --overlay: rgb(10 10 10 / 0.5);
+  --overlay: rgb(10 10 10 / 0.6);
   color-scheme: light;
   --background: #fafafa;
   --surface: #ffffff;
@@ -200,6 +200,9 @@
   --color-neutral-soft: var(--neutral-soft);
   --color-overlay: var(--overlay);
   --radius-box: 12px;
+  /* Entreletra dos estilos de texto Title e Heading do Figma. */
+  --text-2xl--letter-spacing: -0.4px;
+  --text-lg--letter-spacing: -0.2px;
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
@@ -208,6 +211,8 @@
   body {
     background: var(--background);
     color: var(--foreground);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
   }
 
   /* O foco rolado até a borda não pode ficar sob o aviso temporário. */

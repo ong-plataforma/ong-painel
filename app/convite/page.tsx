@@ -7,13 +7,13 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import { Pending } from "@/components/data-list";
-import { NewPasswordFields } from "@/components/password-fields";
+import { NewPasswordFields, PasswordInput } from "@/components/password-fields";
 import { DocumentTitle, SignedOut } from "@/components/states";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { errorText, useAction } from "@/lib/action";
+import { failureText, useAction } from "@/lib/action";
 import { api, ApiError, apiVoid } from "@/lib/api/client";
 import { envelope, invitationInfoSchema, type InvitationInfo } from "@/lib/api/schemas";
 import { checkNewPassword, type NewPasswordErrors } from "@/lib/password";
@@ -46,7 +46,7 @@ export default function InvitationPage() {
   const invalid = token === "" || (error instanceof ApiError && [404, 422].includes(error.status));
 
   return (
-    <SignedOut brand={data?.ong_name}>
+    <SignedOut brand={data}>
       <DocumentTitle title="Convite" />
       {invalid ? (
         <>
@@ -70,7 +70,7 @@ export default function InvitationPage() {
           <Pending
             error={error}
             loadingLabel="Conferindo o convite"
-            errorTitle="Não foi possível conferir o convite."
+            errorTitle="Não foi possível conferir o convite"
             onRetry={() => mutate()}
           />
         </>
@@ -81,7 +81,7 @@ export default function InvitationPage() {
 
 function Accept({ info, token }: { info: InvitationInfo; token: string }) {
   const router = useRouter();
-  const { login } = useAuthActions();
+  const { login, renew } = useAuthActions();
   const action = useAction();
   const [errors, setErrors] = useState<NewPasswordErrors & { name?: string }>({});
   const [password, setPassword] = useState("");
@@ -111,18 +111,37 @@ function Accept({ info, token }: { info: InvitationInfo; token: string }) {
       }
     }
 
-    await action.run(async () => {
-      await apiVoid("/auth/invitations/accept", {
-        method: "POST",
-        body: info.needs_password ? { token, name, password } : { token },
-      });
-      if (info.needs_password) {
-        await login(info.email, password);
-        router.replace("/");
-      } else {
-        toast.success("Convite aceito. Entre com a sua senha.");
-        router.replace("/entrar");
+    const current = String(data.get("current") ?? "");
+    if (!info.needs_password) {
+      setErrors({ password: current ? undefined : "Erro: informe sua senha." });
+      if (!current) {
+        form.querySelector<HTMLInputElement>("[name=current]")?.focus();
+        return;
       }
+    }
+
+    await action.run(async () => {
+      const accept = (body: Record<string, unknown>) =>
+        apiVoid("/auth/invitations/accept", { method: "POST", body });
+      if (info.needs_password) {
+        await accept({ token, name, password });
+        await login(info.email, password);
+      } else {
+        // Entra antes de aceitar: senha errada não gasta o convite.
+        await login(info.email, current);
+        try {
+          await accept({ token });
+        } catch {
+          // Já entrou: parar na tela de erro deixaria a pessoa logada sem saída.
+          toast.error(
+            "Você entrou, mas o convite não foi aceito. Ele pode ter vencido ou já ter sido usado.",
+          );
+          router.replace("/");
+          return;
+        }
+        await renew();
+      }
+      router.replace("/");
     });
   }
 
@@ -139,7 +158,7 @@ function Accept({ info, token }: { info: InvitationInfo; token: string }) {
       </div>
       {action.error && !nameError && !passwordError && (
         <Alert tone="danger" title="Não foi possível aceitar o convite">
-          <p>{errorText(action.error)}</p>
+          <p>{failureText(action.error, "Verifique a internet e tente de novo.")}</p>
         </Alert>
       )}
       <form method="post" noValidate onSubmit={accept} className="grid grid-cols-1 gap-4">
@@ -169,11 +188,16 @@ function Accept({ info, token }: { info: InvitationInfo; token: string }) {
         ) : (
           <>
             <Alert tone="info" title="Já existe uma conta com este e-mail">
-              <p>Aceite o convite e entre com a sua senha.</p>
+              <p>Entre com a senha atual para aceitar o convite.</p>
             </Alert>
             <Field label="E-mail">
               {(control) => (
                 <Input {...control} type="email" value={info.email} disabled readOnly />
+              )}
+            </Field>
+            <Field label="Senha" error={errors.password}>
+              {(control) => (
+                <PasswordInput {...control} name="current" autoComplete="current-password" />
               )}
             </Field>
           </>
@@ -181,10 +205,10 @@ function Accept({ info, token }: { info: InvitationInfo; token: string }) {
         <Button
           type="submit"
           block
-          loading={action.busy && (info.needs_password ? "Criando conta…" : "Aceitando…")}
+          loading={action.busy && (info.needs_password ? "Criando conta…" : "Entrando…")}
         >
           <LogIn aria-hidden="true" size={16} />
-          {info.needs_password ? "Criar conta e entrar" : "Aceitar convite"}
+          {info.needs_password ? "Criar conta e entrar" : "Entrar e aceitar"}
         </Button>
       </form>
     </>

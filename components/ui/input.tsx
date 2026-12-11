@@ -1,17 +1,35 @@
 import { cn } from "@/lib/cn";
 
-// 16 px nos campos para o iOS não ampliar a tela.
+// 14 px como no Figma a partir de `sm`; no telefone 16 px, porque abaixo disso o
+// iOS Safari amplia a tela ao focar o campo.
 const control =
-  "min-h-11 w-full rounded-box border border-border-strong bg-surface px-3 py-2 text-base text-foreground disabled:bg-border disabled:text-muted aria-invalid:border-2 aria-invalid:border-danger";
+  "min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3 py-2 text-base text-foreground sm:text-sm disabled:bg-neutral-soft disabled:text-muted disabled:opacity-60 aria-invalid:border-2 aria-invalid:border-danger";
 
 export function Input({ className, ...props }: React.ComponentProps<"input">) {
   return <input className={cn(control, className)} {...props} />;
 }
 
 export function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
-  return <textarea className={cn(control, "min-h-24 resize-y", className)} {...props} />;
+  return (
+    <textarea
+      className={cn(control, "field-sizing-content min-h-28 resize-y", className)}
+      {...props}
+    />
+  );
 }
 
+// Select nativo (teclado, leitor de tela e seletor do celular), desenhado como
+// a caixa do Figma: sem a seta do sistema e com um triângulo à direita.
 export function Select({ className, ...props }: React.ComponentProps<"select">) {
-  return <select className={cn(control, className)} {...props} />;
+  return (
+    <div className="relative w-full">
+      <select className={cn(control, "appearance-none pr-9", className)} {...props} />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-muted"
+      >
+        ▾
+      </span>
+    </div>
+  );
 }

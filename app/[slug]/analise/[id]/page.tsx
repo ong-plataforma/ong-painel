@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, Undo2 } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { AnimalPending } from "@/components/animal-pending";
@@ -25,7 +26,7 @@ export default function ReviewPage() {
   const { slug } = useOng();
   const path = `/ongs/${slug}/animals/${encodeURIComponent(id)}`;
   const { data: animal, error, mutate } = useApi(path, schema);
-  const back = { href: `/${slug}/analise`, label: "Voltar para análise" };
+  const back = { href: `/${slug}/analise`, label: "Análise" };
 
   if (!animal || (error instanceof ApiError && error.status === 404)) {
     return <AnimalPending error={error} back={back} onRetry={() => mutate()} />;
@@ -114,29 +115,29 @@ function Review({
       </PageHeader>
 
       {decided === "published" && (
-        <Alert tone="success" title="Animal publicado.">
+        <Alert tone="success" title="Animal publicado">
           {animal.status !== "adopted" && <p>Ele já aparece no catálogo.</p>}
         </Alert>
       )}
       {decided === "returned" && (
-        <Alert tone="success" title="Animal devolvido.">
+        <Alert tone="success" title="Animal devolvido">
           <p>Voltou para rascunho, com o motivo.</p>
         </Alert>
       )}
       {open && (changed || outdated) && (
-        <Alert tone="warning" title="O animal mudou.">
+        <Alert tone="warning" title="O animal mudou">
           <p>Confira de novo antes de publicar.</p>
         </Alert>
       )}
       {!open && !decided && (
-        <Alert tone="danger" title="Este animal já não está em análise.">
+        <Alert tone="danger" title="Este animal já não está em análise">
           <p>Outra pessoa publicou ou devolveu antes.</p>
         </Alert>
       )}
 
       <Card>
         <h2 className="text-lg font-semibold">Dados</h2>
-        <div className="grid gap-2 break-words whitespace-pre-line text-muted">
+        <div className="grid gap-4 break-words whitespace-pre-line text-muted">
           <p>
             Espécie: {SPECIES[animal.species]} · Sexo: {SEX[animal.sex]} · Porte:{" "}
             {SIZE[animal.size]}
@@ -149,7 +150,7 @@ function Review({
             Saúde: {health.join(", ") || "não informada"} · Necessidades especiais:{" "}
             {animal.special_needs ?? "não informadas"}
           </p>
-          <p>Temperamento e convívio: {animal.temperament ?? "não informado"}</p>
+          <p>Temperamento: {animal.temperament ?? "não informado"}</p>
           <p>História: {animal.story ?? "não informada"}</p>
         </div>
       </Card>
@@ -159,15 +160,16 @@ function Review({
         {animal.photos.length === 0 ? (
           <p className="text-muted">Nenhuma foto.</p>
         ) : (
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <ul className="flex flex-wrap gap-3">
             {animal.photos.map((photo, index) => (
-              <li key={photo.id} className="grid min-w-0 content-start gap-1">
+              <li key={photo.id} className="grid w-28 min-w-0 content-start gap-1">
                 <img
                   src={photo.url}
                   alt={photo.alt ?? `Foto ${index + 1} de ${animal.name}`}
-                  className="aspect-4/3 w-full rounded-box border border-border object-cover"
+                  className="aspect-4/3 w-full rounded-lg object-cover"
                 />
-                <p className="text-sm break-words text-muted">
+                {/* UC012 passo 2: a coordenação confere o texto alternativo e a capa. */}
+                <p className="text-xs break-words text-muted">
                   {photo.is_cover && "Capa · "}
                   {photo.alt ?? "Sem texto alternativo"}
                 </p>
@@ -190,7 +192,9 @@ function Review({
               label="Motivo da devolução"
               help="Quem edita o animal vê este texto."
               error={
-                missing ? "Escreva o motivo da devolução." : sendBack.error?.fieldError("reason")
+                missing
+                  ? "Erro: escreva o motivo da devolução"
+                  : sendBack.error?.fieldError("reason")
               }
             >
               {(control) => (
@@ -208,13 +212,14 @@ function Review({
             </Field>
           </Card>
           {error && <Alert tone="danger" title={errorText(error)} />}
-          <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+          <div className="flex flex-col gap-3 sm:flex-row sm:justify-end sm:gap-2">
             <Button
               variant="secondary"
               disabled={publish.busy}
               loading={sendBack.busy && "Devolvendo…"}
               onClick={returnAnimal}
             >
+              <Undo2 aria-hidden="true" size={16} />
               Devolver
             </Button>
             <Button
@@ -227,6 +232,7 @@ function Review({
                 );
               }}
             >
+              <Check aria-hidden="true" size={16} />
               Publicar
             </Button>
           </div>

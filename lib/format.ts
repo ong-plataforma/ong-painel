@@ -16,10 +16,21 @@ export function formatDateTime(iso: string): string {
 
 const relative = new Intl.RelativeTimeFormat("pt-BR", { numeric: "always" });
 
-/** "há 5 dias"; menos de um dia é "hoje". */
+/** O convite vale 7 dias (ong-api, app/Support/Invitations.php:32); a API só envia expires_at. */
+const INVITATION_DAYS_MS = 7 * 86_400_000;
+
+/** Data de envio do convite: expires_at menos a validade de 7 dias. */
+export function invitationSentAt(expiresAt: string): string {
+  return new Date(new Date(expiresAt).getTime() - INVITATION_DAYS_MS).toISOString();
+}
+
+/** "há 5 dias", a partir de 60 dias "há 3 meses"; menos de um dia é "hoje". */
 export function timeAgo(iso: string, now = Date.now()): string {
   const days = Math.floor((now - new Date(iso).getTime()) / 86_400_000);
-  return days < 1 ? "hoje" : relative.format(-days, "day");
+  if (days < 1) return "hoje";
+  return days < 60
+    ? relative.format(-days, "day")
+    : relative.format(-Math.floor(days / 30), "month");
 }
 
 export function digits(value: string): string {

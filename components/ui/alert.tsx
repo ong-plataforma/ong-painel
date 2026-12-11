@@ -1,10 +1,11 @@
 import { cn } from "@/lib/cn";
 
+// Como no Figma: o tom fica na borda, no fundo e no ícone; o texto é o da página.
 const TONES = {
-  info: "border-info bg-info-soft text-info",
-  success: "border-success bg-success-soft text-success",
-  warning: "border-warning bg-warning-soft text-warning",
-  danger: "border-danger bg-danger-soft text-danger",
+  info: { box: "border-info bg-info-soft", icon: "text-info" },
+  success: { box: "border-success bg-success-soft", icon: "text-success" },
+  warning: { box: "border-warning bg-warning-soft", icon: "text-warning" },
+  danger: { box: "border-danger bg-danger-soft", icon: "text-danger" },
 };
 
 // Cada tom tem o seu ícone, preenchido na cor do tom com o sinal em negativo
@@ -20,14 +21,14 @@ function ToneIcon({ tone }: { tone: keyof typeof TONES }) {
   return (
     <svg
       aria-hidden="true"
-      width={16}
-      height={16}
+      width={20}
+      height={20}
       viewBox="0 0 16 16"
       fill="none"
       strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="mt-0.5"
+      className={cn("mt-0.5", TONES[tone].icon)}
     >
       <circle cx="8" cy="8" r="8" fill="currentColor" stroke="none" />
       <g stroke="var(--background)">{GLYPHS[tone]}</g>
@@ -50,13 +51,13 @@ export function Alert({
     <div
       role={tone === "danger" ? "alert" : "status"}
       className={cn(
-        "grid grid-cols-[1rem_1fr] items-start gap-x-2 gap-y-2 rounded-box border px-4 py-3",
-        TONES[tone],
+        "grid grid-cols-[1.25rem_1fr] items-start gap-x-3 gap-y-1 rounded-box border p-4 text-sm text-foreground",
+        TONES[tone].box,
         className,
       )}
     >
       <ToneIcon tone={tone} />
-      <strong className="min-w-0 break-words">{title}</strong>
+      <strong className="min-w-0 font-medium break-words">{title}</strong>
       {children && <div className="col-start-2 grid justify-items-start gap-2">{children}</div>}
     </div>
   );

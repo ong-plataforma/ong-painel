@@ -50,23 +50,23 @@ test("US-02: convida, cancela, muda perfil e remove", async ({ page }) => {
   });
 
   await page.goto("/ong-aurora/pessoas");
-  await expect(page.getByText("Nenhum convite esperando resposta.")).toBeVisible();
+  await expect(page.getByText("Nenhum convite pendente")).toBeVisible();
   await check(page, "pessoas");
 
   await page.getByRole("button", { name: "Convidar" }).click();
   await page.getByLabel("E-mail").fill("lia@exemplo.org");
   await page.getByRole("button", { name: "Enviar convite" }).click();
-  await expect(page.getByText("Cuidado e saúde · vence em 15/12/2026")).toBeVisible();
+  await expect(page.getByText(/Cuidado e saúde · enviado /)).toBeVisible();
   await check(page, "pessoas-convite-pendente");
   await page.getByRole("button", { name: "Reenviar convite de lia@exemplo.org" }).click();
   await expect(page.getByText("O link anterior deixou de valer.")).toBeVisible();
   await check(page, "pessoas-convite-reenviado");
   await page.getByRole("button", { name: "Cancelar convite de lia@exemplo.org" }).click();
-  await expect(page.getByText("Nenhum convite esperando resposta.")).toBeVisible();
+  await expect(page.getByText("Nenhum convite pendente")).toBeVisible();
 
   await page.getByLabel("Perfil de Marina Exemplo").selectOption("finance");
   await page.getByRole("button", { name: "Salvar perfil de Marina Exemplo" }).click();
-  await expect(page.getByText("Dê o perfil de coordenação a outra pessoa")).toBeVisible();
+  await expect(page.getByText("Dê o perfil Coordenação a outra pessoa")).toBeVisible();
   await check(page, "pessoas-ultima-coordenacao");
 
   await page.getByRole("button", { name: "Remover Rafa Exemplo" }).click();
@@ -87,6 +87,8 @@ test("US-02: o convite abre pelo fragmento, que sai da barra e não vai a lugar 
       body: {
         data: {
           ong_name: "ONG Exemplo Aurora",
+          color: "#0F766E",
+          logo_url: null,
           email: "rafa@exemplo.org",
           role: "care",
           needs_password: true,

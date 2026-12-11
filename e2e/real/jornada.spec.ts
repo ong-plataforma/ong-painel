@@ -47,7 +47,7 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
   await care
     .getByLabel("Escolher fotos")
     .setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: photo });
-  await expect(care.getByText("1 de 10 fotos", { exact: false })).toBeVisible();
+  await expect(care.getByLabel("Texto alternativo da foto 1")).toBeVisible();
   const image = care.getByRole("img", { name: `Foto 1 de ${animalName}` });
   await expect
     .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
@@ -59,9 +59,9 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
 
   // Coordenação, agora em duas ONGs, escolhe uma e publica.
   const coord = await as(browser, `coordinator@${A}.example`);
-  await expect(coord.getByRole("heading", { name: "Qual ONG você vai acessar?" })).toBeVisible();
+  await expect(coord.getByRole("heading", { name: "Escolha a ONG" })).toBeVisible();
   await check(coord, "real-04-escolher-ong");
-  await coord.getByRole("link", { name: "Acessar Patas do Vale" }).click();
+  await coord.getByRole("link", { name: /Patas do Vale/ }).click();
   await coord.getByRole("link", { name: "Análise", exact: true }).click();
   await coord.getByRole("link", { name: new RegExp(animalName) }).click();
   await expect(coord.getByRole("heading", { name: animalName })).toBeVisible();
@@ -101,7 +101,7 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
 
   // Troca de ONG: nada da primeira aparece na segunda.
   await coord.getByRole("link", { name: "Trocar de ONG" }).click();
-  await coord.getByRole("link", { name: "Acessar Lar dos Bigodes" }).click();
+  await coord.getByRole("link", { name: /Lar dos Bigodes/ }).click();
   await expect(coord.getByRole("banner")).toContainText("Lar dos Bigodes");
   await expect(coord.getByRole("table").getByRole("link").first()).toBeVisible();
   await expect(coord.getByText(animalName)).toHaveCount(0);

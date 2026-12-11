@@ -4,8 +4,10 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { AnimalForm } from "@/components/animal-form";
 import { PageHeader } from "@/components/page-header";
+import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api/client";
 import { animalSchema, envelope } from "@/lib/api/schemas";
+import { PUBLICATION } from "@/lib/labels";
 import { useOng } from "@/lib/session/ong";
 
 const schema = envelope(animalSchema);
@@ -17,7 +19,10 @@ export default function NewAnimalPage() {
 
   return (
     <>
-      <PageHeader title="Novo animal" back={{ href: list, label: "Voltar para animais" }}>
+      <PageHeader title="Novo animal" back={{ href: list, label: "Animais" }}>
+        <div>
+          <Badge tone={PUBLICATION.draft.tone}>{PUBLICATION.draft.label}</Badge>
+        </div>
         <p className="text-muted">Cadastre o animal. Ele fica como rascunho até a análise.</p>
       </PageHeader>
       <AnimalForm

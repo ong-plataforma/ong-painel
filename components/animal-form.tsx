@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Alert } from "@/components/ui/alert";
@@ -8,7 +9,7 @@ import { cardClass } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field } from "@/components/ui/field";
 import { Input, Select, Textarea } from "@/components/ui/input";
-import { errorText, useAction } from "@/lib/action";
+import { failureText, useAction } from "@/lib/action";
 import type { Animal, AnimalSex, AnimalSize, AnimalSpecies, AnimalStatus } from "@/lib/api/schemas";
 import { ANIMAL_STATUS, SEX, SIZE, SPECIES } from "@/lib/labels";
 
@@ -34,11 +35,20 @@ export type AnimalChanges = {
 };
 
 const REQUIRED = {
-  name: "Informe o nome.",
-  species: "Escolha a espécie.",
-  sex: "Escolha o sexo.",
-  size: "Escolha o porte.",
+  name: "Erro: informe o nome",
+  species: "Erro: escolha a espécie",
+  sex: "Erro: escolha o sexo",
+  size: "Erro: escolha o porte",
 };
+const REQUIRED_NAMES = { name: "nome", species: "espécie", sex: "sexo", size: "porte" };
+
+/** "Nome e espécie são obrigatórios." */
+function requiredSummary(fields: string[]) {
+  const names = fields.map((field) => REQUIRED_NAMES[field as keyof typeof REQUIRED_NAMES]);
+  const text = new Intl.ListFormat("pt-BR").format(names);
+  const verb = names.length > 1 ? "são obrigatórios" : "é obrigatório";
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)} ${verb}.`;
+}
 
 const options = (labels: Record<string, string>) =>
   Object.entries(labels).map(([value, label]) => (
@@ -142,19 +152,27 @@ export function AnimalForm({
       onChange={(event) =>
         (event.target as Element).getAttribute("type") !== "file" && setDirty(true)
       }
-      className="grid grid-cols-1 gap-4"
+      className="grid max-w-220 grid-cols-1 gap-6"
     >
       {invalid && (
-        <Alert tone="danger" title="Corrija os campos destacados.">
+        <Alert tone="danger" title="Corrija os campos destacados">
+          {missing.length > 0 && <p>{requiredSummary(missing)}</p>}
           {action.error?.fieldError("alt") && <p>{action.error.fieldError("alt")}</p>}
         </Alert>
       )}
 
       <Section title="Dados básicos">
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           <Field label="Nome (obrigatório)" error={error("name")}>
             {(control) => (
-              <Input {...control} name="name" maxLength={80} required defaultValue={animal?.name} />
+              <Input
+                {...control}
+                name="name"
+                maxLength={80}
+                required
+                placeholder="Nome do animal"
+                defaultValue={animal?.name}
+              />
             )}
           </Field>
           <Field label="Espécie (obrigatório)" error={error("species")}>
@@ -203,7 +221,7 @@ export function AnimalForm({
       </Section>
 
       <Section title="Saúde">
-        <div className="grid md:grid-cols-2 md:gap-3">
+        <div className="grid gap-4 md:grid-cols-2">
           <Checkbox label="Castrado" name="neutered" defaultChecked={animal?.neutered === true} />
           <Checkbox
             label="Vacinado"
@@ -253,16 +271,20 @@ export function AnimalForm({
 
       {notice}
       {action.error && !invalid && (
-        <Alert tone="danger" title="Não foi possível salvar.">
-          <p>{errorText(action.error)}</p>
+        <Alert tone="danger" title="Não foi possível salvar">
+          <p>
+            {failureText(action.error, "O animal e as fotos não foram gravados. Tente de novo.")}
+          </p>
         </Alert>
       )}
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-end sm:gap-2">
         <Link href={cancelHref} className={buttonVariants({ variant: "secondary" })}>
+          <X aria-hidden="true" size={16} />
           Cancelar
         </Link>
         {actions?.(dirty)}
         <Button type="submit" loading={action.busy && "Salvando…"}>
+          <Check aria-hidden="true" size={16} />
           Salvar
         </Button>
       </div>

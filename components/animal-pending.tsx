@@ -19,7 +19,7 @@ export function AnimalPending({
     return (
       <>
         <DocumentTitle title="Animal não encontrado" />
-        <Alert tone="danger" title="Animal não encontrado.">
+        <Alert tone="danger" title="Animal não encontrado">
           <p>Ele pode ter sido apagado.</p>
           <Link href={back.href} className={buttonVariants({ variant: "secondary" })}>
             {back.label}
@@ -32,7 +32,7 @@ export function AnimalPending({
     <>
       <DocumentTitle title="Animal" />
       {error ? (
-        <ErrorState title="Não foi possível carregar o animal." onRetry={onRetry} />
+        <ErrorState title="Não foi possível carregar o animal" onRetry={onRetry} />
       ) : (
         <Loading label="Carregando o animal" />
       )}

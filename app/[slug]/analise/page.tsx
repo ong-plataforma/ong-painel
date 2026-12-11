@@ -23,7 +23,7 @@ export default function ReviewListPage() {
       <DataList
         list={list}
         loadingLabel="Carregando animais em análise"
-        errorTitle="Não foi possível carregar a análise."
+        errorTitle="Não foi possível carregar a análise"
         empty={
           <Card className="justify-items-center px-4 py-12 text-center">
             <h2 className="text-xl font-semibold">Nenhum animal em análise</h2>
@@ -38,8 +38,8 @@ export default function ReviewListPage() {
           >
             <AnimalThumb photo={animal.photos[0]} name={animal.name} />
             <span className="grid min-w-0 justify-items-start gap-1 break-words">
-              <strong className="max-w-full">{animal.name}</strong>
-              <span className="text-sm text-muted">
+              <span className="max-w-full font-medium">{animal.name}</span>
+              <span className="text-xs text-muted">
                 {[SPECIES[animal.species], animal.approximate_age].filter(Boolean).join(" · ")}
               </span>
               <Badge tone={PUBLICATION.review.tone}>{PUBLICATION.review.label}</Badge>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useRouter, useParams } from "next/navigation";
+import { Send } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 import { AnimalForm, type AnimalChanges } from "@/components/animal-form";
@@ -30,7 +31,7 @@ export default function AnimalPage() {
     return (
       <AnimalPending
         error={error}
-        back={{ href: `/${slug}/animais`, label: "Voltar para animais" }}
+        back={{ href: `/${slug}/animais`, label: "Animais" }}
         onRetry={() => mutate()}
       />
     );
@@ -96,7 +97,7 @@ function Editor({
     <>
       <PageHeader
         title="Editar animal"
-        back={{ href: list, label: "Voltar para animais" }}
+        back={{ href: list, label: "Animais" }}
         actions={
           draft && (
             <ConfirmDialog
@@ -107,7 +108,13 @@ function Editor({
               loadingLabel="Apagando…"
               destructive
               onConfirm={async () => {
-                await apiVoid(path, { method: "DELETE" });
+                try {
+                  await apiVoid(path, { method: "DELETE" });
+                } catch (error) {
+                  // Outra pessoa já enviou para análise: recarrega o estado atual.
+                  if (error instanceof ApiError && error.status === 409) await onStale();
+                  throw error;
+                }
                 toast.success("Rascunho apagado.");
                 router.replace(list);
               }}
@@ -115,7 +122,6 @@ function Editor({
           )
         }
       >
-        <p className="font-semibold break-words">{animal.name}</p>
         <div>
           <Badge tone={PUBLICATION[animal.publication].tone}>
             {PUBLICATION[animal.publication].label}
@@ -127,15 +133,17 @@ function Editor({
       </PageHeader>
 
       {isAnimalChanged(submit.error) ? (
-        <Alert tone="danger" title="Este animal mudou.">
+        <Alert tone="danger" title="Este animal mudou" className="max-w-220">
           <p>Outra pessoa alterou o cadastro. Confira os dados antes de enviar.</p>
         </Alert>
       ) : (
-        submit.error && <Alert tone="danger" title={errorText(submit.error)} />
+        submit.error && (
+          <Alert tone="danger" title={errorText(submit.error)} className="max-w-220" />
+        )
       )}
       {draft && animal.return_reason && (
-        <Alert tone="warning" title="Devolvido pela coordenação">
-          <p>Motivo: {animal.return_reason}</p>
+        <Alert tone="warning" title="Devolvido pela coordenação" className="max-w-220">
+          <p>{animal.return_reason}</p>
         </Alert>
       )}
 
@@ -147,7 +155,7 @@ function Editor({
         notice={
           animal.publication === "published" &&
           !coordinator && (
-            <Alert tone="warning" title="Salvar tira o animal do catálogo.">
+            <Alert tone="warning" title="Salvar tira o animal do catálogo">
               <p>Ele volta a aparecer depois de uma nova análise.</p>
             </Alert>
           )
@@ -173,6 +181,7 @@ function Editor({
                 })
               }
             >
+              <Send aria-hidden="true" size={16} />
               Enviar para análise
             </Button>
             {dirty && (

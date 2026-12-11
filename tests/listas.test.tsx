@@ -244,7 +244,7 @@ describe("direitos do titular", () => {
     await user.click(screen.getByRole("button", { name: "Buscar" }));
 
     expect(screen.getByLabelText("Telefone do titular")).toHaveAccessibleDescription(
-      /Informe DDD e número\./,
+      /Erro: informe DDD e número/,
     );
   });
 });

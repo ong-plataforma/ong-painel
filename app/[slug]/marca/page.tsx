@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ImagePlus, RefreshCw, Trash2 } from "lucide-react";
+import { Check, Image as ImageIcon, RefreshCw, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
@@ -8,7 +8,8 @@ import { Pending } from "@/components/data-list";
 import { PageHeader } from "@/components/page-header";
 import { Alert } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, cardClass } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -16,7 +17,8 @@ import { errorText, useAction } from "@/lib/action";
 import { api } from "@/lib/api/client";
 import { useApi } from "@/lib/api/list";
 import { envelope, ongSchema, type Ong } from "@/lib/api/schemas";
-import { brandStyle, DEFAULT_ACCENT, safeColor } from "@/lib/contraste";
+import { cn } from "@/lib/cn";
+import { brandStyle, DEFAULT_ACCENT } from "@/lib/contraste";
 import { useOng } from "@/lib/session/ong";
 
 const schema = envelope(ongSchema);
@@ -39,7 +41,7 @@ export default function BrandPage() {
         <Pending
           error={error}
           loadingLabel="Carregando a marca"
-          errorTitle="Não foi possível carregar os dados da ONG."
+          errorTitle="Não foi possível carregar os dados da ONG"
           onRetry={() => mutate()}
         />
       )}
@@ -65,29 +67,28 @@ function ThemePreview({
     <div
       style={style}
       data-testid={testId}
-      className={`${theme} ong-brand grid content-start gap-3 rounded-box border border-border bg-background p-4 text-foreground`}
+      className={`${theme} ong-brand rounded-box bg-background p-4 text-foreground`}
     >
-      <h3 className="text-base font-semibold">{label}</h3>
-      <span className="inline-flex w-fit items-center gap-2 rounded-box border border-success bg-success-soft px-2.5 py-0.5 text-sm font-medium text-success">
-        <span aria-hidden="true" className="size-2 rounded-full bg-success" />
-        Disponível
-      </span>
-      <span className="inline-flex min-h-11 items-center justify-center rounded-box border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground">
-        Quero adotar
-      </span>
-      <span className="inline-flex min-h-11 items-center justify-center rounded-box border border-border-strong bg-surface px-4 text-sm font-semibold text-foreground">
-        Compartilhar
-      </span>
-      <div className="grid gap-1">
-        <span className="text-sm font-semibold">E-mail</span>
-        <span className="rounded-box border-2 border-danger bg-surface px-3 py-2 text-sm text-muted">
-          nome@
+      <div className="grid content-start gap-4 rounded-box border border-border bg-surface p-6">
+        <h3 className="text-lg font-semibold">{label}</h3>
+        <div>
+          <Badge tone="success">Disponível</Badge>
+        </div>
+        <span className={cn(buttonVariants(), "cursor-default")}>Quero adotar</span>
+        <span className={cn(buttonVariants({ variant: "secondary" }), "cursor-default")}>
+          Compartilhar
         </span>
-        <span className="text-sm text-danger">Erro: informe um e-mail válido</span>
+        <div className="grid gap-1">
+          <span className="font-medium">E-mail</span>
+          <span className="flex min-h-11 items-center rounded-lg border-2 border-danger px-3 text-muted">
+            nome@
+          </span>
+          <span className="text-xs text-danger">Erro: informe um e-mail válido</span>
+        </div>
+        <span className="flex min-h-11 items-center pl-4 font-medium text-accent-text">
+          Ver todos os animais
+        </span>
       </div>
-      <span className="justify-self-center text-sm font-semibold text-accent-text">
-        Ver todos os animais
-      </span>
     </div>
   );
 }
@@ -104,6 +105,12 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
   const logoInput = useRef<HTMLInputElement>(null);
   // Controlado: depois de apagar, o número antigo não pode ficar no campo e voltar no próximo Salvar.
   const [phone, setPhone] = useState(ong.whatsapp ?? "");
+  const [privacyEmail, setPrivacyEmail] = useState(ong.privacy_email ?? "");
+  const changed =
+    name !== ong.name ||
+    color.toLowerCase() !== ong.color.toLowerCase() ||
+    phone !== (ong.whatsapp ?? "") ||
+    privacyEmail !== (ong.privacy_email ?? "");
 
   /** Apagar vale na hora, sem levar junto o que ainda não foi salvo no formulário. */
   async function erased(next: Ong, message: string) {
@@ -118,7 +125,9 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
     event.target.value = "";
     if (!file) return;
     if (!TYPES.includes(file.type) || file.size > 5 * 1024 * 1024) {
-      setLogoError("Use JPG, PNG ou WebP de até 5 MB.");
+      setLogoError(
+        TYPES.includes(file.type) ? "Envie uma imagem de até 5 MB." : "Envie uma imagem.",
+      );
       return;
     }
     setLogoError(null);
@@ -135,21 +144,20 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
-    const data = new FormData(form);
     const whatsapp = phone.trim();
-    const email = String(data.get("privacy_email")).trim();
+    const email = privacyEmail.trim();
 
     const next: Errors = {
-      name: name.trim() ? undefined : "Informe o nome da ONG.",
-      color: /^#[0-9a-fA-F]{6}$/.test(color) ? undefined : "Use o formato #RRGGBB.",
+      name: name.trim() ? undefined : "Erro: informe o nome da ONG",
+      color: /^#[0-9a-fA-F]{6}$/.test(color) ? undefined : "Erro: use o formato #RRGGBB",
       whatsapp: !whatsapp
         ? ong.whatsapp
-          ? "Para tirar o número, use Apagar WhatsApp."
+          ? "Erro: para tirar o número, use Apagar WhatsApp"
           : undefined
         : /^\d{12,13}$/.test(whatsapp)
           ? undefined
-          : "Use de 12 a 13 números, com 55 e DDD.",
-      privacy_email: /^\S+@\S+$/.test(email) ? undefined : "Informe o e-mail de privacidade.",
+          : "Erro: use 12 ou 13 dígitos",
+      privacy_email: /^\S+@\S+$/.test(email) ? undefined : "Erro: informe o e-mail de privacidade",
     };
     setErrors(next);
     setSaved(false);
@@ -178,19 +186,27 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
   }
 
   const error = (field: keyof Errors) => errors[field] ?? action.error?.fieldError(field);
-  const invalid = Object.values(errors).some(Boolean) || action.error?.status === 422;
+  const refusedLogo = logoError ?? (logo.error?.status === 422 ? errorText(logo.error) : null);
 
   return (
     <>
-      {saved && <Alert tone="success" title="Marca salva. O catálogo já usa os novos dados." />}
-      {invalid ? (
-        <Alert tone="danger" title="Confira os campos marcados." />
-      ) : (
-        action.error && <Alert tone="danger" title={errorText(action.error)} />
+      {saved && (
+        <Alert tone="success" title="Marca salva">
+          <p>O catálogo já usa os novos dados.</p>
+        </Alert>
       )}
-      <form method="post" noValidate onSubmit={submit} className="grid gap-4">
+      {action.error && action.error.status !== 422 && (
+        <Alert tone="danger" title={errorText(action.error)} />
+      )}
+      {refusedLogo && (
+        <Alert tone="danger" title="Esse arquivo não serve como logo">
+          <p>{refusedLogo} O logo atual foi mantido.</p>
+        </Alert>
+      )}
+      {logo.error && !refusedLogo && <Alert tone="danger" title={errorText(logo.error)} />}
+      <form method="post" noValidate onSubmit={submit} className="grid gap-6">
         <Card>
-          <h2 className="font-semibold">Dados da ONG</h2>
+          <h2 className="text-lg font-semibold">Dados da ONG</h2>
           <Field label="Nome da ONG" help="Aparece no topo do catálogo." error={error("name")}>
             {(control) => (
               <Input
@@ -214,7 +230,8 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
                 name="privacy_email"
                 type="email"
                 required
-                defaultValue={ong.privacy_email ?? ""}
+                value={privacyEmail}
+                onChange={(e) => setPrivacyEmail(e.target.value)}
               />
             )}
           </Field>
@@ -234,8 +251,8 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
             <ConfirmDialog
               trigger={
                 <Button
-                  variant="secondary"
-                  className="justify-self-start"
+                  variant="outline"
+                  className="sm:justify-self-start"
                   disabled={action.busy || logo.busy}
                 >
                   <Trash2 aria-hidden="true" size={16} />
@@ -261,29 +278,23 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
         </Card>
 
         <Card>
-          <h2 className="font-semibold">Logo</h2>
-          {logoError && (
-            <Alert tone="danger" title="Logo não trocado.">
-              <p>{logoError}</p>
-            </Alert>
-          )}
-          {logo.error && <Alert tone="danger" title={errorText(logo.error)} />}
+          <h2 className="text-lg font-semibold">Logo</h2>
           {ong.logo_url ? (
-            // Coordenação vê qual logo está valendo, antes e depois de trocar ou apagar.
+            // UC007 passo 1: mostra os dados atuais; a coordenação vê qual logo vale.
             <div className="flex items-center gap-3">
               <img
                 src={ong.logo_url}
                 alt="Logo atual da ONG"
-                className="size-12 flex-none rounded-box border border-border object-cover"
+                className="size-12 flex-none rounded-lg border border-border object-cover"
               />
               <span className="text-sm text-muted">Logo atual no catálogo.</span>
             </div>
           ) : (
-            <p className="text-sm text-muted">
-              Nenhum logo cadastrado. O catálogo mostra o nome da ONG.
-            </p>
+            <Alert title="Nenhum logo cadastrado">
+              <p>O catálogo mostra o nome da ONG.</p>
+            </Alert>
           )}
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-2">
             <input
               ref={logoInput}
               type="file"
@@ -299,13 +310,13 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
               disabled={action.busy}
               onClick={() => logoInput.current?.click()}
             >
-              <ImagePlus aria-hidden="true" size={16} />
-              Trocar logo
+              <ImageIcon aria-hidden="true" size={16} />
+              {ong.logo_url ? "Trocar logo" : "Enviar logo"}
             </Button>
             {ong.logo_url && (
               <ConfirmDialog
                 trigger={
-                  <Button variant="secondary" disabled={action.busy || logo.busy}>
+                  <Button variant="outline" disabled={action.busy || logo.busy}>
                     <Trash2 aria-hidden="true" size={16} />
                     Apagar logo
                   </Button>
@@ -331,30 +342,21 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
         </Card>
 
         <Card>
-          <h2 className="font-semibold">Cor</h2>
+          <h2 className="text-lg font-semibold">Cor</h2>
           <Field label="Cor da ONG" help="No formato #RRGGBB." error={error("color")}>
             {(control) => (
-              <div className="flex gap-2">
-                <input
-                  type="color"
-                  aria-label="Escolher cor no seletor"
-                  value={safeColor(color)}
-                  onChange={(e) => setColor(e.target.value)}
-                  className="h-11 w-14 flex-none rounded-box border border-border-strong bg-surface p-1"
-                />
-                <Input
-                  {...control}
-                  name="color"
-                  maxLength={7}
-                  value={color}
-                  onChange={(e) => setColor(e.target.value)}
-                />
-              </div>
+              <Input
+                {...control}
+                name="color"
+                maxLength={7}
+                value={color}
+                onChange={(e) => setColor(e.target.value)}
+              />
             )}
           </Field>
           <Button
-            variant="secondary"
-            className="justify-self-start"
+            variant="outline"
+            className="sm:justify-self-start"
             disabled={color.toLowerCase() === DEFAULT_ACCENT}
             onClick={() => setColor(DEFAULT_ACCENT)}
           >
@@ -364,7 +366,7 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
         </Card>
 
         <section aria-labelledby="previa-titulo" className={cardClass}>
-          <h2 id="previa-titulo" className="font-semibold">
+          <h2 id="previa-titulo" className="text-lg font-semibold">
             Prévia
           </h2>
           <div className="grid gap-3 md:grid-cols-2">
@@ -381,8 +383,8 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
         {/* Com o logo em envio ou exclusão, o PATCH chegaria junto e o cache voltaria com o logo antigo. */}
         <Button
           type="submit"
-          className="justify-self-start"
-          disabled={logo.busy}
+          className="sm:justify-self-start"
+          disabled={logo.busy || !changed}
           loading={action.busy && "Salvando…"}
         >
           <Check aria-hidden="true" size={16} />

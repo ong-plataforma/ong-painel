@@ -112,12 +112,7 @@ function LoginForm() {
         >
           Esqueci minha senha
         </Link>
-        <Button
-          type="submit"
-          block
-          loading={sending && "Entrando…"}
-          disabled={failure === "throttled"}
-        >
+        <Button type="submit" block loading={sending && "Entrando…"}>
           <LogIn aria-hidden="true" size={16} />
           Entrar
         </Button>

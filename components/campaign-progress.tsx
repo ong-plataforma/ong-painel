@@ -11,7 +11,7 @@ export function CampaignProgress({ raised, goal }: { raised: number; goal: numbe
 
   return (
     <>
-      <div className="break-words">
+      <div className="grid gap-1 break-words">
         <p className="text-sm">
           {formatMoney(raised)} de {formatMoney(goal)}
         </p>
@@ -19,7 +19,10 @@ export function CampaignProgress({ raised, goal }: { raised: number; goal: numbe
       </div>
       {/* Decorativa: o texto acima diz o mesmo. */}
       <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-border">
-        <div className="h-full bg-primary" style={{ width: `${Math.min(value, 100)}%` }} />
+        <div
+          className="h-full rounded-full bg-primary"
+          style={{ width: `${Math.min(value, 100)}%` }}
+        />
       </div>
     </>
   );

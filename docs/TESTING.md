@@ -66,6 +66,7 @@ Status: provisório, pendente de revisão (2026-12-08).
 yarn test                      # unitário, componente e integração
 yarn test:e2e                  # Playwright com a API simulada (build + porta 3000)
 E2E_REAL_API=1 yarn test:e2e   # e2e/real/, contra o ong-api local e semeado; fora do CI
+yarn test:matriz               # capturas de todas as telas para comparar com o Figma; fora do CI
 yarn lint && yarn typecheck    # estático
 yarn api:types                 # regenera os tipos a partir de ../ong-api/openapi.yaml
 ```

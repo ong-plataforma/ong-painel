@@ -101,7 +101,7 @@ export default function AnimalsPage() {
         {select("Espécie", "species", "Todas", SPECIES)}
       </div>
       {Boolean(list.error) && (
-        <ErrorState title="Não foi possível carregar os animais." onRetry={list.reload} />
+        <ErrorState title="Não foi possível carregar os animais" onRetry={list.reload} />
       )}
       {!animals ? (
         !list.error && <Loading label="Carregando animais" rows={5} />
@@ -155,11 +155,7 @@ export default function AnimalsPage() {
 
 function StatusBadge({ animal }: { animal: Animal }) {
   const { label, tone } = animalBadge(animal);
-  return (
-    <Badge tone={tone} dot>
-      {label}
-    </Badge>
-  );
+  return <Badge tone={tone}>{label}</Badge>;
 }
 
 /** Do tablet para cima. A linha inteira abre o animal; pelo teclado, o nome é o link. */
@@ -175,7 +171,7 @@ function AnimalTable({ animals, slug }: { animals: Animal[]; slug: string }) {
               <th
                 key={column}
                 scope="col"
-                className={cn("px-4 py-4 font-medium", !index && "w-full")}
+                className={cn("px-4 py-4 font-medium", index ? "min-w-32" : "w-full")}
               >
                 {column}
               </th>

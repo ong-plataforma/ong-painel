@@ -50,7 +50,7 @@ function PasswordRequirements({
   failed: boolean;
 }) {
   return (
-    <ul id={id} aria-label="Requisitos da senha" className="grid gap-1 text-sm">
+    <ul id={id} aria-label="Requisitos da senha" className="grid gap-0.5 text-sm">
       {PASSWORD_RULES.map((rule) => {
         const met = rule.met(password);
         const Icon = met ? CircleCheck : failed ? CircleX : Circle;

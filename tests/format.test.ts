@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { percent } from "@/components/campaign-progress";
-import { formatPhone, formatPixKey, moneyInput, parseMoney, timeAgo } from "@/lib/format";
+import {
+  formatPhone,
+  formatPixKey,
+  invitationSentAt,
+  moneyInput,
+  parseMoney,
+  timeAgo,
+} from "@/lib/format";
 import { animalBadge, animalSummary } from "@/lib/labels";
 import { animal } from "./factories";
 
@@ -20,6 +27,7 @@ describe("formatação", () => {
     expect(timeAgo("2026-12-11T08:00:00Z", now)).toBe("hoje");
     expect(timeAgo("2026-12-10T12:00:00Z", now)).toBe("há 1 dia");
     expect(timeAgo("2026-12-06T12:00:00Z", now)).toBe("há 5 dias");
+    expect(timeAgo("2026-09-10T12:00:00Z", now)).toBe("há 3 meses");
   });
 
   it("mostra o selo de publicação antes de publicado e o status depois", () => {
@@ -70,5 +78,18 @@ describe("dinheiro e Pix", () => {
     expect(formatPixKey("00000000-0000-4000-8000-000000000002")).toBe(
       "00000000-0000-4000-8000-000000000002",
     );
+  });
+});
+
+describe("convite enviado", () => {
+  // O convite vale 7 dias: o envio é expires_at menos 7 dias (Figma T09: "enviado há 2 dias").
+  it("recua 7 dias a partir de expires_at", () => {
+    expect(invitationSentAt("2026-12-15T12:00:00Z")).toBe("2026-12-08T12:00:00.000Z");
+  });
+
+  it("mostra há quantos dias o convite foi enviado", () => {
+    const now = Date.parse("2026-12-11T12:00:00Z");
+    expect(timeAgo(invitationSentAt("2026-12-15T12:00:00Z"), now)).toBe("há 3 dias");
+    expect(timeAgo(invitationSentAt("2026-12-17T12:00:00Z"), now)).toBe("há 1 dia");
   });
 });

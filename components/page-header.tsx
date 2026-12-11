@@ -1,5 +1,8 @@
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { DocumentTitle } from "@/components/states";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 
 export function PageHeader({
   title,
@@ -15,9 +18,13 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <DocumentTitle title={title} />
-      <div className="grid min-w-0 gap-1">
+      <div className={cn("grid min-w-0", back ? "gap-2" : "gap-1")}>
         {back && (
-          <Link href={back.href} className="justify-self-start py-1 text-sm underline">
+          <Link
+            href={back.href}
+            className={cn(buttonVariants({ variant: "ghost" }), "justify-self-start")}
+          >
+            <ArrowLeft aria-hidden="true" size={16} />
             {back.label}
           </Link>
         )}

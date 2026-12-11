@@ -43,7 +43,7 @@ export function DataList<T extends { id: string }>({
   return (
     <>
       {Boolean(list.error) && <ErrorState title={errorTitle} onRetry={list.reload} />}
-      <ul className="grid grid-cols-1 gap-2">
+      <ul className="grid grid-cols-1 gap-6">
         {list.items.map((item) => (
           <li key={item.id}>{children(item)}</li>
         ))}

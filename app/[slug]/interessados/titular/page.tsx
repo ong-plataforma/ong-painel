@@ -15,7 +15,7 @@ import { errorText, useAction } from "@/lib/action";
 import { api, apiFile, apiVoid } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { adoptionRequestSchema, envelope, type AdoptionRequest } from "@/lib/api/schemas";
-import { digits, formatPhone, timeAgo } from "@/lib/format";
+import { digits, timeAgo } from "@/lib/format";
 import { ADOPTION_REQUEST_STATUS } from "@/lib/labels";
 import { useOng } from "@/lib/session/ong";
 
@@ -35,6 +35,15 @@ function download(blob: Blob, filename: string) {
   link.click();
   // Solta o arquivo da memória; na volta seguinte, para o navegador já ter começado a baixar.
   setTimeout(() => URL.revokeObjectURL(url));
+}
+
+function NoRequests({ text }: { text: string }) {
+  return (
+    <Card className="justify-items-center px-4 py-12 text-center">
+      <h2 className="text-xl font-semibold">Nenhum pedido para este telefone</h2>
+      <p className="text-muted">{text}</p>
+    </Card>
+  );
 }
 
 export default function DataSubjectPage() {
@@ -112,50 +121,36 @@ export default function DataSubjectPage() {
       download(file.blob, file.filename ?? `dados-do-interessado.${format}`);
     });
 
-  const fieldError = invalid ? "Informe DDD e número." : search.error?.fieldError("phone");
+  const fieldError = invalid
+    ? digits(phone)
+      ? "Erro: informe DDD e número"
+      : "Erro: informe o telefone"
+    : search.error?.fieldError("phone");
   const items = result?.items ?? [];
   const count = (n: number) => (n === 1 ? "1 pedido" : `${n} pedidos`);
 
   return (
     <>
       <PageHeader title="Titulares">
-        <p className="text-muted">Busque, exporte ou apague os dados de quem pediu adoção.</p>
+        <p className="mt-1 text-muted">Busque, exporte ou apague os dados de quem pediu adoção.</p>
       </PageHeader>
 
-      <form method="post" noValidate onSubmit={submit} className={cardClass}>
-        <h2 className="font-semibold">Buscar por telefone</h2>
-        <Field
-          label="Telefone do titular"
-          help="Com DDD. Só os números são usados."
-          error={fieldError}
-        >
-          {(control) => (
-            <Input
-              {...control}
-              type="tel"
-              inputMode="tel"
-              autoComplete="off"
-              placeholder="(41) 90000-0000"
-              disabled={working}
-              value={phone}
-              onChange={(e) => changePhone(e.target.value)}
-            />
-          )}
-        </Field>
-        <Button
-          type="submit"
-          className="justify-self-start"
-          disabled={working}
-          loading={search.busy && "Buscando…"}
-        >
-          <Search aria-hidden="true" size={16} />
-          Buscar
-        </Button>
-      </form>
-
       {search.error && !fieldError && <Alert tone="danger" title={errorText(search.error)} />}
-      {notice?.erased && <Alert tone="success" title="Os dados deste titular foram apagados." />}
-      {notice && notice.failed > 0 && (
+      {notice?.erased && (
+        <Alert tone="success" title="Dados apagados">
+          <p>
+            {notice.total === 1
+              ? "1 pedido foi removido."
+              : `${notice.total} pedidos foram removidos.`}
+          </p>
+        </Alert>
+      )}
+      {notice && notice.failed > 0 && notice.failed === notice.total && (
+        <Alert tone="danger" title="Não foi possível apagar">
+          <p>Os dados continuam guardados. Tente de novo.</p>
+        </Alert>
+      )}
+      {notice && notice.failed > 0 && notice.failed < notice.total && (
         <Alert
           tone="danger"
           title={`${notice.total - notice.failed} de ${count(notice.total)} apagados.`}
@@ -172,30 +167,69 @@ export default function DataSubjectPage() {
         </Alert>
       )}
 
+      {exportAction.error && (
+        <Alert tone="danger" title="Não foi possível exportar">
+          <p>
+            {/* 4xx não se resolve repetindo: vale o motivo da API. */}
+            {exportAction.error.status >= 400 && exportAction.error.status < 500
+              ? errorText(exportAction.error)
+              : "Tente de novo."}
+          </p>
+        </Alert>
+      )}
+      <form method="post" noValidate onSubmit={submit} className={cardClass}>
+        <h2 className="text-lg font-semibold">Buscar por telefone</h2>
+        <Field
+          label="Telefone do titular"
+          help="Com DDD. Só os números são usados."
+          error={fieldError}
+        >
+          {(control) => (
+            <Input
+              {...control}
+              type="tel"
+              inputMode="tel"
+              autoComplete="off"
+              placeholder="(DDD) número"
+              disabled={working}
+              value={phone}
+              onChange={(e) => changePhone(e.target.value)}
+            />
+          )}
+        </Field>
+        <Button
+          type="submit"
+          className="w-full sm:w-auto sm:justify-self-start"
+          disabled={working}
+          loading={search.busy && "Buscando…"}
+        >
+          <Search aria-hidden="true" size={16} />
+          Buscar
+        </Button>
+      </form>
+
+      {notice?.erased && <NoRequests text="Não há mais dados deste titular na ONG." />}
       {result && !notice?.erased && items.length === 0 && (
-        <Card className="justify-items-center px-4 py-12 text-center">
-          <p>Nenhum pedido com esse telefone nesta ONG.</p>
-        </Card>
+        <NoRequests text="Confira o número e busque de novo." />
       )}
 
       {items.length > 0 && (
         <>
           <section aria-labelledby="pedidos-titulo" className={cardClass}>
-            <h2 id="pedidos-titulo" className="font-semibold">
+            <h2 id="pedidos-titulo" className="text-lg font-semibold">
               {items.length === 1
                 ? "1 pedido deste telefone"
-                : `${items.length} pedidos deste telefone`}{" "}
-              <span className="font-normal text-muted">{formatPhone(result!.phone)}</span>
+                : `${items.length} pedidos deste telefone`}
             </h2>
-            <ul className="grid gap-2">
+            <ul className="grid gap-4">
               {items.map((item) => (
                 <li
                   key={item.id}
-                  className="grid justify-items-start gap-2 rounded-box border border-border bg-surface px-4 py-3"
+                  className="grid justify-items-start gap-1 rounded-box border border-border bg-surface p-3"
                 >
-                  <div className="min-w-0 break-words">
-                    <strong>{item.animal_name}</strong>
-                    <div className="text-sm text-muted">
+                  <div className="grid min-w-0 gap-1 break-words">
+                    <span className="font-medium">{item.animal_name}</span>
+                    <div className="text-xs text-muted">
                       {item.name} · {timeAgo(item.created_at)}
                     </div>
                   </div>
@@ -208,19 +242,9 @@ export default function DataSubjectPage() {
           </section>
 
           <section aria-labelledby="exportar-titulo" className={cardClass}>
-            <h2 id="exportar-titulo" className="font-semibold">
+            <h2 id="exportar-titulo" className="text-lg font-semibold">
               Exportar ou apagar
             </h2>
-            {exportAction.error && (
-              <Alert tone="danger" title="Não foi possível exportar">
-                <p>
-                  {/* 4xx não se resolve repetindo: vale o motivo da API. */}
-                  {exportAction.error.status >= 400 && exportAction.error.status < 500
-                    ? errorText(exportAction.error)
-                    : "Tente de novo."}
-                </p>
-              </Alert>
-            )}
             <Field label="Formato">
               {(control) => (
                 <Select
@@ -240,7 +264,7 @@ export default function DataSubjectPage() {
                 </Select>
               )}
             </Field>
-            <div className="grid justify-items-start gap-2">
+            <div className="grid gap-4 sm:justify-items-start">
               <Button
                 loading={exportAction.busy && "Exportando…"}
                 onClick={() => exportData(result!.phone)}
@@ -256,7 +280,7 @@ export default function DataSubjectPage() {
                   </Button>
                 }
                 title="Apagar os dados deste titular?"
-                description={`Titular ${formatPhone(result!.phone)}: ${items.length === 1 ? "1 pedido será apagado" : `${items.length} pedidos serão apagados`}. Não dá para desfazer. Exporte antes, se o titular pediu uma cópia.`}
+                description={`${items.length === 1 ? "1 pedido será apagado" : `${items.length} pedidos serão apagados`}. Não dá para desfazer.`}
                 confirmLabel="Apagar"
                 loadingLabel="Apagando…"
                 destructive

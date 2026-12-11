@@ -1,7 +1,10 @@
+import { House, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { OngMark } from "@/components/ong-mark";
 import { Card } from "@/components/ui/card";
+import type { InvitationInfo } from "@/lib/api/schemas";
 
 const PRODUCT = "Plataforma de Adoção";
 
@@ -10,7 +13,7 @@ export function DocumentTitle({ title }: { title: string }) {
   return <title>{`${title} · ${PRODUCT}`}</title>;
 }
 
-function PlatformMark({ compact }: { compact?: boolean }) {
+export function PlatformMark({ compact }: { compact?: boolean }) {
   return (
     <div className={compact ? "flex items-center gap-2" : "flex items-center gap-3"}>
       <span
@@ -54,22 +57,22 @@ export function Standalone({ children }: { children: React.ReactNode }) {
 }
 
 /** Telas sem sessão (entrar, convite, senha): marca e título dentro do cartão centrado. */
-export function SignedOut({ brand, children }: { brand?: string; children: React.ReactNode }) {
+export function SignedOut({
+  brand,
+  children,
+}: {
+  brand?: Pick<InvitationInfo, "ong_name" | "color" | "logo_url">;
+  children: React.ReactNode;
+}) {
   return (
     <main className="grid min-h-dvh grid-cols-1 place-content-center justify-items-center px-4 py-6">
       <Card className="w-full max-w-100 gap-4 p-6">
         {brand ? (
           <div className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="grid size-6 flex-none place-items-center rounded-md bg-accent text-xs font-semibold text-accent-foreground"
-            >
-              {brand
-                .replace(/^ONG\s+/i, "")
-                .charAt(0)
-                .toUpperCase()}
+            <OngMark color={brand.color} logoUrl={brand.logo_url} className="size-6" />
+            <span className="min-w-0 truncate text-sm font-medium text-foreground">
+              {brand.ong_name}
             </span>
-            <span className="min-w-0 truncate text-sm font-medium text-foreground">{brand}</span>
           </div>
         ) : (
           <PlatformMark compact />
@@ -82,12 +85,15 @@ export function SignedOut({ brand, children }: { brand?: string; children: React
 
 export function ErrorState({ title, onRetry }: { title: string; onRetry: () => void }) {
   return (
-    <Alert tone="danger" title={title}>
-      <p>Confira a conexão e tente de novo.</p>
-      <Button variant="secondary" onClick={onRetry}>
+    <div className="grid grid-cols-1 gap-6">
+      <Alert tone="danger" title={title}>
+        <p>Verifique a conexão e tente de novo.</p>
+      </Alert>
+      <Button block onClick={onRetry}>
+        <RefreshCw aria-hidden="true" size={16} />
         Tentar de novo
       </Button>
-    </Alert>
+    </div>
   );
 }
 
@@ -95,9 +101,10 @@ function Message({ title, text, href }: { title: string; text: string; href: str
   return (
     <Card className="justify-items-center px-4 py-12 text-center">
       <DocumentTitle title={title} />
-      <h1 className="text-2xl font-semibold">{title}</h1>
+      <h1 className="text-xl font-semibold">{title}</h1>
       <p className="text-muted">{text}</p>
       <Link href={href} className={buttonVariants({ variant: "secondary" })}>
+        <House aria-hidden="true" size={16} />
         Voltar ao início
       </Link>
     </Card>
@@ -106,20 +113,10 @@ function Message({ title, text, href }: { title: string; text: string; href: str
 
 export function NotFoundState({ href = "/" }: { href?: string }) {
   return (
-    <Message
-      title="Não encontrado"
-      text="Este endereço não existe ou não pertence a uma ONG sua."
-      href={href}
-    />
+    <Message title="Não encontrado" text="Esta página não existe ou saiu do ar." href={href} />
   );
 }
 
 export function ForbiddenState({ href }: { href: string }) {
-  return (
-    <Message
-      title="Seu perfil não permite esta área"
-      text="Fale com a coordenação da ONG se precisar de acesso."
-      href={href}
-    />
-  );
+  return <Message title="Acesso negado" text="Seu perfil não permite esta ação." href={href} />;
 }

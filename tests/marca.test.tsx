@@ -41,6 +41,7 @@ describe("marca: apagar", () => {
     await waitFor(() => expect(screen.getByLabelText("WhatsApp")).toHaveValue(""));
     expect(screen.queryByRole("button", { name: "Apagar WhatsApp" })).not.toBeInTheDocument();
 
+    await user.type(screen.getByLabelText("Nome da ONG"), " Nova");
     await user.click(screen.getByRole("button", { name: "Salvar" }));
     await waitFor(() => expect(calls).toHaveLength(2));
     expect(calls[0].body).toEqual({ whatsapp: null });
@@ -73,6 +74,13 @@ describe("marca: apagar", () => {
 });
 
 describe("marca: logo", () => {
+  it("mostra a miniatura do logo atual (UC007 passo 1)", async () => {
+    api({ logo_url: PIXEL });
+    renderInOng(<BrandPage />);
+
+    expect(await screen.findByAltText("Logo atual da ONG")).toHaveAttribute("src", PIXEL);
+  });
+
   function logoInput() {
     return screen.getByLabelText("Logo");
   }
@@ -85,7 +93,7 @@ describe("marca: logo", () => {
     fireEvent.change(logoInput(), {
       target: { files: [new File(["x"], "logo.gif", { type: "image/gif" })] },
     });
-    expect(await screen.findByText("Use JPG, PNG ou WebP de até 5 MB.")).toBeInTheDocument();
+    expect(await screen.findByText("Envie uma imagem. O logo atual foi mantido.")).toBeVisible();
 
     fireEvent.change(logoInput(), {
       target: {
@@ -94,7 +102,9 @@ describe("marca: logo", () => {
         ],
       },
     });
-    expect(screen.getByText("Use JPG, PNG ou WebP de até 5 MB.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Envie uma imagem de até 5 MB. O logo atual foi mantido."),
+    ).toBeVisible();
     expect(calls).toEqual([]);
   });
 
@@ -115,7 +125,8 @@ describe("marca: logo", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Imagem com dimensões não suportadas.",
     );
-    expect(screen.getByAltText("Logo atual da ONG")).toHaveAttribute("src", PIXEL);
+    // O logo atual continua valendo: ainda dá para apagá-lo.
+    expect(screen.getByRole("button", { name: "Apagar logo" })).toBeVisible();
   });
 
   it("desabilita Salvar enquanto o logo está sendo enviado", async () => {
@@ -128,8 +139,8 @@ describe("marca: logo", () => {
         return HttpResponse.json({ data: fullOng({ logo_url: PIXEL }) });
       }),
     );
-    renderInOng(<BrandPage />);
-    await screen.findByLabelText("Nome da ONG");
+    const { user } = renderInOng(<BrandPage />);
+    await user.type(await screen.findByLabelText("Nome da ONG"), " Nova");
 
     fireEvent.change(logoInput(), {
       target: { files: [new File(["x"], "logo.png", { type: "image/png" })] },
@@ -172,9 +183,13 @@ describe("marca: cor e aviso", () => {
     api();
     const { user } = renderInOng(<BrandPage />);
 
-    await user.click(await screen.findByRole("button", { name: "Salvar" }));
+    const save = await screen.findByRole("button", { name: "Salvar" });
+    expect(save).toBeDisabled();
+    await user.type(screen.getByLabelText("Nome da ONG"), " Nova");
+    await user.click(save);
 
-    expect(await screen.findByText("Marca salva. O catálogo já usa os novos dados.")).toBeVisible();
+    expect(await screen.findByText("Marca salva")).toBeVisible();
+    await waitFor(() => expect(save).toBeDisabled());
     expect(screen.getAllByText(/Marca salva/)).toHaveLength(1);
   });
 });

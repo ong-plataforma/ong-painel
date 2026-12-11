@@ -3,7 +3,7 @@ import type { Photo } from "@/lib/api/schemas";
 
 /** Capa do animal em miniatura; sem foto, um quadro vazio. */
 export function AnimalThumb({ photo, name }: { photo?: Photo; name: string }) {
-  const box = "aspect-4/3 w-20 flex-none rounded-box border border-border bg-neutral-soft";
+  const box = "aspect-4/3 w-20 flex-none rounded-lg bg-neutral-soft";
   return photo ? (
     <img
       src={photo.thumbnail_url}

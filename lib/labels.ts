@@ -35,7 +35,7 @@ export const ANIMAL_STATUS: Record<AnimalStatus, string> = {
 
 export const PUBLICATION: Record<PublicationStatus, { label: string; tone: Tone }> = {
   draft: { label: "Rascunho", tone: "neutral" },
-  review: { label: "Em análise", tone: "warning" },
+  review: { label: "Em análise", tone: "info" },
   published: { label: "Publicado", tone: "success" },
 };
 
@@ -49,7 +49,8 @@ const ANIMAL_STATUS_TONE: Record<AnimalStatus, Tone> = {
 export function animalBadge({ publication, status }: Animal): { label: string; tone: Tone } {
   return publication === "published"
     ? { label: ANIMAL_STATUS[status], tone: ANIMAL_STATUS_TONE[status] }
-    : PUBLICATION[publication];
+    : // Na lista, "Em análise" é aviso (T04); nas telas de análise, informação (T06).
+      { ...PUBLICATION[publication], tone: publication === "review" ? "warning" : "neutral" };
 }
 
 export const ADOPTION_REQUEST_STATUS: Record<AdoptionRequestStatus, { label: string; tone: Tone }> =
@@ -57,7 +58,7 @@ export const ADOPTION_REQUEST_STATUS: Record<AdoptionRequestStatus, { label: str
     new: { label: "Novo", tone: "info" },
     contacted: { label: "Em conversa", tone: "warning" },
     approved: { label: "Aprovado", tone: "success" },
-    rejected: { label: "Recusado", tone: "danger" },
+    rejected: { label: "Recusado", tone: "neutral" },
   };
 
 /** "Cão · macho · porte médio · cerca de 2 anos" */

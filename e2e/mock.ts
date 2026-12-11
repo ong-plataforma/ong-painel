@@ -73,6 +73,7 @@ export async function shot(page: Page, name: string): Promise<void> {
 const STRESS = {
   // WCAG 1.4.4: o leiaute usa rem, então dobrar a fonte da raiz amplia tudo.
   1280: "html { font-size: 200%; }",
+  1440: "html { font-size: 200%; }",
   // WCAG 1.4.12.
   320: "* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }",
 } as Record<number, string>;
@@ -123,14 +124,14 @@ async function expectKeyboardReach(page: Page, name: string): Promise<void> {
 }
 
 /**
- * axe, capturas em claro (1280, 390 e 320 px) e escuro (1280, 390 e 320 px), nenhuma
+ * axe, capturas em claro (1280, 1440, 390 e 320 px) e escuro (os mesmos), nenhuma
  * rolagem horizontal (nem com texto ampliado ou espaçado) e percurso por Tab.
  */
 export async function check(page: Page, name: string): Promise<void> {
   const original = page.viewportSize()!;
   await page.emulateMedia({ colorScheme: "light" });
   // 320 px cobre o reflow do WCAG 1.4.10.
-  for (const width of [1280, 390, 320]) {
+  for (const width of [1280, 1440, 390, 320]) {
     await page.setViewportSize({ width, height: 800 });
     expect(await overflow(page), `rolagem em ${name} a ${width} px`).toBeLessThanOrEqual(0);
     await expectAccessible(page);
@@ -145,7 +146,7 @@ export async function check(page: Page, name: string): Promise<void> {
   }
 
   await page.emulateMedia({ colorScheme: "dark" });
-  for (const width of [1280, 390, 320]) {
+  for (const width of [1280, 1440, 390, 320]) {
     await page.setViewportSize({ width, height: 800 });
     expect(await overflow(page), `rolagem escuro em ${name} a ${width} px`).toBeLessThanOrEqual(0);
     await expectAccessible(page);

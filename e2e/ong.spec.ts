@@ -32,7 +32,7 @@ test("US-03: troca a marca e o topo acompanha, com texto legível", async ({ pag
 
   await page.getByLabel("WhatsApp").fill("123");
   await page.getByRole("button", { name: "Salvar", exact: true }).click();
-  await expect(page.getByText("Use de 12 a 13 números, com 55 e DDD.")).toBeVisible();
+  await expect(page.getByText("Erro: use 12 ou 13 dígitos")).toBeVisible();
   await check(page, "marca-validacao");
 
   await page.getByLabel("WhatsApp").fill("5500900000000");
@@ -56,7 +56,7 @@ test("US-03: troca a marca e o topo acompanha, com texto legível", async ({ pag
   expect((await upload).headers()["content-type"]).toContain("multipart/form-data");
   await page.getByRole("button", { name: "Salvar", exact: true }).click();
 
-  await expect(page.getByText("Marca salva. O catálogo já usa os novos dados.")).toBeVisible();
+  await expect(page.getByText("Marca salva")).toBeVisible();
   await expect(page.getByRole("banner")).toContainText("ONG Exemplo Horizonte");
   await check(page, "marca-salva");
 
@@ -97,20 +97,20 @@ test("US-10: o financeiro troca a chave Pix com confirmação e vê o histórico
   });
 
   await page.goto("/ong-aurora/pix");
-  await expect(page.getByRole("heading", { name: "Nenhuma chave cadastrada" })).toBeVisible();
+  await expect(page.getByText("Nenhuma chave cadastrada")).toBeVisible();
   await check(page, "pix-vazio");
 
-  await page.getByLabel("Chave Pix").fill("11.222.333/0001-81");
-  await page.getByRole("button", { name: "Salvar chave" }).click();
+  await page.getByLabel("Nova chave").fill("11.222.333/0001-81");
+  await page.getByRole("button", { name: "Cadastrar chave" }).click();
   await check(page, "pix-confirmar");
   // O diálogo abre num portal e ainda assim usa a cor da ONG.
   await expect(
-    page.getByRole("alertdialog").getByRole("button", { name: "Trocar chave" }),
+    page.getByRole("alertdialog").getByRole("button", { name: "Confirmar troca" }),
   ).toHaveCSS("background-color", "rgb(15, 118, 110)");
-  await page.getByRole("alertdialog").getByRole("button", { name: "Trocar chave" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Confirmar troca" }).click();
 
   await expect(page.getByRole("heading", { name: "Chave atual" })).toBeVisible();
-  await expect(page.getByText("De sem chave para 11.222.333/0001-81")).toBeVisible();
+  await expect(page.getByText("Primeira chave: 11.222.333/0001-81")).toBeVisible();
   await check(page, "pix");
 });
 

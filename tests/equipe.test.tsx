@@ -3,7 +3,7 @@ import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 import TeamPage from "@/app/[slug]/pessoas/page";
 import InvitationPage from "@/app/convite/page";
-import { member, session } from "./factories";
+import { member, PIXEL, session } from "./factories";
 import { navigation } from "./navigation";
 import { renderInOng } from "./ong";
 import { renderWithApi } from "./render";
@@ -31,9 +31,9 @@ describe("pessoas", () => {
     await user.selectOptions(select, "care");
     await user.click(screen.getByRole("button", { name: /Salvar ?perfil de Marina/ }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "A ONG precisa de pelo menos uma pessoa na coordenação.",
-    );
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("A ONG precisa de uma coordenação");
+    expect(alert).toHaveTextContent("Dê o perfil Coordenação a outra pessoa antes.");
   });
 
   it("mostra no campo o 422 de quem já é da equipe", async () => {
@@ -116,7 +116,7 @@ describe("reenviar convite", () => {
       );
       const { user } = renderInOng(<TeamPage />);
       await user.click(await screen.findByRole("button", { name: /Reenviar ?convite de lia/ }));
-      const notice = await screen.findByText("Muitos convites em pouco tempo");
+      await screen.findByText("Muitos convites em pouco tempo");
 
       if (next === "convite novo") {
         await user.click(screen.getByRole("button", { name: "Convidar" }));
@@ -129,15 +129,19 @@ describe("reenviar convite", () => {
         await user.click(screen.getByRole("button", { name: /Salvar ?perfil de Marina/ }));
       }
 
-      await waitFor(() => expect(notice).not.toBeInTheDocument());
+      await waitFor(() =>
+        expect(screen.queryByText("Muitos convites em pouco tempo")).not.toBeInTheDocument(),
+      );
     },
   );
 });
 
 describe("convite", () => {
-  const info = (needs_password: boolean) => ({
+  const info = (needs_password: boolean, logo_url: string | null = null) => ({
     data: {
       ong_name: "ONG Exemplo Aurora",
+      color: "#0F766E",
+      logo_url,
       email: "rafa@exemplo.org",
       role: "care",
       needs_password,
@@ -188,18 +192,83 @@ describe("convite", () => {
     });
   });
 
-  it("para conta existente, só aceita e leva ao login", async () => {
+  it("para conta existente, entra com a senha atual antes de aceitar", async () => {
     window.location.hash = "#outro-token";
+    const calls: string[] = [];
     server.use(
       csrf,
+      http.get(url("/auth/me"), () => HttpResponse.json({ data: session() })),
       http.post(url("/auth/invitations/show"), () => HttpResponse.json(info(false))),
-      http.post(url("/auth/invitations/accept"), () => new HttpResponse(null, { status: 204 })),
+      http.post(url("/auth/login"), () => {
+        calls.push("login");
+        return HttpResponse.json({ data: session() });
+      }),
+      http.post(url("/auth/invitations/accept"), async ({ request }) => {
+        calls.push(`accept ${JSON.stringify(await request.json())}`);
+        return new HttpResponse(null, { status: 204 });
+      }),
     );
     const { user } = renderWithApi(<InvitationPage />);
 
-    await user.click(await screen.findByRole("button", { name: "Aceitar convite" }));
+    await user.type(await screen.findByLabelText("Senha"), "senha-ficticia-1");
+    await user.click(screen.getByRole("button", { name: "Entrar e aceitar" }));
 
-    await waitFor(() => expect(navigation.router.replace).toHaveBeenCalledWith("/entrar"));
+    await waitFor(() => expect(navigation.router.replace).toHaveBeenCalledWith("/"));
+    expect(calls).toEqual(["login", 'accept {"token":"outro-token"}']);
+  });
+
+  it("desenha a cor e o logo da ONG; sem logo, o quadrado liso sem inicial", async () => {
+    window.location.hash = "#marca";
+    server.use(
+      csrf,
+      http.post(url("/auth/invitations/show"), () => HttpResponse.json(info(true, PIXEL))),
+    );
+    const first = renderWithApi(<InvitationPage />);
+    await first.user.type(await screen.findByLabelText("Nome"), "x");
+    expect(document.querySelector("img[src='" + PIXEL + "']")).not.toBeNull();
+    first.unmount();
+
+    server.use(http.post(url("/auth/invitations/show"), () => HttpResponse.json(info(true))));
+    window.location.hash = "#marca";
+    renderWithApi(<InvitationPage />);
+    await screen.findByLabelText("Nome");
+    const square = document.querySelector<HTMLElement>(".ong-brand");
+    expect(square).not.toBeNull();
+    expect(square).toHaveTextContent("");
+    expect(square?.style.getPropertyValue("--brand-accent")).not.toBe("");
+  });
+
+  it("entrou e o aceite falhou: vai para a raiz, não fica parado no erro", async () => {
+    window.location.hash = "#vencido-depois";
+    server.use(
+      csrf,
+      http.post(url("/auth/invitations/show"), () => HttpResponse.json(info(false))),
+      http.post(url("/auth/login"), () => HttpResponse.json({ data: session() })),
+      http.post(url("/auth/invitations/accept"), () => problem(404)),
+    );
+    const { user } = renderWithApi(<InvitationPage />);
+
+    await user.type(await screen.findByLabelText("Senha"), "senha-ficticia-1");
+    await user.click(screen.getByRole("button", { name: "Entrar e aceitar" }));
+
+    await waitFor(() => expect(navigation.router.replace).toHaveBeenCalledWith("/"));
+  });
+
+  it("senha errada não gasta o convite", async () => {
+    window.location.hash = "#outro-token";
+    // Sem handler de aceite: chamar falharia o teste.
+    server.use(
+      csrf,
+      http.post(url("/auth/invitations/show"), () => HttpResponse.json(info(false))),
+      http.post(url("/auth/login"), () => problem(422, { detail: "E-mail ou senha incorretos." })),
+    );
+    const { user } = renderWithApi(<InvitationPage />);
+
+    await user.type(await screen.findByLabelText("Senha"), "errada");
+    await user.click(screen.getByRole("button", { name: "Entrar e aceitar" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("E-mail ou senha incorretos.");
+    expect(navigation.router.replace).not.toHaveBeenCalled();
   });
 
   it("diz quando o convite não vale mais", async () => {

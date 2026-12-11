@@ -4,11 +4,8 @@ import {
   ClipboardCheck,
   Heart,
   LogOut,
-  Megaphone,
   Menu as MenuIcon,
-  Palette,
   PawPrint,
-  QrCode,
   RefreshCw,
   Shield,
   Users,
@@ -19,6 +16,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Dialog } from "radix-ui";
 import { useEffect, useState } from "react";
+import { Megaphone, Palette, QrCode } from "@/components/icons";
 import { OngMark } from "@/components/ong-mark";
 import { SessionWarning } from "@/components/session-warning";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -46,12 +44,7 @@ const DESKTOP = "(min-width: 64rem)";
 function OngName({ ong }: { ong: Membership }) {
   return (
     <>
-      <OngMark
-        name={ong.name}
-        color={ong.color}
-        logoUrl={ong.logo_url}
-        className="size-6 text-xs"
-      />
+      <OngMark color={ong.color} logoUrl={ong.logo_url} className="size-6" />
       <strong className="min-w-0 text-sm font-medium break-words">{ong.name}</strong>
     </>
   );
@@ -93,8 +86,8 @@ function Menu({
           );
         })}
       </nav>
-      <div className="mt-auto grid justify-items-start gap-1 pt-4">
-        <div className="min-w-0 px-3 break-words">
+      <div className="mt-auto grid justify-items-start gap-1 px-3 pt-4">
+        <div className="grid min-w-0 gap-1 break-words">
           <div className="text-sm font-medium">{session.name}</div>
           <div className="text-xs text-muted">{ROLE_LABEL[ong.role]}</div>
         </div>
@@ -138,7 +131,7 @@ function Drawer({ session, ong }: { session: Session; ong: Membership }) {
         <OngName ong={ong} />
       </header>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-30 bg-overlay lg:hidden" />
+        <Dialog.Overlay className="fixed inset-0 z-30 bg-overlay/83 lg:hidden" />
         {/* O portal sai da subárvore .ong-brand: a gaveta recebe a cor da ONG de novo. */}
         <Dialog.Content
           aria-describedby={undefined}
@@ -158,7 +151,7 @@ function Drawer({ session, ong }: { session: Session; ong: Membership }) {
               aria-label="Fechar menu"
               className="absolute top-3 left-full ml-3 size-11 bg-neutral-soft px-0 text-foreground"
             >
-              <X aria-hidden="true" size={20} />
+              <X aria-hidden="true" size={16} strokeWidth={3} />
             </Button>
           </Dialog.Close>
         </Dialog.Content>
@@ -172,7 +165,7 @@ export function LogoutButton({
   variant = "ghost",
 }: {
   className?: string;
-  variant?: "ghost" | "secondary";
+  variant?: "ghost" | "outline" | "secondary";
 }) {
   const router = useRouter();
   const { logout } = useAuthActions();
@@ -221,16 +214,19 @@ export function AppShell({
       <SessionWarning session={session} color={ong.color} />
       <Drawer session={session} ong={ong} />
       <div className="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <div className="sticky top-0 hidden h-dvh flex-col gap-1 overflow-y-auto border-r border-border bg-surface p-4 lg:flex">
-          <header className="flex items-center gap-2 px-3 pb-3">
-            <OngName ong={ong} />
-          </header>
-          <Menu session={session} ong={ong} />
+        {/* A borda e o fundo acompanham a página; o menu fica preso à janela. */}
+        <div className="hidden border-r border-border bg-surface lg:block">
+          <div className="sticky top-0 flex h-dvh flex-col gap-1 overflow-y-auto p-4">
+            <header className="flex items-center gap-2 px-3 pb-3">
+              <OngName ong={ong} />
+            </header>
+            <Menu session={session} ong={ong} />
+          </div>
         </div>
         <main
           id={CONTENT_ID}
           tabIndex={-1}
-          className="mx-auto grid w-full max-w-272 min-w-0 grid-cols-1 content-start gap-4 p-4 md:p-6"
+          className="grid w-full max-w-296 min-w-0 grid-cols-1 content-start gap-6 p-4 md:p-6 lg:p-16"
         >
           {children}
         </main>
