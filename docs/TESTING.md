@@ -11,15 +11,16 @@ Status: provisório, pendente de revisão (2026-12-08).
 
 ## 2. Testes por parte
 
-| Parte                       | Risco principal                                         | Tipos                           | Ferramenta                                                 | Roda em    | Fora de escopo e motivo                                |
-| --------------------------- | ------------------------------------------------------- | ------------------------------- | ---------------------------------------------------------- | ---------- | ------------------------------------------------------ |
-| Rotas e telas               | jornada quebrada, divergência do protótipo              | integração, E2E, acessibilidade | Vitest + Testing Library; Playwright; @axe-core/playwright | PR         | E2E só nas jornadas da seção 5                         |
-| Design system               | estado ou variante quebrada                             | componente, acessibilidade      | Vitest + Testing Library; axe                              | local, PR  | comparação de pixels: capturas conferidas à mão no MVP |
-| Cliente da API              | contrato divergente, erro mal tratado                   | unitário, integração, contrato  | Vitest + MSW; tipos do `openapi.yaml`; Zod                 | PR         | API real não roda no CI do painel (repo separado)      |
-| Estado no cliente           | lista velha após ação, paginação errada                 | integração                      | Vitest + MSW                                               | PR         |                                                        |
-| Sessão e permissões de tela | menu ou rota errada para o perfil, vazamento entre ONGs | integração, E2E                 | Vitest; Playwright                                         | PR         | autorização em si é testada no `ong-api`               |
-| Regras de apresentação      | contraste ilegível, centavos errados, fuso              | unitário                        | Vitest                                                     | local, PR  |                                                        |
-| Infra                       | build quebrado, variável faltando, cabeçalho ausente    | smoke                           | Playwright (abre `/entrar`)                                | PR, deploy | produção ainda não existe                              |
+| Parte                       | Risco principal                                         | Tipos                           | Ferramenta                                                 | Roda em    | Fora de escopo e motivo                                  |
+| --------------------------- | ------------------------------------------------------- | ------------------------------- | ---------------------------------------------------------- | ---------- | -------------------------------------------------------- |
+| Rotas e telas               | jornada quebrada, divergência do protótipo              | integração, E2E, acessibilidade | Vitest + Testing Library; Playwright; @axe-core/playwright | PR         | E2E só nas jornadas da seção 5                           |
+| Design system               | estado ou variante quebrada                             | componente, acessibilidade      | Vitest + Testing Library; axe                              | local, PR  | comparação de pixels: capturas conferidas à mão no MVP   |
+| Cliente da API              | contrato divergente, erro mal tratado                   | unitário, integração, contrato  | Vitest + MSW; tipos do `openapi.yaml`; Zod                 | PR         | API real não roda no CI do painel (repo separado)        |
+| Estado no cliente           | lista velha após ação, paginação errada                 | integração                      | Vitest + MSW                                               | PR         |                                                          |
+| Sessão e permissões de tela | menu ou rota errada para o perfil, vazamento entre ONGs | integração, E2E                 | Vitest; Playwright                                         | PR         | autorização em si é testada no `ong-api`                 |
+| Cabeçalhos e proxy          | CSP bloqueando API ou fotos, URL base errada na Vercel  | unitário                        | Vitest (`tests/csp.test.ts`)                               | PR         | rewrites só valem no ambiente real (E2E da demonstração) |
+| Regras de apresentação      | contraste ilegível, centavos errados, fuso              | unitário                        | Vitest                                                     | local, PR  |                                                          |
+| Infra                       | build quebrado, variável faltando, cabeçalho ausente    | smoke                           | Playwright (abre `/entrar`)                                | PR, deploy | produção ainda não existe                                |
 
 "Roda em": local (pré-commit ou sob demanda), PR (CI bloqueante), deploy (smoke pós-deploy).
 

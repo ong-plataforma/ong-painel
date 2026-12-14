@@ -95,8 +95,9 @@ Um único tratamento em `lib/api/` para `application/problem+json`:
 - Dado pessoal (nome, telefone, anotação, e-mail): nunca em URL, log, armazenamento local, ferramenta de análise ou mensagem de erro.
 - Tokens de convite e de nova senha: só no fragmento e no corpo.
 - Conteúdo de usuário é renderizado como texto; sem `dangerouslySetInnerHTML`. A cor da ONG é validada antes de virar estilo.
-- Cabeçalhos: `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `frame-ancestors 'none'` e CSP limitando conexões à API.
+- Cabeçalhos: `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `frame-ancestors 'none'` e CSP limitando conexões à API e imagens à API e à origem das fotos (`lib/csp.ts`).
 - Segredos: o painel não tem. Só `NEXT_PUBLIC_API_URL` ([../.env.example](../.env.example)).
+- Demonstração na Vercel (ADR-0012 do ong-docs): `*.vercel.app` não compartilha cookie entre subdomínios, então o navegador fala só com o painel. `NEXT_PUBLIC_API_URL` fica vazio (URLs relativas) e `next.config.ts` repassa `/api/*` e `/sanctum/*` para a API por `rewrites`, usando `API_ORIGIN` (variável de servidor). `NEXT_PUBLIC_PHOTOS_ORIGIN` entra no `img-src` da CSP. Sem `API_ORIGIN` não há rewrite (uso local).
 
 ## 8. Ambientes e deploy
 
