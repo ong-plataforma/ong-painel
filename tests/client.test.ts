@@ -8,6 +8,15 @@ import { csrf, problem, server, url } from "./server";
 const nameSchema = envelope(z.object({ name: z.string() }));
 
 describe("cliente da API", () => {
+  it("usa referrerPolicy same-origin para o Sanctum reconhecer o painel em GET no mesmo domínio", async () => {
+    const spy = vi.spyOn(globalThis, "fetch");
+    server.use(http.get(url("/x"), () => HttpResponse.json({ data: { name: "a" } })));
+    await api("/x", nameSchema);
+    const init = spy.mock.calls.find(([u]) => String(u).includes("/api/v1/x"))?.[1];
+    expect(init?.referrerPolicy).toBe("same-origin");
+    spy.mockRestore();
+  });
+
   it("busca o cookie CSRF e envia o token decodificado nas escritas", async () => {
     let header: string | null = null;
     server.use(
