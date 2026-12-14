@@ -34,7 +34,7 @@ export async function inPage(
 ): Promise<{ status: number; body: unknown }> {
   return page.evaluate(
     async ({ api, method, route, body }) => {
-      const options: RequestInit = { credentials: "include" };
+      const options: RequestInit = { credentials: "include", referrerPolicy: "same-origin" };
       if (method !== "GET") await fetch(`${api}/sanctum/csrf-cookie`, options);
       const token = document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? "";
       const response = await fetch(`${api}/api/v1${route}`, {
