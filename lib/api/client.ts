@@ -87,7 +87,7 @@ function xsrfToken(): string | null {
 
 async function send(url: string, init: RequestInit): Promise<Response> {
   try {
-    return await fetch(url, { ...init, credentials: "include" });
+    return await fetch(url, { ...init, credentials: "include", referrerPolicy: "same-origin" });
   } catch {
     throw new ApiError(0, "Sem conexão com o servidor.");
   }
