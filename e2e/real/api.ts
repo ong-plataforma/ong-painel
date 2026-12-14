@@ -7,7 +7,8 @@ import { expect, type Page } from "@playwright/test";
  * A senha de demonstração é lida do seeder do repo irmão, nunca copiada.
  */
 const API_REPO = path.resolve(process.env.ONG_API_DIR ?? "../ong-api");
-export const API = "http://localhost:8000";
+// Remoto: a API é o próprio painel (rewrite), então a base é vazia.
+export const API = process.env.E2E_BASE_URL ? "" : "http://localhost:8000";
 
 export function demoPassword(): string {
   const seeder = readFileSync(`${API_REPO}/database/seeders/DatabaseSeeder.php`, "utf8");
