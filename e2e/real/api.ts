@@ -61,10 +61,11 @@ function mailLog(): string {
   if (ssh) {
     return execFileSync(
       "ssh",
-      [...ssh.split(" "), "sudo cat /var/www/ong-api/storage/logs/*.log"],
+      [...ssh.split(" "), "sudo sh -c 'cat $(ls -tr /var/www/ong-api/storage/logs/*.log)'"],
       {
         encoding: "utf8",
         maxBuffer: 64 * 1024 * 1024,
+        timeout: 30_000,
       },
     );
   }
