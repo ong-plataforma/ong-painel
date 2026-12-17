@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { expect, type Page } from "@playwright/test";
@@ -54,19 +55,34 @@ export async function inPage(
   );
 }
 
-/** Token do último convite no log de e-mail local (nunca impresso nem salvo). */
-export function lastInviteToken(): string {
+/** Texto do log de e-mail: local, ou remoto com `E2E_LOG_SSH` (argumentos do `ssh`, até o host). */
+function mailLog(): string {
+  const ssh = process.env.E2E_LOG_SSH;
+  if (ssh) {
+    return execFileSync(
+      "ssh",
+      [...ssh.split(" "), "sudo cat /var/www/ong-api/storage/logs/*.log"],
+      {
+        encoding: "utf8",
+        maxBuffer: 64 * 1024 * 1024,
+      },
+    );
+  }
   const dir = `${API_REPO}/storage/logs`;
-  const tokens = readdirSync(dir)
+  return readdirSync(dir)
     .filter((name) => name.endsWith(".log"))
     .sort((a, b) => statSync(`${dir}/${a}`).mtimeMs - statSync(`${dir}/${b}`).mtimeMs)
-    .flatMap((name) => {
-      // E-mail em quoted-printable pode quebrar a linha no meio do link.
-      const text = readFileSync(`${dir}/${name}`, "utf8").replace(/=\r?\n/g, "");
-      return [...text.matchAll(/\/convite#([A-Za-z0-9]+)/g)].map((match) => match[1]);
-    });
-  if (tokens.length === 0) throw new Error("Nenhum convite no log do ong-api.");
-  return tokens.at(-1)!;
+    .map((name) => readFileSync(`${dir}/${name}`, "utf8"))
+    .join("\n");
+}
+
+/** Token do último convite no log de e-mail (nunca impresso nem salvo). */
+export function lastInviteToken(): string {
+  // E-mail em quoted-printable pode quebrar a linha no meio do link.
+  const text = mailLog().replace(/=\r?\n/g, "");
+  const token = [...text.matchAll(/\/convite#([A-Za-z0-9]+)/g)].at(-1)?.[1];
+  if (!token) throw new Error("Nenhum convite no log do ong-api.");
+  return token;
 }
 
 /**
