@@ -63,6 +63,7 @@ test("jornada real: cadastra, publica, recebe interesse, troca de ONG e isola", 
   await check(coord, "real-04-escolher-ong");
   await coord.getByRole("link", { name: /Patas do Vale/ }).click();
   await coord.getByRole("link", { name: "Análise", exact: true }).click();
+  await coord.waitForURL(/\/analise$/);
   await coord.getByRole("link", { name: new RegExp(animalName) }).click();
   await expect(coord.getByRole("heading", { name: animalName })).toBeVisible();
   await check(coord, "real-05-analise");
