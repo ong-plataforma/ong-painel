@@ -2,7 +2,7 @@
 
 Quais testes valem para cada parte. Partes em [ARCHITECTURE.md](ARCHITECTURE.md). Catálogo de tipos: `~/.claude/TESTES.md`.
 
-Status: provisório, pendente de revisão (2026-12-08).
+Status: aprovado em 2026-12-21.
 
 ## 1. Formato da suíte
 

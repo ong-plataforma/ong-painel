@@ -2,7 +2,7 @@
 
 Visão das partes do painel e de como se conectam. Cada parte tem uma linha em [TESTING.md](TESTING.md). Decisões difíceis de reverter viram ADR em [adr/](adr/). Telas em [../design/telas.md](../design/telas.md).
 
-Status: provisório, pendente de revisão (2026-12-08).
+Status: aprovado em 2026-12-21.
 
 ## 1. Contexto
 
@@ -122,8 +122,8 @@ Um único tratamento em `lib/api/` para `application/problem+json`:
 
 ## 11. Decisões (ADR)
 
-| ADR                                             | Decisão                                                        | Status                                       |
-| ----------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------- |
-| [0001](adr/0001-sessao-e-dados-no-navegador.md) | Dados buscados no navegador, direto na API, com cookie Sanctum | provisório, pendente de revisão (2026-12-08) |
+| ADR                                             | Decisão                                                        | Status                 |
+| ----------------------------------------------- | -------------------------------------------------------------- | ---------------------- |
+| [0001](adr/0001-sessao-e-dados-no-navegador.md) | Dados buscados no navegador, direto na API, com cookie Sanctum | aprovado em 2026-12-21 |
 
 Demais escolhas, com alternativa e custo de mudar, em [decisoes.md](decisoes.md).

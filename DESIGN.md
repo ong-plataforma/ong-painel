@@ -2,7 +2,7 @@
 
 Design system do painel. É a fonte única de identidade visual e de padrões de interface: o `/frontend-design` e o `/impeccable` leem este arquivo antes de gerar UI. Regras globais em `~/.claude/CLAUDE.md` valem; aqui só o que é deste repo.
 
-Status do design system: provisório, pendente de revisão (2026-12-08).
+Status do design system: aprovado em 2026-12-21.
 
 Mudança em token ou componente atualiza este arquivo no mesmo PR. Telas e protótipos em [design/telas.md](design/telas.md).
 

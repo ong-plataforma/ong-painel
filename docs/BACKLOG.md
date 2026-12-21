@@ -2,7 +2,7 @@
 
 As issues já existem no GitHub, que é a fonte; este arquivo é o histórico. **Não rodar `criar-issues.sh` sobre ele**, para não duplicar.
 
-Status: provisório, pendente de revisão (2026-12-08).
+Status: aprovado em 2026-12-21.
 
 ## docs(design): arquitetura, testes, identidade e protótipos
 
