@@ -1,6 +1,6 @@
 # Acessibilidade do painel
 
-Revisão contra a WCAG 2.2, níveis A e AA, para atender à LBI (Lei 13.146/2015, art. 63). Verificada em 2026-12-08; provisória, pendente de revisão.
+Revisão contra a WCAG 2.2, níveis A e AA, para atender à LBI (Lei 13.146/2015, art. 63). Verificada em 2026-12-08; aprovada em 2026-12-21.
 
 Isto não é um laudo de conformidade: não houve passada com leitor de tela real (VoiceOver, NVDA ou TalkBack), nem teste com pessoas com deficiência, nem em aparelho físico.
 

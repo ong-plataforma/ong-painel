@@ -2,7 +2,7 @@
 
 Painel web da equipe de cada ONG na plataforma de adoção.
 
-Status: provisório, pendente de revisão (2026-12-08).
+Status: aprovado em 2026-12-21.
 
 ## Problem Statement
 

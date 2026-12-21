@@ -2,7 +2,7 @@
 
 Painel web em que a equipe de cada ONG cadastra animais, atende interessados e cuida das doações, consumindo a API do repo irmão `ong-api`.
 
-Situação: app em construção (issues #7, #8 e #9). Arquitetura, testes e design estão como provisório, pendente de revisão (2026-12-08).
+Situação: app em construção (issues #7, #8 e #9). Arquitetura, testes e design aprovados em 2026-12-21.
 
 ## Documentação
 

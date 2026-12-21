@@ -1,6 +1,6 @@
 # Identidade — Plataforma de adoção: Painel
 
-Status: provisório, pendente de revisão (2026-12-08).
+Status: aprovado em 2026-12-21.
 
 Proposta neutra, igual à do catálogo, para a cor da ONG ficar em destaque. Nome do produto: **Plataforma de Adoção**.
 
