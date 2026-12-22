@@ -18,6 +18,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
+  cancelLabel = "Cancelar",
   loadingLabel,
   destructive,
   confirmIcon,
@@ -34,6 +35,8 @@ export function ConfirmDialog({
   title: string;
   description: string;
   confirmLabel: string;
+  /** Troque quando a própria ação já se chama "Cancelar". */
+  cancelLabel?: string;
   loadingLabel: string;
   destructive?: boolean;
   /** Ícone do botão de confirmação; padrão: lixeira (perigo) ou check. */
@@ -75,7 +78,7 @@ export function ConfirmDialog({
         <AlertDialog.Cancel asChild>
           <Button variant="secondary" disabled={action.busy}>
             <X aria-hidden="true" size={16} />
-            Cancelar
+            {cancelLabel}
           </Button>
         </AlertDialog.Cancel>
         <Button

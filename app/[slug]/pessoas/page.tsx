@@ -424,7 +424,6 @@ function InviteRow({
   onResend: () => Promise<unknown>;
   onRevoked: () => Promise<unknown>;
 }) {
-  const action = useAction();
   const resend = useAction();
 
   return (
@@ -443,29 +442,31 @@ function InviteRow({
           <Button
             variant="secondary"
             loading={resend.busy && "Reenviando…"}
-            disabled={action.busy}
             onClick={() => resend.run(onResend)}
           >
             <RefreshCw aria-hidden="true" size={16} />
             Reenviar <span className="sr-only">convite de {invite.email}</span>
           </Button>
-          <Button
-            variant="outline"
-            disabled={resend.busy}
-            loading={action.busy && "Cancelando…"}
-            onClick={() =>
-              action.run(async () => {
-                await apiVoid(`${base}/invitations/${invite.id}`, { method: "DELETE" });
-                await onRevoked();
-              })
+          <ConfirmDialog
+            trigger={
+              <Button variant="outline" disabled={resend.busy}>
+                <X aria-hidden="true" size={16} />
+                Cancelar <span className="sr-only">convite de {invite.email}</span>
+              </Button>
             }
-          >
-            <X aria-hidden="true" size={16} />
-            Cancelar <span className="sr-only">convite de {invite.email}</span>
-          </Button>
+            title="Cancelar o convite?"
+            description={`O link enviado a ${invite.email} deixa de funcionar.`}
+            cancelLabel="Voltar"
+            confirmLabel="Cancelar convite"
+            loadingLabel="Cancelando…"
+            destructive
+            onConfirm={async () => {
+              await apiVoid(`${base}/invitations/${invite.id}`, { method: "DELETE" });
+              await onRevoked();
+            }}
+          />
         </div>
       </div>
-      {action.error && <p className="text-sm text-danger">{errorText(action.error)}</p>}
     </li>
   );
 }

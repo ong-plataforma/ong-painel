@@ -35,6 +35,8 @@ Para T07 (lista com seletor de situação e paginação `Anterior`/`Próxima`; p
 
 ## Titular, convites e marca (#25)
 
+Aprovado em 2026-12-22 no Figma (seção "Aviso de contraste e cancelar convite"): T09 confirma antes de cancelar convite; T10 avisa na prévia quando o contraste ajusta a cor.
+
 Nas telas T08 (Titulares), T09 (Pessoas) e T10 (Marca) vale o Figma aprovado, não os protótipos HTML: título "Titulares" e busca "Buscar por telefone" com "Telefone do titular"; pedidos sem botão de apagar por linha, com um só "Apagar dados" (confirmação) ao lado de "Exportar" (PDF, JSON, CSV ou XLSX); "Convidar" no cabeçalho da T09, com diálogo e envio em "Enviar convite"; convites pendentes com "Reenviar" e "Cancelar"; "Remover" só para quem não é o usuário atual; na T10, "Apagar WhatsApp" e "Apagar logo" com confirmação, "Trocar logo" que envia na hora (UC007 A1, sem passar pelo Salvar) e "Restaurar padrão" para a cor. As capturas saem do `yarn test:e2e` em `test-results/capturas/`. Os selects são nativos com a caixa e a seta do Figma (`components/ui/input.tsx`). O convite pendente mostra "enviado há N dias" como no quadro: a data de envio vem de `expires_at` menos 7 dias (`lib/format.ts`), porque o contrato só traz `expires_at`; se a validade da API mudar, a conta muda junto (pedir `created_at` ao contrato resolve). O diálogo de convite diz "O convite vale por 7 dias.", que é a validade do convite. "Enviar convite" fica ativo com o e-mail vazio e valida ao enviar. Ainda diferente do Figma: a cor da ONG no lugar da cor padrão do Figma (ADR-0001). A T10 mostra a miniatura do logo atual (UC007 passo 1: dados atuais), que o quadro não desenha.
 
 ## Menu do painel
