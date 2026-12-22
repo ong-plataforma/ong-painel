@@ -97,6 +97,29 @@ describe("reenviar convite", () => {
     expect(urls[0]).not.toContain("lia");
   });
 
+  it("só cancela depois da confirmação, e a falha mantém o diálogo aberto", async () => {
+    let deletes = 0;
+    server.use(
+      http.delete(url("/ongs/ong-aurora/invitations/i1"), () => {
+        deletes += 1;
+        return problem(429);
+      }),
+    );
+    const { user } = renderInOng(<TeamPage />);
+    const open = await screen.findByRole("button", { name: /Cancelar ?convite de lia/ });
+
+    await user.click(open);
+    await user.click(screen.getByRole("button", { name: "Voltar" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(deletes).toBe(0);
+
+    await user.click(open);
+    await user.click(screen.getByRole("button", { name: "Cancelar convite" }));
+    await waitFor(() => expect(deletes).toBe(1));
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+  });
+
   it.each(["convite novo", "convite cancelado", "perfil alterado"])(
     "o aviso do reenvio sai depois de %s",
     async (next) => {
@@ -124,6 +147,7 @@ describe("reenviar convite", () => {
         await user.click(screen.getByRole("button", { name: "Enviar convite" }));
       } else if (next === "convite cancelado") {
         await user.click(screen.getByRole("button", { name: /Cancelar convite ?de lia/ }));
+        await user.click(screen.getByRole("button", { name: "Cancelar convite" }));
       } else {
         await user.selectOptions(screen.getByLabelText("Perfil de Marina Exemplo"), "care");
         await user.click(screen.getByRole("button", { name: /Salvar ?perfil de Marina/ }));

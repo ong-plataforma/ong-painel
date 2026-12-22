@@ -18,7 +18,7 @@ import { api } from "@/lib/api/client";
 import { useApi } from "@/lib/api/list";
 import { envelope, ongSchema, type Ong } from "@/lib/api/schemas";
 import { cn } from "@/lib/cn";
-import { brandStyle, DEFAULT_ACCENT } from "@/lib/contraste";
+import { brandStyle, DEFAULT_ACCENT, adjustedThemes } from "@/lib/contraste";
 import { useOng } from "@/lib/session/ong";
 
 const schema = envelope(ongSchema);
@@ -46,6 +46,20 @@ export default function BrandPage() {
         />
       )}
     </>
+  );
+}
+
+function ContrastNotice({ color }: { color: string }) {
+  const themes = /^#[0-9a-fA-F]{6}$/.test(color) ? adjustedThemes(color) : [];
+  if (themes.length === 0) return null;
+  const where =
+    themes.length === 2
+      ? "Nos temas claro e escuro"
+      : `No tema ${themes[0] === "light" ? "claro" : "escuro"}`;
+  return (
+    <Alert title="Sua cor foi mantida" className="mt-4">
+      <p>{where}, ajustamos textos, bordas e foco para manter a leitura.</p>
+    </Alert>
   );
 }
 
@@ -366,9 +380,15 @@ function BrandForm({ ong, onSaved }: { ong: Ong; onSaved: (ong: Ong) => unknown 
         </Card>
 
         <section aria-labelledby="previa-titulo" className={cardClass}>
-          <h2 id="previa-titulo" className="text-lg font-semibold">
-            Prévia
-          </h2>
+          <div>
+            <h2 id="previa-titulo" className="text-lg font-semibold">
+              Prévia
+            </h2>
+            {/* A região fica montada: trocar de cor atualiza o texto e o leitor anuncia. */}
+            <div aria-live="polite">
+              <ContrastNotice color={color} />
+            </div>
+          </div>
           <div className="grid gap-3 md:grid-cols-2">
             <ThemePreview theme="theme-light" label="Tema claro" color={color} testId="previa" />
             <ThemePreview

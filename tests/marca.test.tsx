@@ -193,3 +193,18 @@ describe("marca: cor e aviso", () => {
     expect(screen.getAllByText(/Marca salva/)).toHaveLength(1);
   });
 });
+
+describe("marca: aviso de contraste", () => {
+  it.each([
+    ["#0f766e", "No tema escuro"],
+    ["#facc15", "No tema claro"],
+    ["#2f7d5b", "Nos temas claro e escuro"],
+    ["#2f7", null],
+  ])("com a cor %s", async (color, where) => {
+    api();
+    renderInOng(<BrandPage />);
+    fireEvent.change(await screen.findByLabelText("Cor da ONG"), { target: { value: color } });
+    if (where) expect(screen.getByText(new RegExp(`^${where}, ajustamos`))).toBeInTheDocument();
+    else expect(screen.queryByText("Sua cor foi mantida")).not.toBeInTheDocument();
+  });
+});

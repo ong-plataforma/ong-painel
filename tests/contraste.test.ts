@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   accentForeground,
+  adjustedThemes,
   brandStyle,
   contrastRatio,
   deriveBrand,
@@ -126,5 +127,13 @@ describe("cor da ONG (ADR-0008)", () => {
   it("cai no padrão com valor que não é uma cor", () => {
     expect(safeColor("red; background:url(//x)")).toBe("#0f766e");
     expect(safeColor(null)).toBe("#0f766e");
+  });
+});
+
+describe("adjustedThemes (UC007 A5)", () => {
+  it("aponta só o tema em que a cor-base não serve para texto, borda ou foco", () => {
+    expect(adjustedThemes("#0f766e")).toEqual(["dark"]);
+    expect(adjustedThemes("#ffff00")).toEqual(["light"]);
+    expect(adjustedThemes("#2f7d5b")).toEqual(["light", "dark"]);
   });
 });

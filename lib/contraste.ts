@@ -164,3 +164,11 @@ export function brandStyle(color: string | null | undefined): Record<string, str
     "--brand-accent-text-dark": dark.accentText,
   };
 }
+
+/** Temas em que texto, borda ou foco precisaram sair da cor-base (UC007 A5). */
+export function adjustedThemes(color: string): Theme[] {
+  return (["light", "dark"] as const).filter((theme) => {
+    const { accent, accentText, accentBorder, focusRing } = deriveBrand(color, theme);
+    return [accentText, accentBorder, focusRing].some((role) => role !== accent);
+  });
+}
