@@ -102,6 +102,7 @@ export async function ensureMember(page: Page, slug: string, email: string): Pro
   expect(invite.status).toBe(201);
   const accept = await inPage(page, "POST", "/auth/invitations/accept", {
     token: lastInviteToken(),
+    password: demoPassword(),
   });
   expect(accept.status).toBe(204);
 }
