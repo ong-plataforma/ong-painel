@@ -4,10 +4,9 @@ import { LogIn } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { toast } from "sonner";
 import useSWR from "swr";
 import { Pending } from "@/components/data-list";
-import { NewPasswordFields } from "@/components/password-fields";
+import { NewPasswordFields, PasswordInput } from "@/components/password-fields";
 import { DocumentTitle, SignedOut } from "@/components/states";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -92,7 +91,7 @@ function Accept({
   onGone: () => void;
 }) {
   const router = useRouter();
-  const { login, reset } = useAuthActions();
+  const { login } = useAuthActions();
   const action = useAction();
   const [errors, setErrors] = useState<NewPasswordErrors & { name?: string }>({});
   const [password, setPassword] = useState("");
@@ -107,6 +106,13 @@ function Accept({
     const form = event.currentTarget;
     const data = new FormData(form);
     const name = String(data.get("name") ?? "").trim();
+    const current = String(data.get("current_password") ?? "");
+
+    if (!info.needs_password && !current) {
+      setErrors({ password: "Erro: informe sua senha." });
+      form.querySelector<HTMLInputElement>("[name=current_password]")?.focus();
+      return;
+    }
 
     if (info.needs_password) {
       const next = {
@@ -128,20 +134,13 @@ function Accept({
     }
 
     await action.run(async () => {
-      const accept = (body: Record<string, unknown>) =>
-        apiVoid("/auth/invitations/accept", { method: "POST", body });
-      if (info.needs_password) {
-        await accept({ token, name, password });
-        await login(info.email, password);
-      } else {
-        // Conta existente: o token basta; a pessoa entra com a senha que já tem.
-        await accept({ token });
-        // Quem já está logada precisa ver a ONG nova: o cache da sessão não vale mais.
-        reset();
-        toast.success("Convite aceito. Entre com sua conta.");
-        router.replace("/entrar");
-        return;
-      }
+      const secret = info.needs_password ? password : current;
+      const body = info.needs_password
+        ? { token, name, password: secret }
+        : { token, password: secret };
+      setErrors({});
+      await apiVoid("/auth/invitations/accept", { method: "POST", body });
+      await login(info.email, secret);
       router.replace("/");
     });
   }
@@ -188,12 +187,26 @@ function Accept({
           </>
         ) : (
           <>
-            <Alert tone="info" title="Você já tem conta">
-              <p>Aceite o convite e depois entre com a sua senha de sempre.</p>
+            <Alert tone="info" title="Já existe uma conta com este e-mail">
+              <p>Entre com a senha atual para aceitar o convite.</p>
             </Alert>
             <Field label="E-mail">
               {(control) => (
                 <Input {...control} type="email" value={info.email} disabled readOnly />
+              )}
+            </Field>
+            <Field label="Senha" error={passwordError}>
+              {(control) => (
+                <PasswordInput
+                  {...control}
+                  name="current_password"
+                  autoComplete="current-password"
+                  onChange={() => {
+                    setErrors({});
+                    action.reset();
+                  }}
+                  required
+                />
               )}
             </Field>
           </>
@@ -201,10 +214,10 @@ function Accept({
         <Button
           type="submit"
           block
-          loading={action.busy && (info.needs_password ? "Criando conta…" : "Aceitando…")}
+          loading={action.busy && (info.needs_password ? "Criando conta…" : "Entrando…")}
         >
           <LogIn aria-hidden="true" size={16} />
-          {info.needs_password ? "Criar conta e entrar" : "Aceitar convite"}
+          {info.needs_password ? "Criar conta e entrar" : "Entrar e aceitar"}
         </Button>
       </form>
     </>

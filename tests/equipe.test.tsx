@@ -192,27 +192,37 @@ describe("convite", () => {
     });
   });
 
-  it("para conta existente, aceita só com o token, sem pedir senha, e vai para Entrar", async () => {
+  it("para conta existente, pede a senha atual, aceita, entra e vai para o início", async () => {
     window.location.hash = "#outro-token";
-    const calls: string[] = [];
+    const calls: unknown[] = [];
     server.use(
       csrf,
       http.post(url("/auth/invitations/show"), () => HttpResponse.json(info(false))),
-      // Sem handler de login: chamar falharia o teste.
       http.post(url("/auth/invitations/accept"), async ({ request }) => {
-        calls.push(JSON.stringify(await request.json()));
-        return new HttpResponse(null, { status: 204 });
+        calls.push(await request.json());
+        return calls.length === 1
+          ? problem(422, { errors: { password: ["Senha incorreta."] } })
+          : new HttpResponse(null, { status: 204 });
       }),
+      http.post(url("/auth/login"), () => HttpResponse.json({ data: session() })),
     );
     const { user } = renderWithApi(<InvitationPage />);
+    const submit = await screen.findByRole("button", { name: "Entrar e aceitar" });
 
-    expect(await screen.findByLabelText("E-mail")).toHaveValue("rafa@exemplo.org");
-    expect(screen.queryByLabelText("Senha")).not.toBeInTheDocument();
-    expect(screen.queryByLabelText("Nome")).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Aceitar convite" }));
+    await user.click(submit);
+    const password = screen.getByLabelText("Senha");
+    expect(password).toHaveAccessibleDescription("Erro: informe sua senha.");
+    expect(calls).toHaveLength(0);
 
-    await waitFor(() => expect(navigation.router.replace).toHaveBeenCalledWith("/entrar"));
-    expect(calls).toEqual(['{"token":"outro-token"}']);
+    await user.type(password, "errada-123");
+    await user.click(submit);
+    await waitFor(() => expect(password).toHaveAccessibleDescription(/Senha incorreta/));
+
+    await user.clear(password);
+    await user.type(password, "senha-atual-1");
+    await user.click(submit);
+    await waitFor(() => expect(navigation.router.replace).toHaveBeenCalledWith("/"));
+    expect(calls.at(-1)).toEqual({ token: "outro-token", password: "senha-atual-1" });
   });
 
   it("desenha a cor e o logo da ONG; sem logo, o quadrado liso sem inicial", async () => {
@@ -236,18 +246,6 @@ describe("convite", () => {
     expect(square?.style.getPropertyValue("--brand-accent")).not.toBe("");
   });
 
-  it("conta existente: avisa que a senha é a de sempre e não pede senha", async () => {
-    window.location.hash = "#aviso";
-    server.use(
-      csrf,
-      http.post(url("/auth/invitations/show"), () => HttpResponse.json(info(false))),
-    );
-    renderWithApi(<InvitationPage />);
-
-    expect(await screen.findByText("Você já tem conta")).toBeInTheDocument();
-    expect(screen.queryByLabelText("Senha")).not.toBeInTheDocument();
-  });
-
   it("conta existente com convite vencido no aceite (404): mostra o convite inválido, sem tentar de novo", async () => {
     window.location.hash = "#vencido-depois";
     server.use(
@@ -257,7 +255,8 @@ describe("convite", () => {
     );
     const { user } = renderWithApi(<InvitationPage />);
 
-    await user.click(await screen.findByRole("button", { name: "Aceitar convite" }));
+    await user.type(await screen.findByLabelText("Senha"), "senha-atual-1");
+    await user.click(screen.getByRole("button", { name: "Entrar e aceitar" }));
 
     expect(await screen.findByText("Convite inválido ou expirado")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Aceitar convite|Tentar de novo/ })).toBeNull();
@@ -273,7 +272,8 @@ describe("convite", () => {
     );
     const { user } = renderWithApi(<InvitationPage />);
 
-    await user.click(await screen.findByRole("button", { name: "Aceitar convite" }));
+    await user.type(await screen.findByLabelText("Senha"), "senha-atual-1");
+    await user.click(screen.getByRole("button", { name: "Entrar e aceitar" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Não foi possível aceitar o convite",

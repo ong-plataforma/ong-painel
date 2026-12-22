@@ -124,7 +124,7 @@ test("US-02: o convite abre pelo fragmento, que sai da barra e não vai a lugar 
   await check(page, "convite-invalido");
 });
 
-test("UC002: conta existente aceita o convite só com o token, sem senha", async ({ page }) => {
+test("UC004: conta existente aceita o convite com a senha atual", async ({ page }) => {
   let accepted: unknown = null;
   await mockApi(page, {
     "POST /auth/invitations/show": {
@@ -143,14 +143,23 @@ test("UC002: conta existente aceita o convite só com o token, sem senha", async
       accepted = body;
       return { status: 204 };
     },
+    // Recusa o login: aqui interessa só o que foi enviado no aceite e no login.
+    "POST /auth/login": {
+      status: 422,
+      body: { status: 422, title: "E-mail ou senha incorretos." },
+    },
   });
 
   await page.goto("/convite#token-ficticio-456");
   await expect(page.getByText("ONG Exemplo Aurora")).toBeVisible();
-  await expect(page.getByLabel("Senha")).toHaveCount(0);
   await check(page, "convite-conta-existente");
 
-  await page.getByRole("button", { name: "Aceitar convite" }).click();
-  await expect(page).toHaveURL(/\/entrar/);
-  expect(accepted).toEqual({ token: "token-ficticio-456" });
+  await page.getByLabel("Senha", { exact: true }).fill("senha-atual-1");
+  await page.getByRole("button", { name: "Entrar e aceitar" }).click();
+  await expect
+    .poll(() => accepted)
+    .toEqual({
+      token: "token-ficticio-456",
+      password: "senha-atual-1",
+    });
 });
